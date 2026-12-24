@@ -321,6 +321,9 @@ form p {
   font-size: 13px;
 }
 .notice {
+  width: 100%;
+  border-radius: 0;
+  background: var(--selected);
   color: var(--accent);
 }
 @media (forced-colors: active) {
@@ -328,5 +331,37 @@ form p {
   [aria-pressed='true'] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+}
+
+:root.overlay {
+  display: grid;
+  place-items: start center;
+  height: 100%;
+  background: rgb(10 16 28 / 32%);
+  overscroll-behavior: contain;
+}
+.overlay body {
+  margin-top: max(12px, (100dvh - var(--initial-height, 100dvh)) / 2);
+  width: min(568px, 100vw - 24px);
+  max-height: min(100dvh - 24px, 50dvh + var(--initial-height, 100dvh) / 2 - 12px);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 12%),
+    0 16px 56px rgb(0 0 0 / 24%);
+}
+.overlay .search {
+  padding-block: 14px;
+}
+.overlay #results,
+.overlay .saved {
+  max-height: clamp(110px, 100dvh - 190px, 448px);
+}
+@media (max-width: 360px) {
+  footer {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
   }
 }

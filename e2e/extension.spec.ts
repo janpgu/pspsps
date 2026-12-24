@@ -26,6 +26,7 @@ test('load, save, resolve and navigate with the packaged extension', async () =>
     expect(await helper.evaluate(() => chrome.runtime.getManifest().permissions)).toEqual([
       'activeTab',
       'storage',
+      'scripting',
     ]);
     await search.fill('releases');
     await expect(helper.getByText('Which GitHub repository?')).toBeVisible();

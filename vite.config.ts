@@ -31,9 +31,18 @@ export default defineConfig({
           description,
           icons,
           minimum_chrome_version: '110',
-          permissions: ['activeTab', 'storage'],
+          permissions: ['activeTab', 'storage', 'scripting'],
+          background: { service_worker: 'background.js', type: 'module' },
+          web_accessible_resources: [
+            { resources: ['index.html'], matches: ['http://*/*', 'https://*/*'] },
+          ],
           action: { default_popup: 'index.html', default_title: 'Jump' },
-          commands: { _execute_action: { suggested_key: { default: 'Alt+J', mac: 'MacCtrl+J' } } },
+          commands: {
+            'open-jump': {
+              description: 'Open Jump in the center of the page',
+              suggested_key: { default: 'Alt+J', mac: 'MacCtrl+J' },
+            },
+          },
         };
         this.emitFile({
           type: 'asset',
@@ -48,5 +57,14 @@ export default defineConfig({
       },
     },
   ],
-  build: { target: 'chrome110' },
+  build: {
+    target: 'chrome110',
+    rolldownOptions: {
+      input: { popup: 'index.html', background: 'src/background.ts' },
+      output: {
+        entryFileNames: (chunk) =>
+          chunk.name === 'background' ? 'background.js' : 'assets/[name]-[hash].js',
+      },
+    },
+  },
 });

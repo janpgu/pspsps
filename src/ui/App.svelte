@@ -1,6 +1,13 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { loadPopup, navigate, openShortcuts, removeShortcut, saveShortcut } from '../browser';
+  import {
+    dismiss,
+    loadPopup,
+    navigate,
+    openShortcuts,
+    removeShortcut,
+    saveShortcut,
+  } from '../browser';
   import type { Shortcut } from '../core/types';
   import { repository } from '../core/urls';
   import Palette from './Palette.svelte';
@@ -45,7 +52,7 @@
   }
   function back() {
     if (deleting) deleting = '';
-    else if (mode === 'search') window.close();
+    else if (mode === 'search') dismiss();
     else show(mode === 'edit' ? from : 'search');
   }
   function keydown(event: KeyboardEvent) {
@@ -76,6 +83,11 @@
 
 <svelte:window onkeydown={keydown} />
 {#if mode === 'search'}
+  {#if !data.binding}
+    <button class="notice" onclick={() => run(openShortcuts)}>
+      Assign a shortcut to open Jump in the center of the page →
+    </button>
+  {/if}
   <Palette
     catalog={data.catalog}
     page={data.page}
@@ -121,10 +133,5 @@
       </button>
     </footer>
   {/if}
-{/if}
-{#if !data.binding && mode === 'search'}
-  <button class="notice" onclick={() => run(openShortcuts)}>
-    No keyboard shortcut assigned. Set one in Chrome.
-  </button>
 {/if}
 {#if error}<p role="alert">{error}</p>{/if}

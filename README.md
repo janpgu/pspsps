@@ -13,9 +13,11 @@ Inside a GitHub repository, `ci` opens Actions and `releases` opens that reposit
 
 To update, replace the files in the same folder and click **Reload** on Jump’s extension card. Removing the extension deletes your saved shortcuts.
 
-If the shortcut is taken, assign another at `chrome://extensions/shortcuts`. You can also open Jump from Chrome’s Extensions menu.
+If the shortcut is missing or still opens the toolbar popup after an update, go to `chrome://extensions/shortcuts`. Under Jump, assign your keys to **Open Jump in the center of the page**. Clear the same keys from **Activate the extension** if needed.
 
 ## Use
+
+The keyboard shortcut opens Jump in the middle of the page. Press Escape, click outside, or press the shortcut again to dismiss it. The toolbar button always opens the compact popup. On pages that block extensions, Chrome 127 and later can open that popup from the shortcut too.
 
 | Type                                 | Open                                                  |
 | ------------------------------------ | ----------------------------------------------------- |
@@ -32,7 +34,7 @@ Jump uses the mailbox number in the current Gmail URL when available. Otherwise 
 
 ## Privacy
 
-Opening Jump lets it read the active tab’s URL. Search runs locally against the bundled catalog and the shortcuts you save. Jump has no history access, analytics, or sync.
+Opening Jump lets it read the active tab’s URL. The keyboard shortcut uses Chrome’s scripting permission to display the palette in an isolated extension frame on that tab. Jump has no persistent access to websites. Search runs locally against the bundled catalog and the shortcuts you save. Jump has no history access, analytics, or sync.
 
 Chrome stores saved names and URLs unencrypted in your profile. Check links for private data before saving them. Jump blocks some common credential formats but cannot detect every secret.
 

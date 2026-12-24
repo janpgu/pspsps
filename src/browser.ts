@@ -3,10 +3,27 @@ import { currentPage, privateUrl, validateShortcut } from './core/urls';
 
 const prefix = 'shortcut:';
 
+export const embedded = window !== window.top;
+
+export function dismiss() {
+  if (embedded) window.parent.postMessage('jump:close', '*');
+  else window.close();
+}
+
+async function sourceTab() {
+  if (!embedded) return (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+  const id = await chrome.runtime.sendMessage({
+    type: 'jump:open',
+    ticket: location.hash.slice(1),
+  });
+  if (typeof id !== 'number') throw new Error('Unrecognized frame');
+  return chrome.tabs.get(id);
+}
+
 export async function loadPopup() {
-  const [response, [tab], data, commands] = await Promise.all([
+  const tab = await sourceTab();
+  const [response, data, commands] = await Promise.all([
     fetch(chrome.runtime.getURL('catalog.json')),
-    chrome.tabs.query({ active: true, currentWindow: true }),
     chrome.storage.local.get(null),
     chrome.commands.getAll(),
   ]);
@@ -15,7 +32,7 @@ export async function loadPopup() {
   const saved = Object.entries(data)
     .filter(([key]) => key.startsWith(prefix))
     .map(([, value]) => validateShortcut(value as Shortcut));
-  const binding = commands.find((command) => command.name === '_execute_action')?.shortcut;
+  const binding = commands.find((command) => command.name === 'open-jump')?.shortcut;
   return { catalog, saved, binding, page: currentPage(tab?.url), tabId: tab?.id };
 }
 
@@ -36,10 +53,10 @@ export async function navigate(tabId: number | undefined, url: string, newTab: b
     if (tabId === undefined) throw new Error('No active tab. Try opening a new tab instead.');
     await chrome.tabs.update(tabId, { url: destination });
   }
-  window.close();
+  dismiss();
 }
 
 export async function openShortcuts() {
   await chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
-  window.close();
+  dismiss();
 }
