@@ -1,0 +1,16 @@
+id: gmail
+name: Gmail
+origin: https://mail.google.com
+destinations:
+  - id: filters
+    name: Filters
+    aliases: [filters and blocked addresses, rules, email rules, blocked senders, gmail settings]
+    path: /mail/u/{account}/#settings/filters
+    context: mailbox
+    requiresSignIn: true
+  - id: starred
+    name: Starred
+    aliases: [favorites, favourites, flagged mail, starred emails]
+    path: /mail/u/{account}/#starred
+    context: mailbox
+    requiresSignIn: true

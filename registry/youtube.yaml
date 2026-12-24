@@ -1,0 +1,14 @@
+id: youtube
+name: YouTube
+origin: https://www.youtube.com
+destinations:
+  - id: comments
+    name: Comment history
+    aliases: [comments, my comments, my youtube comments, youtube comments]
+    path: /feed/history/comment_history
+    requiresSignIn: true
+  - id: watch-later
+    name: Watch Later
+    aliases: [saved, saved videos, queue]
+    path: /playlist?list=WL
+    requiresSignIn: true

@@ -1,0 +1,45 @@
+import type { Catalog, Shortcut } from './core/types';
+import { currentPage, privateUrl, validateShortcut } from './core/urls';
+
+const prefix = 'shortcut:';
+
+export async function loadPopup() {
+  const [response, [tab], data, commands] = await Promise.all([
+    fetch(chrome.runtime.getURL('catalog.json')),
+    chrome.tabs.query({ active: true, currentWindow: true }),
+    chrome.storage.local.get(null),
+    chrome.commands.getAll(),
+  ]);
+  if (!response.ok) throw new Error('Jump could not load its destinations.');
+  const catalog: Catalog = await response.json();
+  const saved = Object.entries(data)
+    .filter(([key]) => key.startsWith(prefix))
+    .map(([, value]) => validateShortcut(value as Shortcut));
+  const binding = commands.find((command) => command.name === '_execute_action')?.shortcut;
+  return { catalog, saved, binding, page: currentPage(tab?.url), tabId: tab?.id };
+}
+
+export async function saveShortcut(input: Shortcut) {
+  const item = validateShortcut(input);
+  await chrome.storage.local.set({ [prefix + item.id]: item });
+  return item;
+}
+
+export function removeShortcut(id: string) {
+  return chrome.storage.local.remove(prefix + id);
+}
+
+export async function navigate(tabId: number | undefined, url: string, newTab: boolean) {
+  const destination = privateUrl(url).href;
+  if (newTab) await chrome.tabs.create({ url: destination });
+  else {
+    if (tabId === undefined) throw new Error('No active tab. Try opening a new tab instead.');
+    await chrome.tabs.update(tabId, { url: destination });
+  }
+  window.close();
+}
+
+export async function openShortcuts() {
+  await chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+  window.close();
+}

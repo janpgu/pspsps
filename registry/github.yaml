@@ -1,0 +1,14 @@
+id: github
+name: GitHub
+origin: https://github.com
+destinations:
+  - id: actions
+    name: Actions
+    aliases: [ci, workflows, builds, continuous integration]
+    path: /{owner}/{repo}/actions
+    context: repository
+  - id: releases
+    name: Releases
+    aliases: [versions, downloads, tags]
+    path: /{owner}/{repo}/releases
+    context: repository
