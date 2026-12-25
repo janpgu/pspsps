@@ -65,7 +65,13 @@ test('the shortcut centers Jump without exposing searches to the page', async ()
     const palette = await open();
     await delayedLayout.dispose();
     expect(await palette.evaluate(() => document.body.offsetHeight)).toBe(0);
-    await palette.evaluate(() => document.body.style.removeProperty('max-height'));
+    await palette.evaluate(async () => {
+      document.body.style.removeProperty('max-height');
+      // Let the first visible layout paint before typing into the search field.
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+    });
     const initial = await palette.evaluate(() => {
       const box = document.body.getBoundingClientRect();
       return {
@@ -94,9 +100,35 @@ test('the shortcut centers Jump without exposing searches to the page', async ()
     expect(centerOffset).toBeLessThan(1);
     await page.mouse.click(5, 5);
     await expect(draft).toBeFocused();
-    await open();
-    await invoke();
-    await expect(draft).toBeFocused();
+    await test.step('video frames remain visible under the dark overlay', async () => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      const paint = await page.evaluateHandle(async () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d')!;
+        const draw = (color: string) => {
+          ctx.fillStyle = color;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        };
+        draw('red');
+        const video = document.createElement('video');
+        video.style.cssText = 'position:fixed;top:80px;left:0;width:300px;height:150px';
+        video.muted = true;
+        video.srcObject = canvas.captureStream();
+        document.body.append(video);
+        await video.play();
+        return draw;
+      });
+      // Sample the composited page, since playback can continue behind an opaque frame.
+      const sample = () => page.screenshot({ clip: { x: 50, y: 100, width: 16, height: 16 } });
+      const original = await sample();
+      await open();
+      await expect.poll(sample).not.toEqual(original);
+      const dimmed = await sample();
+      await paint.evaluate((draw) => draw('lime'));
+      await expect.poll(sample).not.toEqual(dimmed);
+      await invoke();
+      await expect(draft).toBeFocused();
+    });
 
     // An unsolicited iframe must never render the user's shortcuts.
     const rogue = page.waitForEvent('framenavigated', (f) => f.url().endsWith('#forged'));

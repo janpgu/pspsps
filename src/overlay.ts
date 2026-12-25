@@ -17,7 +17,8 @@ export function togglePalette(url: string, ticket: string): Promise<boolean> {
       dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none;
         max-height: none; padding: 0; border: 0; margin: 0; background: transparent; }
       dialog::backdrop { background: transparent; }
-      iframe { display: block; width: 100%; height: 100%; border: 0; }
+      /* Chrome paints an opaque canvas if the frame and its document use different schemes. */
+      iframe { color-scheme: light dark; display: block; width: 100%; height: 100%; border: 0; }
     `);
     shadow.adoptedStyleSheets = [styles];
     dialog.style.opacity = '0';
