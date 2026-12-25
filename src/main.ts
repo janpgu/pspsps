@@ -1,4 +1,4 @@
-import { mount, tick } from 'svelte';
+import { mount } from 'svelte';
 import { dismiss, embedded, loadPopup } from './browser';
 import App from './ui/App.svelte';
 import './ui/style.css';
@@ -6,16 +6,20 @@ import './ui/style.css';
 const target = document.getElementById('app')!;
 
 loadPopup()
-  .then(async (data) => {
+  .then((data) => {
     if (embedded) document.documentElement.classList.add('overlay');
     mount(App, { target, props: { data } });
     if (embedded) {
-      await tick();
-      // Keep the search field still when filtering shortens the list.
-      document.documentElement.style.setProperty(
-        '--initial-height',
-        document.body.offsetHeight + 'px',
-      );
+      // Freeze the first visible height so filtering doesn't move the search field.
+      const observer = new ResizeObserver(([entry]) => {
+        if (!entry?.contentRect.height) return;
+        document.documentElement.style.setProperty(
+          '--initial-height',
+          entry.contentRect.height + 'px',
+        );
+        observer.disconnect();
+      });
+      observer.observe(document.body);
       document.addEventListener('pointerdown', (event) => {
         if (event.target === document.documentElement) dismiss();
       });

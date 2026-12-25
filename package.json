@@ -1,6 +1,6 @@
 {
   "name": "jump",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Find a page by name, jump within a GitHub repository, or open a link you saved.",
   "license": "MIT",

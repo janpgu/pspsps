@@ -52,9 +52,20 @@ test('the shortcut centers Jump without exposing searches to the page', async ()
       await expect(frame.getByRole('combobox')).toBeFocused();
       return frame;
     };
+    // Simulate an extension frame whose first layout has no available height.
+    await page.setViewportSize({ width: 2000, height: 1014 });
+    const delayedLayout = await page.addInitScript(() => {
+      if (location.protocol !== 'chrome-extension:') return;
+      document.addEventListener('readystatechange', () => {
+        if (document.readyState === 'interactive') document.body.style.maxHeight = '0px';
+      });
+    });
     const draft = page.locator('#draft');
     await draft.fill('unsent message');
     const palette = await open();
+    await delayedLayout.dispose();
+    expect(await palette.evaluate(() => document.body.offsetHeight)).toBe(0);
+    await palette.evaluate(() => document.body.style.removeProperty('max-height'));
     const initial = await palette.evaluate(() => {
       const box = document.body.getBoundingClientRect();
       return {
@@ -74,7 +85,13 @@ test('the shortcut centers Jump without exposing searches to the page', async ()
     await expect(draft).toBeFocused();
     await expect(draft).toHaveValue('unsent message');
     expect(await page.title()).not.toBe('leaked');
-    await open();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const normal = await open();
+    const centerOffset = await normal.evaluate(() => {
+      const box = document.body.getBoundingClientRect();
+      return Math.abs(box.top + box.height / 2 - innerHeight / 2);
+    });
+    expect(centerOffset).toBeLessThan(1);
     await page.mouse.click(5, 5);
     await expect(draft).toBeFocused();
     await open();

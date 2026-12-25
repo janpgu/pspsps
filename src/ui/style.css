@@ -337,12 +337,14 @@ form p {
 :root.overlay {
   display: grid;
   place-items: start center;
+  align-content: center;
+  grid-template-rows: minmax(0, var(--initial-height, max-content));
   height: 100%;
+  padding-block: 12px;
   background: rgb(10 16 28 / 32%);
   overscroll-behavior: contain;
 }
 .overlay body {
-  margin-top: max(12px, (100dvh - var(--initial-height, 100dvh)) / 2);
   width: min(568px, 100vw - 24px);
   max-height: min(100dvh - 24px, 50dvh + var(--initial-height, 100dvh) / 2 - 12px);
   border-radius: 14px;
