@@ -1,13 +1,35 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 import { z } from 'zod';
-import type { Catalog, Service } from '../src/core/types';
+import { isServerId, type Catalog, type Service } from '../src/core/types.ts';
 
-const origins = new Map([
-  ['github', 'https://github.com'],
-  ['gmail', 'https://mail.google.com'],
-  ['youtube', 'https://www.youtube.com'],
-  ['spotify', 'https://www.spotify.com'],
+const origins = new Map<string, string[]>([
+  ['github', ['https://github.com']],
+  ['gmail', ['https://mail.google.com']],
+  ['youtube', ['https://www.youtube.com']],
+  ['spotify', ['https://www.spotify.com']],
+  [
+    'google',
+    [
+      'https://myaccount.google.com',
+      'https://passwords.google.com',
+      'https://one.google.com',
+      'https://play.google.com',
+    ],
+  ],
+  ['reddit', ['https://www.reddit.com']],
+  ['discord', ['https://discord.com']],
+  ['amazon', ['https://www.amazon.com']],
+  ['netflix', ['https://www.netflix.com']],
+  ['disney', ['https://www.disneyplus.com']],
+  ['x', ['https://x.com']],
+  ['linkedin', ['https://www.linkedin.com']],
+  ['nabucasa', ['https://account.nabucasa.com']],
+  ['proxmox-shop', ['https://shop.proxmox.com']],
+  ['portainer-business', ['https://www.portainer.io']],
+  ['brack', ['https://www.brack.ch']],
+  ['digitec', ['https://www.digitec.ch', 'https://helpcenter.connect.digitec.ch']],
+  ['galaxus', ['https://www.galaxus.ch', 'https://cockpit.galaxus.ch']],
 ]);
 
 const id = z.string().regex(/^[a-z][a-z0-9-]*$/);
@@ -16,15 +38,17 @@ const schema = z.strictObject({
   id,
   name: label,
   origin: z.string(),
+  aliases: z.array(label).default([]),
   destinations: z
     .array(
       z.strictObject({
         id,
         name: label,
-        aliases: z.array(label),
+        aliases: z.array(label).default([]),
         path: z.string(),
         context: z.enum(['repository', 'mailbox']).optional(),
-        requiresSignIn: z.boolean().optional(),
+        hint: label.optional(),
+        origin: z.string().optional(),
       }),
     )
     .nonempty(),
@@ -33,9 +57,13 @@ const schema = z.strictObject({
 export function validateService(input: unknown): Service {
   const service = schema.parse(input);
   const { origin, destinations } = service;
-  if (origins.get(service.id) !== origin) throw new Error('Unapproved service origin');
+  const allowed = origins.get(service.id);
+  if ((isServerId(service.id) ? 'server' : allowed?.[0]) !== origin)
+    throw new Error('Unapproved service origin');
   const seen = new Set<string>();
-  for (const { id, path, context } of destinations) {
+  for (const { id, path, context, origin: alternate } of destinations) {
+    if (alternate !== undefined && !allowed?.includes(alternate))
+      throw new Error('Unapproved destination origin');
     if (seen.has(id)) throw new Error(`Duplicate destination: ${id}`);
     seen.add(id);
     let route = path;
@@ -48,14 +76,18 @@ export function validateService(input: unknown): Service {
         throw new Error('Invalid mailbox path');
       route = path.replace('{account}', '0');
     }
-    // Only literal segments, an optional fragment and YouTube's Watch Later query.
+    // Only reviewed, fixed links can include a query string.
+    const literal =
+      /^\/(?:[a-zA-Z0-9_@-]+(?:\.html)?(?:\/[a-zA-Z0-9_@-]+(?:\.html)?)*\/?)?(?:#!?[a-zA-Z0-9_/:-]+)?$/;
     if (
-      !/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\/?(?:#[a-zA-Z0-9_/-]+)?$/.test(route) &&
-      !(service.id === 'youtube' && route === '/playlist?list=WL')
+      !literal.test(route) &&
+      !(service.id === 'proxmox-shop' && route === '/clientarea.php?action=services') &&
+      !(service.id === 'youtube' && /^\/playlist\?list=(WL|LL)$/.test(route))
     ) {
       throw new Error(`Unsafe or unsupported path: ${path}`);
     }
-    if (new URL(route, origin).origin !== origin) throw new Error('Unexpected origin');
+    const base = origin === 'server' ? 'https://server.invalid' : (alternate ?? origin);
+    if (new URL(route, base).origin !== base) throw new Error('Unexpected origin');
   }
   return service;
 }

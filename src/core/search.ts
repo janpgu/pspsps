@@ -1,26 +1,6 @@
+import { amazonQuery, currentMarket, marketplaces } from './amazon';
+import { normalize, resolve, type Candidate, type Result } from './resolve';
 import type { Catalog, Shortcut } from './types';
-import { repository } from './urls';
-
-export interface Result {
-  title: string;
-  service: string;
-  detail: string;
-  url: string;
-  private: boolean;
-}
-
-interface Candidate extends Result {
-  terms: string[];
-  contextual: boolean;
-  projectAlias?: string;
-}
-
-function normalize(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
-}
 
 // Allow a missing, extra, substituted or transposed character in longer words.
 function near(word: string, target: string) {
@@ -56,101 +36,96 @@ function score(query: string, { terms, words }: ReturnType<typeof indexTerms>) {
   return rank;
 }
 
-function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut[]) {
-  const current = page && repository(page);
-  const projects = saved.filter((item) => item.kind === 'project');
-  const candidates: Candidate[] = [];
-  const missing: string[][] = [];
-  for (const service of catalog.services) {
-    const contextual = page?.origin === service.origin;
-    const site = normalize(service.name);
-    for (const destination of service.destinations) {
-      const names = [destination.name, ...destination.aliases].map(normalize);
-      const terms = [...names, ...names.map((term) => site + ' ' + term), site];
-      function add(path: string, detail: string, project?: { alias: string; terms: string[] }) {
-        const url = new URL(path, service.origin);
-        if (url.origin !== service.origin) throw new Error('Unexpected destination origin');
-        candidates.push({
-          title: destination.name,
-          service: service.name,
-          detail,
-          url: url.href,
-          private: !!project,
-          contextual: contextual && !project,
-          terms: project?.terms ?? terms,
-          projectAlias: project?.alias,
-        });
-      }
-      if (destination.context === 'repository') {
-        const pathFor = (project: string) => destination.path.replace('{owner}/{repo}', project);
-        if (current) add(pathFor(current), current);
-        if (!current && !projects.length) missing.push(terms);
-        for (const project of projects) {
-          const slug = repository(new URL(project.url));
-          if (!slug) continue;
-          const alias = normalize(project.name);
-          const qualified = names.map((name) => alias + ' ' + name);
-          add(pathFor(slug), project.name + ' · ' + slug, {
-            alias,
-            terms: current ? qualified : [...qualified, ...terms],
-          });
-        }
-      } else if (destination.context === 'mailbox') {
-        const slot = contextual && page.pathname.match(/^\/mail\/u\/(\d+)\//)?.[1];
-        add(
-          destination.path.replace('{account}', slot || '0'),
-          slot ? 'Current mailbox' : 'Default Google account',
-        );
-      } else {
-        add(destination.path, destination.requiresSignIn ? 'Sign-in required' : '');
-      }
-    }
-  }
-  for (const item of saved) {
-    candidates.push({
-      title: item.name,
-      service: item.kind === 'link' ? 'Link' : 'GitHub',
-      detail: item.kind === 'link' ? 'Saved link' : 'Saved repository',
-      url: item.url,
-      private: true,
-      contextual: false,
-      terms: [normalize(item.name)],
-    });
-  }
+const favorites = ['Gmail', 'YouTube', 'Spotify', 'GitHub', 'Google', 'Netflix', 'LinkedIn'];
 
-  return { candidates, missing, current };
+function suggestions(items: Candidate[]) {
+  const active = items.filter((item) => item.contextual && !item.projectAlias);
+  const rest = favorites.flatMap((name) => {
+    const item = items.find((row) => row.service === name && !row.contextual && !row.private);
+    return item ? [item] : [];
+  });
+  return [...active.slice(0, 4), ...rest, ...active.slice(4)];
 }
 
-export function createSearch(catalog: Catalog, page: URL | undefined, saved: Shortcut[]) {
-  const { candidates, missing, current } = resolve(catalog, page, saved);
+export function createSearch(
+  catalog: Catalog,
+  page: URL | undefined,
+  saved: Shortcut[],
+  defaultMarket?: string,
+) {
+  const { candidates, missing, current, setup } = resolve(catalog, page, saved);
   const index = candidates.map((item) => ({ item, ...indexTerms(item.terms) }));
+  const market = currentMarket(page) ?? marketplaces.find((store) => store.code === defaultMarket);
+  const here = page?.href.replace(/\/$/, '');
+  const suggested = suggestions(
+    candidates.filter((item) => item.url.replace(/\/$/, '') !== here && (!item.amazon || market)),
+  );
   return (input: string) => {
     const query = normalize(input);
-    const matches = index
-      .flatMap((entry) => {
-        const { item } = entry;
-        if (current && item.projectAlias && !query.startsWith(item.projectAlias + ' ')) return [];
-        if (!query && (input.trim() || item.private)) return [];
-        const rank = query ? score(query, entry) : 1;
-        return rank ? [{ item, rank }] : [];
-      })
-      .sort((a, b) => b.rank - a.rank || Number(b.item.contextual) - Number(a.item.contextual));
+    const amazon = amazonQuery(query);
+    const store = amazon.store ?? market;
+    const matches = !input.trim()
+      ? suggested.map((item) => ({ item, rank: 1 }))
+      : index
+          .flatMap((entry) => {
+            const { item } = entry;
+            if (
+              !query ||
+              (current && item.projectAlias && !query.startsWith(item.projectAlias + ' '))
+            )
+              return [];
+            const rank = score(item.amazon ? amazon.query : query, entry);
+            return rank ? [{ item, rank }] : [];
+          })
+          .sort(
+            (a, b) =>
+              b.rank - a.rank ||
+              Number(b.item.contextual) - Number(a.item.contextual) ||
+              Number(!!a.item.amazon) - Number(!!b.item.amazon),
+          );
+
+    // A vendor's public billing page must not displace setup for the app itself.
+    const setupMatch = setup.find(({ sites }) =>
+      sites.some((name) => query === name || query.startsWith(name + ' ')),
+    );
+    const offerSetup = setupMatch?.sites.includes(query) && !matches[0]?.item.terms.includes(query);
     const results: Result[] = [];
     const seen = new Set<string>();
-    for (const { item } of matches) {
-      if (seen.has(item.url)) continue;
-      seen.add(item.url);
-      results.push(item);
+    let ambiguous = false;
+    let alreadyHere = false;
+    let chooseMarket = false;
+    const top = matches[0];
+    for (const { item, rank } of matches) {
+      if (offerSetup || (!query && results.length >= 7)) break;
+      if (item.amazon && !store && chooseMarket) continue;
+      const variants = item.amazon ? (store ? [store] : marketplaces) : [undefined];
+      if (item.amazon && !store) chooseMarket = true;
+      for (const country of variants) {
+        const url = country
+          ? 'https://www.' + country.domain + new URL(item.url).pathname
+          : item.url;
+        if (seen.has(url)) continue;
+        seen.add(url);
+        if (url.replace(/\/$/, '') === here) {
+          if (query && rank === top?.rank) alreadyHere = true;
+          continue;
+        }
+        if (
+          query &&
+          rank === top?.rank &&
+          (results.length || (item.projectAlias && !query.startsWith(item.projectAlias + ' ')))
+        )
+          ambiguous = true;
+        results.push(country ? { ...item, url, detail: country.name } : item);
+      }
     }
-    const first = matches[0];
-    const ambiguous =
-      !!query &&
-      !!first &&
-      (matches.some(({ item, rank }) => rank === first.rank && item.url !== first.item.url) ||
-        (!!first.item.projectAlias && !query.startsWith(first.item.projectAlias + ' ')));
+    const server = !results.length && !alreadyHere ? setupMatch?.service : undefined;
     return {
       results,
-      ambiguous,
+      ambiguous: ambiguous || (alreadyHere && results.length > 0),
+      alreadyHere,
+      chooseMarket,
+      server,
       missingProject:
         !results.length && !!query && missing.some((terms) => score(query, indexTerms(terms)) > 0),
     };

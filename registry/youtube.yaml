@@ -1,14 +1,49 @@
 id: youtube
 name: YouTube
 origin: https://www.youtube.com
+aliases: [yt]
 destinations:
   - id: comments
     name: Comment history
-    aliases: [comments, my comments, my youtube comments, youtube comments]
     path: /feed/history/comment_history
-    requiresSignIn: true
+    aliases: [comments, my comments, my youtube comments, youtube comments]
   - id: watch-later
     name: Watch Later
-    aliases: [saved, saved videos, queue]
     path: /playlist?list=WL
-    requiresSignIn: true
+    aliases: [saved, saved videos, queue]
+  - id: subscriptions
+    name: Subscriptions
+    path: /feed/subscriptions
+    aliases: [channels, subs]
+  - id: history
+    name: Watch history
+    path: /feed/history
+    aliases: [history, watched]
+  - id: liked
+    name: Liked videos
+    path: /playlist?list=LL
+    aliases: [likes, liked]
+  - id: purchases
+    name: Purchases
+    path: /feed/purchases
+    aliases: [movies, rentals]
+  - id: memberships
+    name: Paid memberships
+    path: /paid_memberships
+    aliases:
+      [
+        cancel,
+        cancel premium,
+        premium cancel,
+        music cancel,
+        cancel music,
+        manage subscription,
+        unsubscribe,
+        premium,
+        billing,
+        cancel membership,
+      ]
+  - id: playlists
+    name: Playlists
+    path: /feed/playlists
+    aliases: [my playlists]

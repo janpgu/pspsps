@@ -121,3 +121,51 @@ test('load, save, resolve and navigate with the packaged extension', async () =>
     await context.close();
   }
 });
+
+test('configure a server and choose an Amazon default locally', async () => {
+  const context = await chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    headless: true,
+    args: ['--enable-unsafe-extension-debugging'],
+    ignoreDefaultArgs: ['--disable-extensions'],
+  });
+  try {
+    const cdp = await context.browser()!.newBrowserCDPSession();
+    const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve('dist') });
+    const page = context.pages()[0]!;
+    const requests: string[] = [];
+    await context.route(/^https?:/, (route) => {
+      requests.push(route.request().url());
+      return route.fulfill({ contentType: 'text/html', body: '<title>Queue</title>' });
+    });
+    await page.goto('chrome-extension://' + id + '/index.html');
+    const search = page.getByRole('combobox', { name: 'Jump to a page' });
+    await search.fill('amazon orders');
+    await expect(page.getByRole('option', { selected: true })).toHaveCount(0);
+    await search.press('Enter');
+    await expect(page.getByText('Choose an Amazon store')).toBeVisible();
+    await page.getByRole('button', { name: 'Set default' }).click();
+    await page.getByLabel('Amazon default').selectOption('de');
+    await expect(page.getByLabel('Amazon default')).toBeEnabled();
+    await page.reload();
+    await search.fill('amazon orders');
+    await expect(page.getByRole('option', { selected: true })).toContainText('amazon.de/');
+    await search.fill('sonarr queue');
+    await search.press('Enter');
+    await expect(page.getByRole('combobox', { name: 'App', exact: true })).toHaveValue('sonarr');
+    await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Sonarr');
+    await page.getByLabel('Server URL').fill('http://nas:8989/tv');
+    await expect(page.getByText('HTTP is unencrypted.', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(search).toHaveValue('sonarr queue');
+    const result = page.getByRole('option', { selected: true });
+    await expect(result).toContainText('HTTP');
+    await expect(result).toContainText('http://nas:8989/tv/activity/queue');
+    expect(requests).toEqual([]);
+    const tab = context.waitForEvent('page');
+    await search.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true });
+    await expect(await tab).toHaveURL('http://nas:8989/tv/activity/queue');
+  } finally {
+    await context.close();
+  }
+});

@@ -2,7 +2,9 @@ import { it, expect } from 'vitest';
 import { compileCatalog, validateService } from '../scripts/registry';
 const github = compileCatalog().services.find((s) => s.id === 'github')!;
 it('validates every shipped service', () => {
-  expect(compileCatalog().services.flatMap((service) => service.destinations)).toHaveLength(7);
+  const { services } = compileCatalog();
+  expect(services).toHaveLength(29);
+  expect(services.flatMap((service) => service.destinations)).toHaveLength(191);
 });
 it.each([
   '//example.org',
@@ -22,4 +24,11 @@ it('rejects duplicate IDs, wrong origins and unsupported fields', () => {
   ).toThrow();
   expect(() => validateService({ ...github, origin: 'https://github.com.example.org' })).toThrow();
   expect(() => validateService({ ...github, script: 'run()' })).toThrow();
+});
+
+it('rejects origin overrides outside a service and fixed hosts on private apps', () => {
+  const destination = { ...github.destinations[0], origin: 'https://mail.google.com' };
+  expect(() => validateService({ ...github, destinations: [destination] })).toThrow('origin');
+  expect(() => validateService({ ...github, id: 'sonarr' })).toThrow('origin');
+  expect(() => validateService({ ...github, origin: 'server' })).toThrow('origin');
 });

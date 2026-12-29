@@ -1,5 +1,48 @@
+<script module lang="ts">
+  import {
+    siGithub,
+    siGoogle,
+    siGmail,
+    siYoutube,
+    siSpotify,
+    siReddit,
+    siDiscord,
+    siX,
+    siNetflix,
+    siGalaxus,
+    siSonarr,
+    siRadarr,
+    siJellyfin,
+    siPortainer,
+    siHomeassistant,
+    siProxmox,
+    siNginx,
+    type SimpleIcon,
+  } from 'simple-icons';
+  const brands = new Map<string, SimpleIcon>([
+    ['GitHub', siGithub],
+    ['Google', siGoogle],
+    ['Gmail', siGmail],
+    ['YouTube', siYoutube],
+    ['Spotify', siSpotify],
+    ['Reddit', siReddit],
+    ['Discord', siDiscord],
+    ['X', siX],
+    ['Netflix', siNetflix],
+    ['Galaxus', siGalaxus],
+    ['Sonarr', siSonarr],
+    ['Radarr', siRadarr],
+    ['Jellyfin', siJellyfin],
+    ['Portainer', siPortainer],
+    ['Home Assistant', siHomeassistant],
+    ['Proxmox VE', siProxmox],
+    ['Nginx Proxy Manager', siNginx],
+  ]);
+</script>
+
 <script lang="ts">
   let { name, size = 18 }: { name: string; size?: number } = $props();
+  const brand = $derived(brands.get(name));
 </script>
 
 <svg
@@ -25,22 +68,59 @@
     <path d="M20 5v10H4m5-5-5 5 5 5" />
   {:else if name === 'link'}
     <path d="m10 14 4-4m-6 1-3 3a4 4 0 1 0 5 5l3-3m3-3 3-3a4 4 0 1 0-5-5l-3 3" />
-  {:else if name === 'GitHub'}
-    <circle cx="6" cy="5" r="2.5" /><circle cx="6" cy="19" r="2.5" /><circle
-      cx="18"
-      cy="5"
-      r="2.5"
+  {:else if name === 'server'}
+    <rect x="3" y="3" width="18" height="8" rx="2" /><rect
+      x="3"
+      y="13"
+      width="18"
+      height="8"
+      rx="2"
+    /><path d="M7 7h1m-1 10h1" />
+  {:else if brand}
+    <path
+      d={brand.path}
+      stroke="none"
+      fill={['GitHub', 'X', 'Galaxus'].includes(name) ? 'currentColor' : '#' + brand.hex}
     />
-    <path d="M6 7.5v9M18 7.5c0 7.5-12 3.5-12 9" />
-  {:else if name === 'Gmail'}
-    <path d="M3 19V6l9 7 9-7v13" stroke-width="3.5" stroke-linejoin="round" />
-  {:else if name === 'YouTube'}
-    <rect x="1" y="5" width="22" height="14" rx="4" fill="currentColor" stroke="none" />
-    <path d="M10 8.5v7l6-3.5z" fill="#fff" stroke="none" />
-  {:else if name === 'Spotify'}
-    <circle cx="12" cy="12" r="11" fill="currentColor" stroke="none" />
-    <path d="M5 9q7-2.5 14 1M6 12.5q6-2 12 1M7 16q5-1.6 10 .8" stroke="var(--surface)" />
+  {:else if name === 'LinkedIn'}
+    <rect x="1" y="1" width="22" height="22" rx="3" stroke="none" fill="#0a66c2" />
+    <text
+      x="12"
+      y="19"
+      font-size="19"
+      font-weight="bold"
+      text-anchor="middle"
+      fill="white"
+      stroke="none"
+    >
+      in
+    </text>
+  {:else if name === 'Amazon'}
+    <text
+      x="12"
+      y="15"
+      font-size="21"
+      font-weight="bold"
+      text-anchor="middle"
+      fill="currentColor"
+      stroke="none"
+    >
+      a
+    </text>
+    <path d="M3 17q8 6 18 0m-4-1 4 1-1 4" stroke="#f90" />
   {:else if name === 'delete'}
     <path d="M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7" />
+  {:else}
+    <text
+      x="12"
+      y="19"
+      font-size="19"
+      font-weight="bold"
+      text-anchor="middle"
+      fill="currentColor"
+      stroke="none"
+    >
+      {name === 'Disney+' ? 'D+' : name[0]}
+    </text>
   {/if}
 </svg>

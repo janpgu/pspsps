@@ -1,5 +1,6 @@
 import type { Catalog, Shortcut } from './core/types';
-import { currentPage, privateUrl, validateShortcut } from './core/urls';
+import { marketplaces } from './core/amazon';
+import { currentPage, navigationUrl, validateShortcut } from './core/urls';
 
 const prefix = 'shortcut:';
 
@@ -38,7 +39,13 @@ export async function loadPopup() {
     .filter(([key]) => key.startsWith(prefix))
     .map(([, value]) => validateShortcut(value as Shortcut));
   const binding = commands.find((command) => command.name === 'open-jump')?.shortcut;
-  return { catalog, saved, binding, page: currentPage(tab?.url), tabId: tab?.id };
+  const defaultMarket = marketplaces.find((store) => store.code === data.amazonMarket)?.code ?? '';
+  return { catalog, saved, defaultMarket, binding, page: currentPage(tab?.url), tabId: tab?.id };
+}
+
+export async function saveMarket(code: string) {
+  if (!code) await chrome.storage.local.remove('amazonMarket');
+  else await chrome.storage.local.set({ amazonMarket: code });
 }
 
 export async function saveShortcut(input: Shortcut) {
@@ -51,8 +58,13 @@ export function removeShortcut(id: string) {
   return chrome.storage.local.remove(prefix + id);
 }
 
-export async function navigate(tabId: number | undefined, url: string, newTab: boolean) {
-  const destination = privateUrl(url).href;
+export async function navigate(
+  tabId: number | undefined,
+  url: string,
+  newTab: boolean,
+  saved: Shortcut[],
+) {
+  const destination = navigationUrl(url, saved);
   if (newTab) await chrome.tabs.create({ windowId: sourceWindow, url: destination });
   else {
     if (tabId === undefined) throw new Error('No active tab. Try opening a new tab instead.');

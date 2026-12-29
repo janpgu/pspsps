@@ -6,16 +6,22 @@
     navigate,
     openShortcuts,
     removeShortcut,
+    saveMarket,
     saveShortcut,
   } from '../browser';
-  import type { Shortcut } from '../core/types';
+  import { marketplaces } from '../core/amazon';
+  import type { Service, Shortcut } from '../core/types';
   import { repository } from '../core/urls';
   import Palette from './Palette.svelte';
   import Editor from './Editor.svelte';
   import Icon from './Icon.svelte';
 
   let { data }: { data: Awaited<ReturnType<typeof loadPopup>> } = $props();
+  let defaultMarket = $derived(data.defaultMarket);
+  const apps = $derived(data.catalog.services.filter((service) => service.origin === 'server'));
+  let setup = $state.raw<Service>();
   let saved = $derived(data.saved);
+  let query = $state('');
   let mode = $state<'search' | 'manage' | 'edit'>('search');
   let from = $state<'search' | 'manage'>('search');
   let draft = $state.raw<Shortcut>();
@@ -44,7 +50,8 @@
     mode = next;
     if (next === 'manage') void tick().then(() => backButton?.focus());
   }
-  function edit(item?: Shortcut) {
+  function edit(item?: Shortcut, server?: Service) {
+    setup = server;
     from = mode === 'manage' ? 'manage' : 'search';
     draft = item;
     error = '';
@@ -65,7 +72,7 @@
     void run(async () => {
       const next = await saveShortcut(item);
       saved = [next, ...saved.filter((entry) => entry.id !== next.id)];
-      show('manage');
+      show(setup && item.kind === 'server' ? 'search' : 'manage');
     });
   }
   function remove(id: string) {
@@ -92,7 +99,10 @@
     catalog={data.catalog}
     page={data.page}
     {saved}
-    open={(url, newTab) => run(() => navigate(data.tabId, url, newTab))}
+    {defaultMarket}
+    bind:query
+    setup={(server) => edit(undefined, server)}
+    open={(url, newTab) => run(() => navigate(data.tabId, url, newTab, saved))}
     manage={() => show('manage')}
     add={() => edit()}
   />
@@ -105,13 +115,15 @@
     {#if mode === 'manage'}<button class="primary" onclick={() => edit()}>Add shortcut</button>{/if}
   </header>
   {#if mode === 'edit'}
-    <Editor {draft} {project} page={data.page} {save} {busy} />
+    <Editor {apps} {setup} {draft} {project} page={data.page} {save} {busy} />
   {:else}
     <section class="saved">
       {#each saved as item (item.id)}
         <div class="row">
           <button class="edit" onclick={() => edit(item)} aria-label={'Edit ' + item.name}>
-            <Icon name={item.kind === 'link' ? 'link' : 'GitHub'} />
+            <Icon
+              name={item.kind === 'project' ? 'GitHub' : item.kind === 'server' ? 'server' : 'link'}
+            />
             <span class="text"><strong>{item.name}</strong><small>{item.url}</small></span>
           </button>
           {#if deleting === item.id}
@@ -124,9 +136,28 @@
           {/if}
         </div>
       {:else}
-        <p class="empty">Save a page or a GitHub repository to open it by name.</p>
+        <p class="empty">Save a page, GitHub repository or server to open it by name.</p>
       {/each}
     </section>
+    <label class="market">
+      Amazon default
+      <select
+        value={defaultMarket}
+        disabled={busy}
+        onchange={(e) => {
+          const code = e.currentTarget.value;
+          void run(async () => {
+            await saveMarket(code);
+            defaultMarket = code;
+          });
+        }}
+      >
+        <option value="">Ask each time</option>
+        {#each marketplaces as market (market.code)}
+          <option value={market.code}>{market.name} · {market.domain}</option>
+        {/each}
+      </select>
+    </label>
     <footer>
       <span>Saved on this device</span><button onclick={() => run(openShortcuts)}>
         {data.binding || 'Assign shortcut'}

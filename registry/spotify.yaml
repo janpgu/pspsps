@@ -4,7 +4,37 @@ origin: https://www.spotify.com
 destinations:
   - id: recover
     name: Recover playlists
+    path: /account/recover-playlists/
     aliases:
       [restore playlist, restore playlists, deleted playlists, undelete playlist, playlist recovery]
-    path: /account/recover-playlists/
-    requiresSignIn: true
+  - id: plan
+    name: Manage Premium
+    path: /account/subscription/manage/
+    aliases:
+      [
+        cancel,
+        cancel premium,
+        premium cancel,
+        plan,
+        subscription,
+        subscriptions,
+        unsubscribe,
+        downgrade,
+        billing,
+      ]
+  - id: apps
+    name: Connected apps
+    path: /account/apps/
+    aliases: [apps, authorized apps, permissions]
+  - id: account
+    name: Account
+    path: /account/
+    aliases: [settings]
+  - id: receipts
+    name: Order history
+    path: /account/order-history/
+    aliases: [receipts, payments, invoices]
+  - id: profile
+    name: Edit profile
+    path: /account/profile/
+    aliases: [profile, email]

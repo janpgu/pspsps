@@ -1,4 +1,4 @@
-import type { Shortcut } from './types';
+import { isServerId, type Shortcut } from './types';
 
 const reservedOwners = new Set(
   'about account admin apps auth billing business codespaces collections contact copilot customer-stories dashboard discussions education enterprise enterprises events explore features gist github-apps home integrations issues join login logout marketplace new notifications organizations orgs passwords pricing pulls readme search security sessions settings signup site sponsors stars topics trending users'.split(
@@ -19,7 +19,7 @@ export function currentPage(raw?: string): URL | undefined {
   if (!raw) return;
   try {
     const url = new URL(raw);
-    if (url.protocol === 'https:' && !url.username && !url.password) return url;
+    if (/^https?:$/.test(url.protocol) && !url.username && !url.password) return url;
   } catch {
     return;
   }
@@ -30,6 +30,11 @@ export function privateUrl(raw: string): URL {
   if (!url || !/^https:\/\/[^/\\\s]/i.test(raw.trim())) {
     throw new Error('Use an HTTPS address without a username or password.');
   }
+  checkSecrets(url);
+  return url;
+}
+
+function checkSecrets(url: URL) {
   const sensitive =
     /(?:^|[?&#;/])(?:[\w.-]*token|api[_-]?key|password|passwd|secret|signature|x-amz-signature|code|session(?:id)?|authorization)=/i;
   let decoded: string;
@@ -44,7 +49,37 @@ export function privateUrl(raw: string): URL {
   ) {
     throw new Error('Remove credentials or sign-in tokens before saving.');
   }
-  return url;
+}
+
+function serverBase(raw: string): string {
+  const url = currentPage(raw);
+  if (!url || !/^https?:\/\/[^/\\\s]/i.test(raw.trim()) || /[?#\\\s]/.test(raw.trim())) {
+    throw new Error('Use an HTTP or HTTPS server URL without credentials, a query or a fragment.');
+  }
+  checkSecrets(url);
+  if (/%(?:2f|5c|25)/i.test(url.pathname) || /\/\//.test(url.pathname))
+    throw new Error('Check the server path for encoded or repeated separators.');
+  return url.href.replace(/\/?$/, '/');
+}
+
+export function onServer(url: URL, base: string) {
+  const root = new URL(base);
+  return (
+    url.origin === root.origin &&
+    (url.pathname === root.pathname.slice(0, -1) || url.pathname.startsWith(root.pathname))
+  );
+}
+
+export function navigationUrl(raw: string, saved: Shortcut[]) {
+  const url = currentPage(raw);
+  if (
+    url?.protocol === 'http:' &&
+    saved.some((item) => item.kind === 'server' && onServer(url, item.url))
+  ) {
+    checkSecrets(url);
+    return url.href;
+  }
+  return privateUrl(raw).href;
 }
 
 export function validateShortcut(input: Shortcut): Shortcut {
@@ -56,6 +91,10 @@ export function validateShortcut(input: Shortcut): Shortcut {
     const project = url && repository(url);
     if (!project) throw new Error('Enter a GitHub repository URL.');
     return { ...input, name, url: 'https://github.com/' + project };
+  }
+  if (input.kind === 'server') {
+    if (!isServerId(input.service)) throw new Error('Choose a supported server app.');
+    return { ...input, name, url: serverBase(input.url) };
   }
   if (input.kind !== 'link') throw new Error('Unknown shortcut type.');
   return { ...input, name, url: privateUrl(input.url).href };

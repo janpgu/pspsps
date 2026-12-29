@@ -1,21 +1,31 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { Shortcut } from '../core/types';
+  import { isServerId, type Service, type Shortcut } from '../core/types';
 
   let {
     draft,
+    apps,
+    setup,
     page,
     project,
     save,
     busy,
   }: {
     draft?: Shortcut;
+    apps: Service[];
+    setup?: Service;
     page?: URL;
     project?: string;
     save: (item: Shortcut) => void;
     busy: boolean;
   } = $props();
 
+  let service = $state('');
+  function selectApp(id: string) {
+    const next = apps.find((app) => app.id === id);
+    if (!name || name === apps.find((app) => app.id === service)?.name) name = next?.name ?? '';
+    service = id;
+  }
   let nameInput: HTMLInputElement;
   let kind = $state<Shortcut['kind']>('link');
   let name = $state('');
@@ -24,19 +34,29 @@
     kind = type;
     name = type === 'project' ? (project?.split('/')[1] ?? '') : '';
     url =
-      type === 'project' ? (project ? 'https://github.com/' + project : '') : (page?.href ?? '');
+      type === 'project'
+        ? project
+          ? 'https://github.com/' + project
+          : ''
+        : type === 'link' && page?.protocol === 'https:'
+          ? page.href
+          : '';
+    if (type === 'server') selectApp(setup?.id ?? '');
     nameInput.focus();
     nameInput.select();
   }
   onMount(() => {
     if (draft) {
       ({ kind, name, url } = draft);
+      if (draft.kind === 'server') service = draft.service;
       nameInput.focus();
-    } else choose('link');
+    } else choose(setup ? 'server' : 'link');
   });
   function submit(e: SubmitEvent) {
     e.preventDefault();
-    save({ id: draft?.id ?? crypto.randomUUID(), kind, name, url });
+    const item = { id: draft?.id ?? crypto.randomUUID(), name, url };
+    if (kind !== 'server') save({ ...item, kind });
+    else if (isServerId(service)) save({ ...item, kind, service });
   }
 </script>
 
@@ -49,7 +69,21 @@
       <button type="button" aria-pressed={kind === 'project'} onclick={() => choose('project')}>
         GitHub repository
       </button>
+      <button type="button" aria-pressed={kind === 'server'} onclick={() => choose('server')}>
+        Server
+      </button>
     </div>
+  {/if}
+  {#if kind === 'server'}
+    <label>
+      App
+      <select required value={service} onchange={(event) => selectApp(event.currentTarget.value)}>
+        <option value="" disabled>Choose an app</option>
+        {#each apps as app (app.id)}
+          <option value={app.id}>{app.name}</option>
+        {/each}
+      </select>
+    </label>
   {/if}
   <label>
     Name<input
@@ -62,18 +96,26 @@
     />
   </label>
   <label>
-    {kind === 'project' ? 'Repository URL' : 'Page URL'}<textarea
+    {kind === 'project' ? 'Repository URL' : kind === 'server' ? 'Server URL' : 'Page URL'}<textarea
       rows="3"
       bind:value={url}
       required
       spellcheck="false"
-      placeholder="https://"></textarea>
+      placeholder={kind === 'server' ? 'https://nas.example.net/sonarr/' : 'https://'}></textarea>
   </label>
   {#if kind === 'project'}
     <p>
       Save the repository root to use “{name.trim() || 'kronk'} ci” and “{name.trim() || 'kronk'} releases”
       anywhere.
     </p>
+  {:else if kind === 'server'}
+    <p>
+      Enter the app’s base URL, including its port or path prefix. Leave out page names and API
+      keys.
+    </p>
+    {#if /^http:/i.test(url.trim())}
+      <p class="warning" role="status">HTTP is unencrypted. Only use it on a network you trust.</p>
+    {/if}
   {:else if /[?#]/.test(url)}
     <p class="warning">Check the full URL for private data or access tokens before saving.</p>
   {/if}

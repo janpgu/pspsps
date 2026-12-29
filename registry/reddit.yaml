@@ -1,0 +1,24 @@
+id: reddit
+name: Reddit
+origin: https://www.reddit.com
+destinations:
+  - id: saved
+    name: Saved posts
+    path: /user/me/saved/
+    aliases: [saved, bookmarks]
+  - id: messages
+    name: Chat
+    path: /chat/
+    aliases: [messages, dms]
+  - id: preferences
+    name: Preferences
+    path: /settings/preferences
+    aliases: [preferences, settings]
+  - id: notifications
+    name: Notifications
+    path: /notifications/
+    aliases: [inbox]
+  - id: account
+    name: Account settings
+    path: /settings/account
+    aliases: [account, cancel, cancel premium, premium, subscriptions]

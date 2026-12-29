@@ -4,13 +4,41 @@ origin: https://mail.google.com
 destinations:
   - id: filters
     name: Filters
+    path: '/mail/u/{account}/#settings/filters'
     aliases: [filters and blocked addresses, rules, email rules, blocked senders, gmail settings]
-    path: /mail/u/{account}/#settings/filters
     context: mailbox
-    requiresSignIn: true
   - id: starred
     name: Starred
+    path: '/mail/u/{account}/#starred'
     aliases: [favorites, favourites, flagged mail, starred emails]
-    path: /mail/u/{account}/#starred
     context: mailbox
-    requiresSignIn: true
+  - id: forwarding
+    name: Forwarding and POP/IMAP
+    path: '/mail/u/{account}/#settings/fwdandpop'
+    aliases: [forwarding, forward, imap, pop]
+    context: mailbox
+  - id: scheduled
+    name: Scheduled
+    path: '/mail/u/{account}/#scheduled'
+    aliases: [scheduled emails, send later]
+    context: mailbox
+  - id: drafts
+    name: Drafts
+    path: '/mail/u/{account}/#drafts'
+    aliases: [unsent]
+    context: mailbox
+  - id: spam
+    name: Spam
+    path: '/mail/u/{account}/#spam'
+    aliases: [junk]
+    context: mailbox
+  - id: sent
+    name: Sent
+    path: '/mail/u/{account}/#sent'
+    aliases: [sent mail]
+    context: mailbox
+  - id: trash
+    name: Trash
+    path: '/mail/u/{account}/#trash'
+    aliases: [bin, deleted email]
+    context: mailbox

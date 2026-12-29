@@ -4,13 +4,15 @@ export interface Destination {
   aliases: string[];
   path: string;
   context?: 'repository' | 'mailbox';
-  requiresSignIn?: boolean;
+  hint?: string;
+  origin?: string;
 }
 
 export interface Service {
   id: string;
   name: string;
   origin: string;
+  aliases: string[];
   destinations: Destination[];
 }
 
@@ -19,9 +21,27 @@ export interface Catalog {
   services: Service[];
 }
 
-export interface Shortcut {
+export const serverIds = [
+  'sonarr',
+  'radarr',
+  'prowlarr',
+  'jellyfin',
+  'sabnzbd',
+  'seerr',
+  'homeassistant',
+  'portainer',
+  'proxmox',
+  'nginx',
+  'calibre',
+] as const;
+export type ServerId = (typeof serverIds)[number];
+
+export function isServerId(id: string): id is ServerId {
+  return serverIds.some((key) => key === id);
+}
+
+export type Shortcut = {
   id: string;
   name: string;
-  kind: 'link' | 'project';
   url: string;
-}
+} & ({ kind: 'link' | 'project' } | { kind: 'server'; service: ServerId });

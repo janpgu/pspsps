@@ -1,5 +1,11 @@
 import { it, expect } from 'vitest';
-import { currentPage, privateUrl, repository, validateShortcut } from '../src/core/urls';
+import {
+  navigationUrl,
+  currentPage,
+  privateUrl,
+  repository,
+  validateShortcut,
+} from '../src/core/urls';
 
 it.each([
   'settings/profile',
@@ -68,4 +74,41 @@ it('stores only the project root', () => {
       url: 'https://github.com/org/proj/pull/42?token=example',
     }),
   ).toEqual({ id: '1', kind: 'project', name: 'example', url: 'https://github.com/org/proj' });
+});
+
+const server = {
+  id: '1',
+  kind: 'server',
+  service: 'sonarr',
+  name: 'TV',
+  url: 'http://example.net:8989/media',
+} as const;
+
+it.each([
+  'https://name:secret@nas',
+  'http://nas?apikey=123',
+  'http://nas#settings',
+  'http://nas/%2f',
+  'file:///root',
+  'http://nas/%61pi_key=secret',
+])('rejects unsafe server %s', (url) => {
+  expect(() => validateShortcut({ ...server, url })).toThrow();
+});
+
+it('limits HTTP navigation to an explicit saved server including its port and path', () => {
+  const saved = [validateShortcut(server)];
+  expect(saved[0]?.url).toBe(server.url + '/');
+  const ok = server.url + '/activity/queue';
+  expect(navigationUrl(ok, saved)).toBe(ok);
+  expect(() => navigationUrl(ok, [])).toThrow();
+  for (const raw of [
+    'http://example.net/media/',
+    server.url + '-other/',
+    server.url + '/../other',
+    server.url + '?token=1',
+    'http://user@example.net:8989/media/',
+    'http://example.net.attacker:8989/media/',
+  ]) {
+    expect(() => navigationUrl(raw, saved)).toThrow();
+  }
 });

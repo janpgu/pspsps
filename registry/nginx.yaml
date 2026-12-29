@@ -1,0 +1,37 @@
+id: nginx
+name: Nginx Proxy Manager
+origin: server
+aliases: [nginx, npm]
+destinations:
+  - id: proxy
+    name: Proxy hosts
+    path: /nginx/proxy
+    aliases: [hosts, proxies]
+  - id: certificates
+    name: Certificates
+    path: /certificates
+    aliases: [certs, ssl, tls]
+  - id: access
+    name: Access lists
+    path: /access
+    aliases: [acl, access]
+  - id: redirects
+    name: Redirection hosts
+    path: /nginx/redirection
+    aliases: [redirects]
+  - id: streams
+    name: Streams
+    path: /nginx/stream
+  - id: audit
+    name: Audit log
+    path: /audit-log
+    aliases: [logs]
+  - id: users
+    name: Users
+    path: /users
+  - id: settings
+    name: Settings
+    path: /settings
+  - id: dashboard
+    name: Dashboard
+    path: /

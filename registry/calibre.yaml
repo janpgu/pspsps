@@ -1,0 +1,39 @@
+id: calibre
+name: Calibre-Web
+origin: server
+aliases: [calibre, calibreweb]
+destinations:
+  - id: library
+    name: Library
+    path: /
+    aliases: [books, home]
+  - id: authors
+    name: Authors
+    path: /author
+  - id: series
+    name: Series
+    path: /series
+  - id: categories
+    name: Categories
+    path: /category
+    aliases: [tags, genres]
+  - id: publishers
+    name: Publishers
+    path: /publisher
+  - id: table
+    name: Book table
+    path: /table
+    aliases: [table]
+  - id: profile
+    name: Profile
+    path: /me
+    aliases: [account]
+  - id: admin
+    name: Admin
+    path: /admin/view
+    aliases: [settings]
+    hint: Admin
+  - id: users
+    name: Users
+    path: /admin/usertable
+    hint: Admin

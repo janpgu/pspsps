@@ -1,0 +1,39 @@
+id: seerr
+name: Seerr
+origin: server
+aliases: [overseerr, jellyseerr]
+destinations:
+  - id: discover
+    name: Discover
+    path: /
+    aliases: [home]
+  - id: requests
+    name: Requests
+    path: /requests
+    aliases: [pending]
+  - id: issues
+    name: Issues
+    path: /issues
+    aliases: [reports]
+  - id: users
+    name: Users
+    path: /users
+    hint: Admin
+  - id: settings
+    name: Settings
+    path: /settings
+    hint: Admin
+  - id: services
+    name: Services
+    path: /settings/services
+    aliases: [integrations]
+    hint: Admin
+  - id: logs
+    name: Logs
+    path: /settings/logs
+    hint: Admin
+  - id: jobs
+    name: Jobs
+    path: /settings/jobs
+    aliases: [tasks]
+    hint: Admin

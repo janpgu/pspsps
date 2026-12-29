@@ -1,14 +1,53 @@
 id: github
 name: GitHub
 origin: https://github.com
+aliases: [gh]
 destinations:
   - id: actions
     name: Actions
+    path: '/{owner}/{repo}/actions'
     aliases: [ci, workflows, builds, continuous integration]
-    path: /{owner}/{repo}/actions
     context: repository
   - id: releases
     name: Releases
+    path: '/{owner}/{repo}/releases'
     aliases: [versions, downloads, tags]
-    path: /{owner}/{repo}/releases
     context: repository
+  - id: pulls
+    name: Pull requests
+    path: '/{owner}/{repo}/pulls'
+    aliases: [pr, prs, pulls, reviews]
+    context: repository
+  - id: issues
+    name: Issues
+    path: '/{owner}/{repo}/issues'
+    aliases: [bugs, tickets]
+    context: repository
+  - id: branches
+    name: Branches
+    path: '/{owner}/{repo}/branches'
+    aliases: [branch]
+    context: repository
+  - id: settings
+    name: Repository settings
+    path: '/{owner}/{repo}/settings'
+    aliases: [settings, repo settings]
+    context: repository
+    hint: Admin
+  - id: contributors
+    name: Contributors
+    path: '/{owner}/{repo}/graphs/contributors'
+    aliases: [insights, contributions]
+    context: repository
+  - id: notifications
+    name: Notifications
+    path: /notifications
+    aliases: [inbox]
+  - id: billing
+    name: Billing
+    path: /settings/billing/summary
+    aliases: [invoices, usage]
+  - id: plans
+    name: Plans and licensing
+    path: /settings/billing/licensing
+    aliases: [subscriptions, cancel, cancel pro, cancel copilot, copilot cancel, downgrade]

@@ -1,0 +1,40 @@
+id: jellyfin
+name: Jellyfin
+origin: server
+destinations:
+  - id: home
+    name: Home
+    path: /web/index.html#/home
+    aliases: [media]
+  - id: dashboard
+    name: Dashboard
+    path: /web/index.html#/dashboard
+    aliases: [admin, settings]
+    hint: Admin
+  - id: libraries
+    name: Libraries
+    path: /web/index.html#/dashboard/libraries
+    aliases: [library]
+    hint: Admin
+  - id: users
+    name: Users
+    path: /web/index.html#/dashboard/users
+    hint: Admin
+  - id: devices
+    name: Devices
+    path: /web/index.html#/dashboard/devices
+    hint: Admin
+  - id: logs
+    name: Logs
+    path: /web/index.html#/dashboard/logs
+    hint: Admin
+  - id: plugins
+    name: Plugins
+    path: /web/index.html#/dashboard/plugins
+    aliases: [extensions]
+    hint: Admin
+  - id: tasks
+    name: Scheduled tasks
+    path: /web/index.html#/dashboard/tasks
+    aliases: [tasks, jobs]
+    hint: Admin
