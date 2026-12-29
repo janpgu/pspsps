@@ -175,6 +175,93 @@ describe('registry', () => {
   });
 });
 
+describe('service names', () => {
+  const sab: Shortcut = {
+    kind: 'server',
+    service: 'sabnzbd',
+    id: 'media',
+    name: 'Downloads box',
+    url: 'http://nas.example:8080/media/sabnzbd/',
+  };
+  const lookup = createSearch(catalog, undefined, [sab], 'de');
+
+  it.each([
+    ['ama', 'https://www.amazon.de/'],
+    ['amazon.it', 'https://www.amazon.it/'],
+    ['ama ord', 'https://www.amazon.de/gp/your-account/order-history'],
+    ['sab', sab.url],
+    ['downloads box', sab.url],
+    ['sab his', sab.url + '#history-tab'],
+    ['git', 'https://github.com/'],
+    ['yt', 'https://www.youtube.com/'],
+    ['twitter', 'https://x.com/'],
+    ['google', 'https://www.google.com/'],
+  ])('selects the best result for %s', (query, url) => {
+    const match = lookup(query);
+    expect(match.results[0]?.url).toBe(url);
+    expect(match.ambiguous).toBe(false);
+  });
+
+  it('keeps subpages available below the start page', () => {
+    expect(
+      lookup('sab')
+        .results.slice(0, 3)
+        .map((row) => row.url),
+    ).toEqual([sab.url, sab.url + '#queue-tab', sab.url + '#history-tab']);
+  });
+
+  it('uses the active marketplace or mailbox when available', () => {
+    const italy = createSearch(catalog, new URL('https://www.amazon.it/dp/123'), [], 'de');
+    expect(italy('ama').results[0]?.url).toBe('https://www.amazon.it/');
+    const gmail = createSearch(catalog, new URL('https://mail.google.com/mail/u/3/#starred'), []);
+    expect(gmail('gmail').results[0]?.url).toBe('https://mail.google.com/mail/u/3/');
+  });
+
+  it('keeps the country picker for an unresolved store', () => {
+    const match = search('ama');
+    expect(match.ambiguous).toBe(true);
+    expect(match.chooseMarket).toBe(true);
+    expect(match.results.map((row) => row.url)).toEqual(
+      marketplaces.map((store) => 'https://www.' + store.domain + '/'),
+    );
+  });
+
+  it('does not silently choose between servers or bypass setup', () => {
+    expect(search('sab').server?.id).toBe('sabnzbd');
+    const second = { ...sab, id: 'backup', name: 'Backup', url: 'https://backup.example/' };
+    const both = createSearch(catalog, undefined, [sab, second]);
+    expect(both('sab').ambiguous).toBe(true);
+    expect(both('backup').results[0]?.url).toBe(second.url);
+    expect(both('backup').ambiguous).toBe(false);
+  });
+
+  it('ranks private shortcuts by the same word prefixes as services', () => {
+    const links: Shortcut[] = ['Team board archive', 'Team board'].map((name, i) => ({
+      id: String(i),
+      name,
+      kind: 'link',
+      url: 'https://example.org/' + i,
+    }));
+    const custom = createSearch(catalog, undefined, links);
+    expect(custom('te bo').results[0]?.title).toBe('Team board');
+    expect(custom('te bo').ambiguous).toBe(false);
+    expect(custom('te bo ar').results[0]?.title).toBe('Team board archive');
+  });
+
+  it('respects exact shortcuts and flags exact collisions', () => {
+    const link: Shortcut = { id: 'custom', kind: 'link', name: 'ama', url: 'https://example.org/' };
+    const custom = createSearch(
+      catalog,
+      undefined,
+      [link, { ...link, id: 'other', name: 'sab' }, sab],
+      'de',
+    );
+    expect(custom('ama').results[0]?.url).toBe(link.url);
+    expect(custom('ama').ambiguous).toBe(false);
+    expect(custom('sab').ambiguous).toBe(true);
+  });
+});
+
 describe('Amazon', () => {
   it('requires an explicit choice without a known marketplace', () => {
     const options = search('amazon orders');

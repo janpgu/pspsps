@@ -150,7 +150,19 @@ test('the shortcut centers Jump without exposing searches to the page', async ()
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('https://github.com/example/project/releases');
 
-    for (const action of ['escape', 'new tab', 'same tab']) {
+    await worker.evaluate(() =>
+      chrome.storage.local.set({
+        amazonMarket: 'de',
+        'shortcut:sab': {
+          id: 'sab',
+          name: 'SABnzbd',
+          kind: 'server',
+          service: 'sabnzbd',
+          url: 'https://nas.example/media/sabnzbd/',
+        },
+      }),
+    );
+    for (const action of ['escape', 'new tab', 'same tab', 'ama', 'sab']) {
       const url = action === 'escape' ? 'chrome://version/' : 'chrome://newtab/';
       await page.bringToFront();
       await page.goto(url);
@@ -192,11 +204,26 @@ test('the shortcut centers Jump without exposing searches to the page', async ()
         expect(count).toBe(3);
         await expect(page).toHaveURL(original);
         await destination.close();
-      } else {
+      } else if (action === 'same tab') {
         await search.fill('gmail rules');
         await search.dispatchEvent('keydown', { key: 'Enter' });
         await closed;
         await expect(page).toHaveURL('https://mail.google.com/mail/u/0/#settings/filters');
+      } else {
+        const home =
+          action === 'ama' ? 'https://www.amazon.de/' : 'https://nas.example/media/sabnzbd/';
+        const selected = popup.getByRole('option', { selected: true }).locator('.address');
+        await search.fill(action);
+        await expect(selected).toHaveText(home);
+        await search.pressSequentially(action === 'ama' ? ' ord' : ' his');
+        await expect(selected).toHaveText(
+          home + (action === 'ama' ? 'gp/your-account/order-history' : '#history-tab'),
+        );
+        await search.fill(action);
+        await expect(selected).toHaveText(home);
+        await search.dispatchEvent('keydown', { key: 'Enter' });
+        await closed;
+        await expect(page).toHaveURL(home);
       }
     }
   } finally {

@@ -21,6 +21,8 @@ The keyboard shortcut opens Jump in the middle of the page. On Chrome’s New Ta
 
 Press Escape, click outside, or press the shortcut again to dismiss Jump.
 
+Press **Enter** to open the highlighted result. With Germany set as your Amazon store, `ama` selects the storefront. Keep typing `ama ord` to select Orders. For a saved SABnzbd server, `sab` selects its start page and `sab his` selects History.
+
 | Type                                                 | Open                                                  |
 | ---------------------------------------------------- | ----------------------------------------------------- |
 | `ci`, `releases`                                     | GitHub Actions or releases for the current repository |
@@ -33,7 +35,7 @@ Press Escape, click outside, or press the shortcut again to dismiss Jump.
 | `galaxus returns`, `digitec orders`, `brack returns` | Swiss store returns or orders                         |
 | `twitter bookmarks`, `reddit saved`, `discord apps`  | Bookmarks, saved posts or authorized apps             |
 
-Use the arrow keys to select a result. **Enter** opens it in the current tab. **Ctrl+Enter** (**⌘+Enter** on macOS) opens a new tab. If two destinations share a name, choose one before pressing Enter.
+Use the arrow keys to change the selection or break a tie. **Ctrl+Enter** (**⌘+Enter** on macOS) opens the selected page in a new tab.
 
 Select **+** to save an HTTPS link, GitHub repository or server. The bookmark button opens **Saved shortcuts** to edit or delete them.
 

@@ -1,5 +1,5 @@
 import { currentMarket } from './amazon';
-import type { Catalog, Shortcut } from './types';
+import type { Catalog, Destination, Shortcut } from './types';
 import { onServer, repository } from './urls';
 
 export interface Result {
@@ -13,6 +13,7 @@ export interface Result {
 export interface Candidate extends Result {
   terms: string[];
   contextual: boolean;
+  homepage?: boolean;
   projectAlias?: string;
   amazon?: boolean;
 }
@@ -26,6 +27,11 @@ export function normalize(value: string) {
 
 function qualified(sites: string[], names: string[]) {
   return sites.flatMap((site) => names.map((name) => site + ' ' + name));
+}
+
+function destinationTerms(sites: string[], destination: Destination) {
+  const names = [destination.name, ...destination.aliases].map(normalize);
+  return { names, terms: [...names, ...qualified(sites, names)] };
 }
 
 const relatedSites = new Map([
@@ -45,9 +51,31 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
   const setup = [];
   for (const service of catalog.services) {
     const sites = [service.name, ...service.aliases].map(normalize);
-    const instances = servers.filter((item) => item.service === service.id);
-    if (service.origin === 'server' && !instances.length) {
-      setup.push({ service, sites });
+    const home = { title: 'Start page', service: service.name, homepage: true };
+    if (service.origin === 'server') {
+      const instances = servers.filter((item) => item.service === service.id);
+      if (!instances.length) setup.push({ service, sites });
+      for (const instance of instances) {
+        const labels = [...new Set([...sites, normalize(instance.name)])];
+        const detail = instance.name === service.name ? '' : instance.name;
+        const server = {
+          service: service.name,
+          private: true,
+          contextual: !!page && onServer(page, instance.url),
+        };
+        candidates.push({ ...home, ...server, terms: labels, url: instance.url, detail });
+        for (const destination of service.destinations) {
+          const url = new URL(destination.path.slice(1), instance.url);
+          if (!onServer(url, instance.url)) throw new Error('Unexpected server path');
+          candidates.push({
+            ...server,
+            title: destination.name,
+            detail: [detail, destination.hint].filter(Boolean).join(' · '),
+            url: url.href,
+            terms: destinationTerms(labels, destination).terms,
+          });
+        }
+      }
       continue;
     }
     const amazon = service.id === 'amazon';
@@ -57,9 +85,21 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
         (page.origin === service.origin ||
           service.id === relatedSites.get(page.origin) ||
           service.destinations.some((d) => d.origin === page.origin));
+    const mailbox =
+      page?.origin === service.origin && service.id === 'gmail'
+        ? page.pathname.match(/^\/mail\/u\/(\d+)\//)?.[1]
+        : undefined;
+    candidates.push({
+      ...home,
+      terms: sites,
+      url: new URL(mailbox ? '/mail/u/' + mailbox + '/' : '/', service.origin).href,
+      detail: mailbox ? 'Current mailbox' : '',
+      private: false,
+      amazon,
+      contextual,
+    });
     for (const destination of service.destinations) {
-      const names = [destination.name, ...destination.aliases].map(normalize);
-      const terms = [...names, ...qualified(sites, names), ...sites];
+      const { names, terms } = destinationTerms(sites, destination);
       const base = {
         title: destination.name,
         service: service.name,
@@ -69,26 +109,6 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
         amazon,
         detail: destination.hint ?? '',
       };
-      if (service.origin === 'server') {
-        for (const instance of instances) {
-          const url = new URL(destination.path.slice(1), instance.url);
-          if (!onServer(url, instance.url)) throw new Error('Unexpected server path');
-          const alias = normalize(instance.name);
-          const active = !!page && onServer(page, instance.url);
-          const detail = [instance.name !== service.name && instance.name, destination.hint]
-            .filter(Boolean)
-            .join(' · ');
-          candidates.push({
-            ...base,
-            detail,
-            url: url.href,
-            private: true,
-            contextual: active,
-            terms: [...terms, alias, ...qualified([alias], names)],
-          });
-        }
-        continue;
-      }
       const origin = destination.origin ?? service.origin;
       function link(path: string) {
         const url = new URL(path, origin);
@@ -120,11 +140,10 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
           });
         }
       } else if (destination.context === 'mailbox') {
-        const slot = page?.origin === origin && page.pathname.match(/^\/mail\/u\/(\d+)\//)?.[1];
         candidates.push({
           ...base,
-          url: link(destination.path.replace('{account}', slot || '0')),
-          detail: slot ? 'Current mailbox' : 'Default Google account',
+          url: link(destination.path.replace('{account}', mailbox ?? '0')),
+          detail: mailbox ? 'Current mailbox' : 'Default Google account',
         });
       } else {
         candidates.push({ ...base, url: link(destination.path) });

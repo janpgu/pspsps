@@ -11,6 +11,7 @@ const origins = new Map<string, string[]>([
   [
     'google',
     [
+      'https://www.google.com',
       'https://myaccount.google.com',
       'https://passwords.google.com',
       'https://one.google.com',

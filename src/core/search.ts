@@ -21,14 +21,24 @@ function near(word: string, target: string) {
 }
 
 function indexTerms(terms: string[]) {
-  return { terms, words: [...new Set(terms.flatMap((term) => term.split(' ')))] };
+  const phrases = terms.map((term) => term.split(' '));
+  return { terms, phrases, words: [...new Set(phrases.flat())] };
 }
 
-function score(query: string, { terms, words }: ReturnType<typeof indexTerms>) {
-  if (terms.includes(query)) return 4;
+function score(query: string, { terms, phrases, words }: ReturnType<typeof indexTerms>) {
+  if (terms.includes(query)) return 5;
+  const tokens = query.split(' ');
+  // Prefer a prefix for every word over a partial match with words left over.
+  if (
+    phrases.some(
+      (phrase) =>
+        phrase.length === tokens.length && phrase.every((word, i) => word.startsWith(tokens[i]!)),
+    )
+  )
+    return 4;
   if (terms.some((term) => term.startsWith(query))) return 3;
   let rank = 2;
-  for (const token of query.split(' ')) {
+  for (const token of tokens) {
     if (words.some((word) => word.startsWith(token))) continue;
     if (!words.some((word) => near(token, word))) return 0;
     rank = 1;
@@ -58,7 +68,9 @@ export function createSearch(
   const market = currentMarket(page) ?? marketplaces.find((store) => store.code === defaultMarket);
   const here = page?.href.replace(/\/$/, '');
   const suggested = suggestions(
-    candidates.filter((item) => item.url.replace(/\/$/, '') !== here && (!item.amazon || market)),
+    candidates.filter(
+      (item) => !item.homepage && item.url.replace(/\/$/, '') !== here && (!item.amazon || market),
+    ),
   );
   return (input: string) => {
     const query = normalize(input);
