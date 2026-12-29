@@ -56,6 +56,14 @@ test('the shortcut centers Jump without exposing searches to the page', async ()
     await page.setViewportSize({ width: 2000, height: 1014 });
     const delayedLayout = await page.addInitScript(() => {
       if (location.protocol !== 'chrome-extension:') return;
+      // Simulate the browser dropping the initial focus during frame activation.
+      document.addEventListener(
+        'focusin',
+        (event) => {
+          if (event.target instanceof HTMLInputElement) event.target.blur();
+        },
+        { once: true },
+      );
       document.addEventListener('readystatechange', () => {
         if (document.readyState === 'interactive') document.body.style.maxHeight = '0px';
       });
@@ -113,6 +121,7 @@ test('the shortcut centers Jump without exposing searches to the page', async ()
         };
         draw('red');
         const video = document.createElement('video');
+        video.tabIndex = 0;
         video.style.cssText = 'position:fixed;top:80px;left:0;width:300px;height:150px';
         video.muted = true;
         video.srcObject = canvas.captureStream();
@@ -123,11 +132,21 @@ test('the shortcut centers Jump without exposing searches to the page', async ()
       // Sample the composited page, since playback can continue behind an opaque frame.
       const sample = () => page.screenshot({ clip: { x: 50, y: 100, width: 16, height: 16 } });
       const original = await sample();
-      await open();
+      const videoPalette = await open();
       await expect.poll(sample).not.toEqual(original);
       const dimmed = await sample();
       await paint.evaluate((draw) => draw('lime'));
       await expect.poll(sample).not.toEqual(dimmed);
+
+      // A late player update can take focus after the palette is already visible.
+      await page.evaluate(() => document.querySelector('video')!.focus());
+      const search = videoPalette.getByRole('combobox');
+      await expect(search).toBeFocused();
+      await page.keyboard.type('ci');
+      await expect(search).toHaveValue('ci');
+      expect(await page.title()).not.toBe('leaked');
+      await page.keyboard.press('Tab');
+      await expect(videoPalette.getByRole('button', { name: 'Save a shortcut' })).toBeFocused();
       await invoke();
       await expect(draft).toBeFocused();
     });

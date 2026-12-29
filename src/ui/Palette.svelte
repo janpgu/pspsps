@@ -35,7 +35,19 @@
   let index = $derived(matches.ambiguous || !matches.results.length ? -1 : 0);
   const selected = $derived(matches.results[index]);
 
-  onMount(() => input.focus());
+  onMount(() => {
+    function restoreSearch() {
+      if (document.activeElement === document.body) input.focus({ preventScroll: true });
+    }
+    input.focus({ preventScroll: true });
+    // The first focus attempt can precede layout or the browser activating the frame.
+    const firstPaint = requestAnimationFrame(restoreSearch);
+    window.addEventListener('focus', restoreSearch);
+    return () => {
+      cancelAnimationFrame(firstPaint);
+      window.removeEventListener('focus', restoreSearch);
+    };
+  });
   function keydown(event: KeyboardEvent) {
     if (event.isComposing) return;
     if (!matches.results.length) {

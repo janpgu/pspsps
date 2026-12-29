@@ -30,6 +30,12 @@ export function togglePalette(url: string, ticket: string): Promise<boolean> {
     const events = new AbortController();
     const timeout = setTimeout(() => close(false), 2000);
 
+    function focusFrame() {
+      if (dialog.open && document.hasFocus() && shadow.activeElement !== frame) {
+        frame.focus({ preventScroll: true });
+      }
+    }
+
     function close(success = true) {
       clearTimeout(timeout);
       events.abort();
@@ -47,6 +53,11 @@ export function togglePalette(url: string, ticket: string): Promise<boolean> {
         if (event.data === 'jump:ready') {
           dialog.style.opacity = '1';
           clearTimeout(timeout);
+          // Wait for the page's focus change to finish before returning to the modal.
+          window.addEventListener('focus', () => queueMicrotask(focusFrame), {
+            signal: events.signal,
+          });
+          focusFrame();
           resolve(true);
         }
         if (event.data === 'jump:close') close();
