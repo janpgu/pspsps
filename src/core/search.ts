@@ -1,5 +1,6 @@
 import { amazonQuery, currentMarket, marketplaces } from './amazon';
-import { normalize, resolve, type Candidate, type Result } from './resolve';
+import { normalize, resolve, type Result } from './resolve';
+import { forMarket, suggestions, type Preferences } from './suggestions';
 import type { Catalog, Shortcut } from './types';
 
 // Allow a missing, extra, substituted or transposed character in longer words.
@@ -46,55 +47,45 @@ function score(query: string, { terms, phrases, words }: ReturnType<typeof index
   return rank;
 }
 
-const favorites = ['Gmail', 'YouTube', 'Spotify', 'GitHub', 'Google', 'Netflix', 'LinkedIn'];
-
-function suggestions(items: Candidate[]) {
-  const active = items.filter((item) => item.contextual && !item.projectAlias);
-  const rest = favorites.flatMap((name) => {
-    const item = items.find((row) => row.service === name && !row.contextual && !row.private);
-    return item ? [item] : [];
-  });
-  return [...active.slice(0, 4), ...rest, ...active.slice(4)];
-}
-
 export function createSearch(
   catalog: Catalog,
   page: URL | undefined,
   saved: Shortcut[],
   defaultMarket?: string,
+  prefs: Preferences = { pins: [], usage: {} },
 ) {
   const { candidates, missing, current, setup } = resolve(catalog, page, saved);
   const index = candidates.map((item) => ({ item, ...indexTerms(item.terms) }));
   const market = currentMarket(page) ?? marketplaces.find((store) => store.code === defaultMarket);
   const here = page?.href.replace(/\/$/, '');
-  const suggested = suggestions(
-    candidates.filter(
-      (item) => !item.homepage && item.url.replace(/\/$/, '') !== here && (!item.amazon || market),
-    ),
-  );
+  const suggested = suggestions(candidates, market, here, prefs);
   return (input: string) => {
+    if (!input.trim())
+      return {
+        results: suggested,
+        ambiguous: false,
+        alreadyHere: false,
+        chooseMarket: false,
+        server: undefined,
+        missingProject: false,
+      };
     const query = normalize(input);
     const amazon = amazonQuery(query);
     const store = amazon.store ?? market;
-    const matches = !input.trim()
-      ? suggested.map((item) => ({ item, rank: 1 }))
-      : index
-          .flatMap((entry) => {
-            const { item } = entry;
-            if (
-              !query ||
-              (current && item.projectAlias && !query.startsWith(item.projectAlias + ' '))
-            )
-              return [];
-            const rank = score(item.amazon ? amazon.query : query, entry);
-            return rank ? [{ item, rank }] : [];
-          })
-          .sort(
-            (a, b) =>
-              b.rank - a.rank ||
-              Number(b.item.contextual) - Number(a.item.contextual) ||
-              Number(!!a.item.amazon) - Number(!!b.item.amazon),
-          );
+    const matches = index
+      .flatMap((entry) => {
+        const { item } = entry;
+        if (!query || (current && item.projectAlias && !query.startsWith(item.projectAlias + ' ')))
+          return [];
+        const rank = score(item.amazon ? amazon.query : query, entry);
+        return rank ? [{ item, rank }] : [];
+      })
+      .sort(
+        (a, b) =>
+          b.rank - a.rank ||
+          Number(b.item.contextual) - Number(a.item.contextual) ||
+          Number(!!a.item.amazon) - Number(!!b.item.amazon),
+      );
 
     // A vendor's public billing page must not displace setup for the app itself.
     const setupMatch = setup.find(({ sites }) =>
@@ -108,14 +99,13 @@ export function createSearch(
     let chooseMarket = false;
     const top = matches[0];
     for (const { item, rank } of matches) {
-      if (offerSetup || (!query && results.length >= 7)) break;
+      if (offerSetup) break;
       if (item.amazon && !store && chooseMarket) continue;
       const variants = item.amazon ? (store ? [store] : marketplaces) : [undefined];
       if (item.amazon && !store) chooseMarket = true;
       for (const country of variants) {
-        const url = country
-          ? 'https://www.' + country.domain + new URL(item.url).pathname
-          : item.url;
+        const result = country ? forMarket(item, country) : item;
+        const { url } = result;
         if (seen.has(url)) continue;
         seen.add(url);
         if (url.replace(/\/$/, '') === here) {
@@ -128,7 +118,7 @@ export function createSearch(
           (results.length || (item.projectAlias && !query.startsWith(item.projectAlias + ' ')))
         )
           ambiguous = true;
-        results.push(country ? { ...item, url, detail: country.name } : item);
+        results.push(result);
       }
     }
     const server = !results.length && !alreadyHere ? setupMatch?.service : undefined;

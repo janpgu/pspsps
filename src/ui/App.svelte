@@ -8,7 +8,9 @@
     removeShortcut,
     saveMarket,
     saveShortcut,
+    updatePreferences,
   } from '../browser';
+  import type { Preferences } from '../core/suggestions';
   import { marketplaces } from '../core/amazon';
   import type { Service, Shortcut } from '../core/types';
   import { repository } from '../core/urls';
@@ -18,6 +20,7 @@
 
   let { data }: { data: Awaited<ReturnType<typeof loadPopup>> } = $props();
   let defaultMarket = $derived(data.defaultMarket);
+  let prefs = $derived(data.prefs);
   const apps = $derived(data.catalog.services.filter((service) => service.origin === 'server'));
   let setup = $state.raw<Service>();
   let saved = $derived(data.saved);
@@ -75,13 +78,26 @@
       show(setup && item.kind === 'server' ? 'search' : 'manage');
     });
   }
+  function changePreferences(change: Partial<Preferences>) {
+    return run(async () => {
+      await updatePreferences(change);
+      prefs = { ...prefs, ...change };
+    });
+  }
+  function togglePin(key: string) {
+    const pins = prefs.pins.includes(key)
+      ? prefs.pins.filter((id) => id !== key)
+      : [...prefs.pins, key];
+    return changePreferences({ pins });
+  }
   function remove(id: string) {
     if (deleting !== id) {
       deleting = id;
       return;
     }
     void run(async () => {
-      await removeShortcut(id);
+      const pins = await removeShortcut(id);
+      prefs = { ...prefs, pins };
       saved = saved.filter((entry) => entry.id !== id);
       show('manage');
     });
@@ -100,9 +116,12 @@
     page={data.page}
     {saved}
     {defaultMarket}
+    {prefs}
+    {togglePin}
     bind:query
     setup={(server) => edit(undefined, server)}
-    open={(url, newTab) => run(() => navigate(data.tabId, url, newTab, saved))}
+    open={(result, newTab) =>
+      run(() => navigate(data.tabId, result, newTab, saved, prefs.usage !== null))}
     manage={() => show('manage')}
     add={() => edit()}
   />
@@ -158,6 +177,25 @@
         {/each}
       </select>
     </label>
+    {#if !data.incognito}
+      <div class="learning">
+        <label title="Turning this off clears usage scores and keeps your pins.">
+          <input
+            type="checkbox"
+            checked={prefs.usage !== null}
+            disabled={busy}
+            onchange={(event) =>
+              changePreferences({ usage: event.currentTarget.checked ? {} : null })}
+          />
+          Suggest frequent pages
+        </label>
+        {#if prefs.usage && Object.keys(prefs.usage).length}
+          <button disabled={busy} onclick={() => changePreferences({ usage: {} })}>
+            Reset usage
+          </button>
+        {/if}
+      </div>
+    {/if}
     <footer>
       <span>Saved on this device</span><button onclick={() => run(openShortcuts)}>
         {data.binding || 'Assign shortcut'}

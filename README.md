@@ -43,6 +43,14 @@ A `cancel` search opens a plan page or instructions. You finish cancellation on 
 
 Jump uses the mailbox number in the current Gmail URL when available. Otherwise it opens mailbox zero. Check the account on the destination page before making changes.
 
+### Suggestions
+
+With the search field empty, Jump shows pins first, then pages for the current site and pages you use often. As soon as you type, only your query and the current context affect ranking.
+
+Click the pin beside a result or press **Alt+P** (**Option+P** on macOS) to pin or unpin it. Pinning `ci` follows the current GitHub repository. Pinning `kronk ci` keeps that saved project. Amazon pins keep the selected store.
+
+Private shortcuts appear on unrelated tabs only when pinned or searched for. In **Saved shortcuts**, use **Reset usage** to start fresh. Turning off **Suggest frequent pages** clears the scores and stops learning. Both actions keep your pins.
+
 ### Amazon
 
 Type `amazon de orders` or `amazon.it returns` to choose a store explicitly. Otherwise Jump uses the current Amazon store, then your saved default. With neither, it shows country choices. Opening a result never changes your default. Use **Set default** or **Saved shortcuts → Amazon default** to change it.
@@ -64,7 +72,9 @@ Use the server root for Jellyfin, without `/web/index.html`. Some pages require 
 
 Opening Jump lets it read the active tab’s URL. The keyboard shortcut uses Chrome’s scripting permission to display the palette in an isolated extension frame on that tab. Jump has no persistent access to websites. Search runs locally against the bundled catalog and the shortcuts you save. Jump has no history access, analytics, or sync.
 
-Chrome stores saved names, URLs and your Amazon preference unencrypted in your profile. Only explicitly saved servers can use HTTP, which sends traffic without encryption. Prefer HTTPS. Check links for private data before saving them. Jump blocks some common credential formats but cannot detect every secret.
+Jump keeps pins and usage scores on this device. Scores use destination IDs and fade as you choose other pages. Jump doesn't save search text, timestamps or a list of visited URLs. Incognito tabs neither use nor update the scores.
+
+Chrome stores saved names, URLs, pins, scores and your Amazon preference unencrypted in your profile. Only explicitly saved servers can use HTTP, which sends traffic without encryption. Prefer HTTPS. Check links for private data before saving them. Jump blocks some common credential formats but cannot detect every secret.
 
 ## Development
 

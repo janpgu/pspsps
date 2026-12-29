@@ -3,6 +3,7 @@ import type { Catalog, Destination, Shortcut } from './types';
 import { onServer, repository } from './urls';
 
 export interface Result {
+  key: string;
   title: string;
   service: string;
   detail: string;
@@ -56,6 +57,7 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
       const instances = servers.filter((item) => item.service === service.id);
       if (!instances.length) setup.push({ service, sites });
       for (const instance of instances) {
+        const key = `saved:${instance.id}:${service.id}`;
         const labels = [...new Set([...sites, normalize(instance.name)])];
         const detail = instance.name === service.name ? '' : instance.name;
         const server = {
@@ -63,12 +65,13 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
           private: true,
           contextual: !!page && onServer(page, instance.url),
         };
-        candidates.push({ ...home, ...server, terms: labels, url: instance.url, detail });
+        candidates.push({ ...home, ...server, key, terms: labels, url: instance.url, detail });
         for (const destination of service.destinations) {
           const url = new URL(destination.path.slice(1), instance.url);
           if (!onServer(url, instance.url)) throw new Error('Unexpected server path');
           candidates.push({
             ...server,
+            key: key + ':' + destination.id,
             title: destination.name,
             detail: [detail, destination.hint].filter(Boolean).join(' · '),
             url: url.href,
@@ -91,6 +94,7 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
         : undefined;
     candidates.push({
       ...home,
+      key: service.id,
       terms: sites,
       url: new URL(mailbox ? '/mail/u/' + mailbox + '/' : '/', service.origin).href,
       detail: mailbox ? 'Current mailbox' : '',
@@ -101,6 +105,7 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
     for (const destination of service.destinations) {
       const { names, terms } = destinationTerms(sites, destination);
       const base = {
+        key: service.id + ':' + destination.id,
         title: destination.name,
         service: service.name,
         private: false,
@@ -131,6 +136,7 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
           const explicit = qualified([alias], names);
           candidates.push({
             ...base,
+            key: 'saved:' + project.id + ':' + base.key,
             url: pathFor(slug),
             private: true,
             contextual: false,
@@ -153,6 +159,7 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
   for (const item of saved) {
     if (item.kind === 'server') continue;
     candidates.push({
+      key: 'saved:' + item.id,
       title: item.name,
       service: item.kind === 'link' ? 'Link' : 'GitHub',
       detail: item.kind === 'link' ? 'Saved link' : 'Saved repository',

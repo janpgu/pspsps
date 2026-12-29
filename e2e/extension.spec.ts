@@ -169,3 +169,80 @@ test('configure a server and choose an Amazon default locally', async () => {
     await context.close();
   }
 });
+
+test('suggestions learn from opens, keep pins and respect the local privacy setting', async () => {
+  const context = await chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    headless: true,
+    args: ['--enable-unsafe-extension-debugging'],
+    ignoreDefaultArgs: ['--disable-extensions'],
+  });
+  try {
+    await context.route(/^https?:/, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<title>Test</title>' }),
+    );
+    const cdp = await context.browser()!.newBrowserCDPSession();
+    const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve('dist') });
+    const url = 'chrome-extension://' + id + '/index.html';
+    const page = context.pages()[0]!;
+    await page.goto(url);
+    const search = page.getByRole('combobox', { name: 'Jump to a page' });
+    const selected = page.getByRole('option', { selected: true });
+    const visit = async () => {
+      const helper = await context.newPage();
+      await helper.goto(url);
+      // Chrome can issue the initial request before Playwright attaches to the new tab.
+      await helper.evaluate(() => {
+        const create = chrome.tabs.create.bind(chrome.tabs);
+        Object.assign(chrome.tabs, {
+          create: (options: chrome.tabs.CreateProperties) =>
+            create({ ...options, url: 'about:blank#' + options.url }),
+        });
+      });
+      const input = helper.getByRole('combobox');
+      await input.fill('netflix activity');
+      const opened = context.waitForEvent('page');
+      await input.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true });
+      const destination = await opened;
+      await expect(destination).toHaveURL('about:blank#https://www.netflix.com/viewingactivity');
+      await destination.close();
+      await page.bringToFront();
+      await page.reload();
+    };
+    await search.fill('spotify restore');
+    await search.press('Alt+p');
+    await expect(
+      page.getByRole('button', { name: 'Unpin Spotify Recover playlists' }),
+    ).toBeAttached();
+    await expect(search).toBeFocused();
+    await search.fill('');
+    await expect(selected).toContainText('Recover playlists');
+    await visit();
+    await visit();
+    await expect(selected).toContainText('Recover playlists');
+    await expect(page.getByRole('option').nth(1)).toContainText('Viewing activity');
+    await page.getByRole('button', { name: 'Unpin Spotify Recover playlists' }).click();
+    await expect(page.getByRole('option').first()).toContainText('Viewing activity');
+    await expect(search).toBeFocused();
+    await search.fill('amazon de orders');
+    await page.getByRole('button', { name: 'Pin Amazon Orders · Germany' }).click();
+    await expect(page.getByRole('button', { name: 'Unpin Amazon Orders · Germany' })).toBeVisible();
+    const data = await page.evaluate(() => chrome.storage.local.get(null));
+    expect(data.pins).toEqual(['amazon:orders:de']);
+    expect(data.usage).toEqual({ 'netflix:activity': expect.any(Number) });
+    await page.getByLabel('Saved shortcuts').click();
+    await page.getByRole('button', { name: 'Reset usage' }).click();
+    await expect(page.getByRole('button', { name: 'Reset usage' })).toHaveCount(0);
+    await page.reload();
+    await expect(selected).toContainText('Orders · Germany');
+    await expect(page.getByRole('option').nth(1)).toContainText('Filters');
+    await page.getByLabel('Saved shortcuts').click();
+    await page.getByLabel('Suggest frequent pages').uncheck();
+    await expect(page.getByLabel('Suggest frequent pages')).toBeEnabled();
+    await visit();
+    await expect(selected).toContainText('Orders · Germany');
+    expect(await page.evaluate(() => chrome.storage.local.get('usage'))).toEqual({ usage: null });
+  } finally {
+    await context.close();
+  }
+});

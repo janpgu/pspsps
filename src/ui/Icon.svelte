@@ -62,6 +62,9 @@
     <path d="M12 5v14M5 12h14" />
   {:else if name === 'saved'}
     <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z" />
+  {:else if name === 'pin'}
+    <path d="m14 3 7 7-3 1-4 5-1 4-9-9 4-1 5-4z" fill="var(--pin-fill, none)" />
+    <path d="m8.5 15.5-6 6" />
   {:else if name === 'back'}
     <path d="M20 12H4m7-7-7 7 7 7" />
   {:else if name === 'enter'}

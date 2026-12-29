@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { createSearch } from '../core/search';
+  import type { Result } from '../core/resolve';
+  import type { Preferences } from '../core/suggestions';
   import type { Catalog, Service, Shortcut } from '../core/types';
   import Icon from './Icon.svelte';
 
@@ -9,6 +11,8 @@
     page,
     saved,
     defaultMarket,
+    prefs,
+    togglePin,
     setup,
     query = $bindable(),
     open,
@@ -19,9 +23,11 @@
     page?: URL;
     saved: Shortcut[];
     defaultMarket: string;
+    prefs: Preferences;
+    togglePin: (key: string) => Promise<void>;
     setup: (service: Service) => void;
     query: string;
-    open: (url: string, newTab: boolean) => void;
+    open: (result: Result, newTab: boolean) => void;
     manage: () => void;
     add: () => void;
   } = $props();
@@ -29,11 +35,29 @@
   const modifier = navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl';
   let input: HTMLInputElement;
   let list: HTMLDivElement;
-  const search = $derived(createSearch(catalog, page, saved, defaultMarket));
+  const search = $derived(createSearch(catalog, page, saved, defaultMarket, prefs));
   const matches = $derived(search(query));
   const server = $derived(matches.server);
   let index = $derived(matches.ambiguous || !matches.results.length ? -1 : 0);
   const selected = $derived(matches.results[index]);
+  const pinned = $derived(new Set(prefs.pins));
+  const pinShortcut = navigator.platform.startsWith('Mac') ? '⌥P' : 'Alt+P';
+  let announcement = $state('');
+
+  async function pin(result: Result) {
+    const originalQuery = query;
+    const wasPinned = pinned.has(result.key);
+    await togglePin(result.key);
+    await tick();
+    if (wasPinned === pinned.has(result.key) || originalQuery !== query || !input?.isConnected)
+      return;
+    announcement = (wasPinned ? 'Unpinned ' : 'Pinned ') + result.service + ' ' + result.title;
+    const next = matches.results.findIndex((row) => row.key === result.key);
+    if (next >= 0) index = next;
+    input.focus({ preventScroll: true });
+    await tick();
+    document.getElementById('result-' + index)?.scrollIntoView({ block: 'nearest' });
+  }
 
   onMount(() => {
     function restoreSearch() {
@@ -57,9 +81,12 @@
       }
       return;
     }
-    if (event.key === 'Enter') {
+    if (event.altKey && event.code === 'KeyP' && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
-      if (selected) open(selected.url, event.ctrlKey || event.metaKey);
+      if (selected && !event.repeat) void pin(selected);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      if (selected) open(selected, event.ctrlKey || event.metaKey);
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -85,6 +112,7 @@
     onkeydown={keydown}
     placeholder="Jump to a page…"
     aria-label="Jump to a page"
+    aria-keyshortcuts="Alt+P"
     role="combobox"
     aria-controls="results"
     aria-expanded="true"
@@ -111,33 +139,53 @@
     {matches.results.length === 1 ? 'result' : 'results'}
   {:else}Suggestions{/if}
 </div>
+<span class="sr-only" role="status">{announcement}</span>
 <div bind:this={list} role="listbox" id="results" aria-label="Destinations">
   {#each matches.results as result, i (result.url)}
-    <button
-      role="option"
-      aria-selected={index === i}
-      id={'result-' + i}
-      tabindex="-1"
-      onclick={(event) => open(result.url, event.ctrlKey || event.metaKey)}
-    >
-      <span class="service" data-service={result.service}>
-        <Icon name={result.service === 'Link' ? 'link' : result.service} size={19} />
-      </span>
-      <span class="text">
-        <span class="title">
-          <strong>{result.title}{result.service === 'Amazon' ? ' · ' + result.detail : ''}</strong>
-          {#if result.service !== 'Link'}<span>{result.service}</span>{/if}
-          <span class="meta">
-            {#if result.url.startsWith('http:')}<span class="warning">HTTP · </span>{/if}
-            {#if result.private}Private{result.detail ? ' · ' : ''}{/if}
-            {#if result.service !== 'Amazon'}{result.detail}{/if}
-          </span>
+    <div class="result" role="presentation">
+      <button
+        role="option"
+        aria-selected={index === i}
+        id={'result-' + i}
+        tabindex="-1"
+        onclick={(event) => open(result, event.ctrlKey || event.metaKey)}
+      >
+        <span class="service" data-service={result.service}>
+          <Icon name={result.service === 'Link' ? 'link' : result.service} size={19} />
         </span>
+        <span class="text">
+          <span class="title">
+            <strong>
+              {result.title}{result.service === 'Amazon' ? ' · ' + result.detail : ''}
+            </strong>
+            {#if result.service !== 'Link'}<span>{result.service}</span>{/if}
+            <span class="meta">
+              {#if result.url.startsWith('http:')}<span class="warning">HTTP · </span>{/if}
+              {#if result.private}Private{result.detail ? ' · ' : ''}{/if}
+              {#if result.service !== 'Amazon'}{result.detail}{/if}
+            </span>
+          </span>
 
-        <span class="address">{result.url}</span>
-      </span>
-      {#if index === i}<Icon name="enter" size={16} />{/if}
-    </button>
+          <span class="address">{result.url}</span>
+        </span>
+        {#if index === i}<Icon name="enter" size={16} />{/if}
+      </button>
+      <button
+        class="pin"
+        tabindex="-1"
+        aria-label={(pinned.has(result.key) ? 'Unpin ' : 'Pin ') +
+          result.service +
+          ' ' +
+          result.title +
+          (result.detail ? ' · ' + result.detail : '')}
+        title={(pinned.has(result.key) ? 'Unpin' : 'Pin') + ' (' + pinShortcut + ')'}
+        aria-pressed={pinned.has(result.key)}
+        onmousedown={(event) => event.preventDefault()}
+        onclick={() => pin(result)}
+      >
+        <Icon name="pin" size={16} />
+      </button>
+    </div>
   {/each}
 </div>
 {#if !matches.results.length}
@@ -162,6 +210,9 @@
 {/if}
 <footer>
   <span><kbd>↑</kbd><kbd>↓</kbd> Select</span>
+  {#if selected}
+    <span><kbd>{pinShortcut}</kbd> {pinned.has(selected.key) ? 'Unpin' : 'Pin'}</span>
+  {/if}
   <span><kbd><Icon name="enter" size={13} /></kbd> Open</span>
   <span><kbd>{modifier}</kbd><kbd><Icon name="enter" size={13} /></kbd> New tab</span>
 </footer>

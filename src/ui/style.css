@@ -153,12 +153,41 @@ h1 {
 #results:empty {
   display: none;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.result {
+  position: relative;
+}
+.pin {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--muted);
+}
+.pin[aria-pressed='true'] {
+  color: var(--accent);
+  --pin-fill: currentColor;
+}
+@media (hover: hover) {
+  .result:not(:hover) [aria-selected='false'] + .pin[aria-pressed='false'] {
+    opacity: 0;
+  }
+}
 [role='option'] {
   width: 100%;
   text-align: left;
   justify-content: flex-start;
   gap: 12px;
-  padding: 10px;
+  padding: 10px 40px 10px 10px;
   border-radius: 8px;
   color: var(--muted);
 }
@@ -194,6 +223,26 @@ select {
 }
 .market select {
   max-width: 62%;
+}
+.learning,
+.learning label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.learning {
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 6px 18px 0;
+  min-height: 38px;
+}
+.learning input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.learning button {
+  color: var(--accent);
+  padding: 4px;
 }
 [data-service='BRACK'] {
   color: #eb3846;
@@ -391,7 +440,7 @@ form p {
 .overlay .saved {
   max-height: clamp(110px, 100dvh - 190px, 448px);
 }
-@media (max-width: 360px) {
+@media (max-width: 410px) {
   footer {
     flex-wrap: wrap;
     gap: 6px;
