@@ -1,5 +1,5 @@
 import { mount } from 'svelte';
-import { dismiss, embedded, loadPopup } from './browser';
+import { dismiss, detached, embedded, loadPopup } from './browser';
 import App from './ui/App.svelte';
 import './ui/style.css';
 
@@ -8,6 +8,10 @@ const target = document.getElementById('app')!;
 loadPopup()
   .then((data) => {
     if (embedded) document.documentElement.classList.add('overlay');
+    if (detached) {
+      document.documentElement.classList.add('detached');
+      window.addEventListener('blur', dismiss);
+    }
     mount(App, { target, props: { data } });
     if (embedded) {
       // Freeze the first visible height so filtering doesn't move the search field.

@@ -367,3 +367,12 @@ form p {
     padding: 8px;
   }
 }
+
+.detached body {
+  width: 100%;
+  max-height: 100dvh;
+}
+.detached #results,
+.detached .saved {
+  max-height: max(110px, 100dvh - 150px);
+}

@@ -2,9 +2,16 @@ import { togglePalette } from './overlay';
 
 // A page can embed the public frame URL, but only a frame we just created may load Jump.
 const pending = new Map<number, string>();
+const windows = new Map<string, number>();
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   const tabId = sender.tab?.id;
+  if (message?.type === 'jump:window' && sender.frameId === 0) {
+    const source = windows.get(message.ticket);
+    windows.delete(message.ticket);
+    reply(source ?? null);
+    return;
+  }
   if (message?.type !== 'jump:open' || tabId === undefined || !sender.frameId) return;
   if (!pending.has(tabId) || pending.get(tabId) !== message.ticket) {
     reply(null);
@@ -14,8 +21,33 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   reply(tabId);
 });
 
+async function openWindow(tab: chrome.tabs.Tab, tabId: number) {
+  const parent = await chrome.windows.get(tab.windowId);
+  const { left, top, width, height } = parent;
+  if (left == null || top == null || !width || !height) return false;
+  const ticket = crypto.randomUUID();
+  windows.set(ticket, tabId);
+  setTimeout(() => windows.delete(ticket), 10000);
+  const w = Math.min(570, width);
+  const h = Math.min(640, height);
+  await chrome.windows.create({
+    type: 'popup',
+    url: chrome.runtime.getURL('index.html?window#' + ticket),
+    focused: true,
+    width: w,
+    height: h,
+    left: Math.round(left + (width - w) / 2),
+    top: Math.round(top + (height - h) / 2),
+  });
+  return true;
+}
+
 async function openPalette(tab?: chrome.tabs.Tab) {
   const tabId = tab?.id;
+  if (tabId !== undefined && tab?.url?.startsWith(chrome.runtime.getURL('index.html?window#'))) {
+    await chrome.tabs.remove(tabId);
+    return;
+  }
   if (tabId !== undefined && /^https?:/.test(tab?.url ?? '')) {
     const ticket = crypto.randomUUID();
     pending.set(tabId, ticket);
@@ -33,7 +65,14 @@ async function openPalette(tab?: chrome.tabs.Tab) {
       if (pending.get(tabId) === ticket) pending.delete(tabId);
     }
   }
-  // Programmatic toolbar popups are available to regular extensions from Chrome 127.
+  // Keep the user's New Tab page intact. Chrome doesn't allow an overlay there.
+  if (tab && tabId !== undefined && !tab.incognito) {
+    try {
+      if (await openWindow(tab, tabId)) return;
+    } catch (error) {
+      console.warn('Jump could not create a window.', error);
+    }
+  }
   if (chrome.action.openPopup) await chrome.action.openPopup({ windowId: tab?.windowId });
 }
 

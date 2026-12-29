@@ -17,7 +17,9 @@ If the shortcut is missing or still opens the toolbar popup after an update, go 
 
 ## Use
 
-The keyboard shortcut opens Jump in the middle of the page. Press Escape, click outside, or press the shortcut again to dismiss it. The toolbar button always opens the compact popup. On pages that block extensions, Chrome 127 and later can open that popup from the shortcut too.
+The keyboard shortcut opens Jump in the middle of the page. On Chrome’s New Tab page and other protected pages, Jump opens a separate window centered over the browser. Your New Tab page stays in place. Window placement depends on the operating system. The toolbar button always opens the compact popup. Chrome 127 and later can also use that popup as a fallback, including on protected incognito tabs.
+
+Press Escape, click outside, or press the shortcut again to dismiss Jump.
 
 | Type                                 | Open                                                  |
 | ------------------------------------ | ----------------------------------------------------- |

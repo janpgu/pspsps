@@ -87,8 +87,10 @@ test('the shortcut centers Jump without exposing searches to the page', async ()
     expect(await palette.evaluate(() => document.body.getBoundingClientRect().top)).toBe(
       initial.top,
     );
-    await page.keyboard.press('Escape');
+    // Escape removes the focused frame. Wait for focus to return before sending keyup.
+    await page.keyboard.down('Escape');
     await expect(draft).toBeFocused();
+    await page.keyboard.up('Escape');
     await expect(draft).toHaveValue('unsent message');
     expect(await page.title()).not.toBe('leaked');
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -148,10 +150,55 @@ test('the shortcut centers Jump without exposing searches to the page', async ()
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('https://github.com/example/project/releases');
 
-    await page.goto('chrome://version/');
-    await invoke();
-    await waitForPopup();
-    expect(page.frames()).toHaveLength(1);
+    for (const action of ['escape', 'new tab', 'same tab']) {
+      const url = action === 'escape' ? 'chrome://version/' : 'chrome://newtab/';
+      await page.bringToFront();
+      await page.goto(url);
+      const original = page.url();
+      const opened = context.waitForEvent('page');
+      await invoke();
+      const popup = await opened;
+      const search = popup.getByRole('combobox');
+      await expect(search).toBeFocused();
+      if (url === 'chrome://version/') expect(page.frames()).toHaveLength(1);
+      expect(
+        page.frames().some((frame) => frame.url().startsWith('chrome-extension://' + id)),
+      ).toBe(false);
+      const closed = popup.waitForEvent('close');
+      if (action === 'escape') {
+        await search.dispatchEvent('keydown', { key: 'Escape' });
+        await closed;
+        await expect(page).toHaveURL(original);
+      } else if (action === 'new tab') {
+        // Chrome may start a new window's first request before Playwright can intercept it.
+        await popup.evaluate(() => {
+          const create = chrome.tabs.create.bind(chrome.tabs);
+          Object.assign(chrome.tabs, {
+            create: (options: chrome.tabs.CreateProperties) =>
+              create({ ...options, url: 'about:blank#' + options.url }),
+          });
+        });
+        const created = context.waitForEvent('page');
+        await search.fill('gmail rules');
+        await search.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true });
+        await closed;
+        const destination = await created;
+        await expect(destination).toHaveURL(
+          'about:blank#https://mail.google.com/mail/u/0/#settings/filters',
+        );
+        const count = await helper.evaluate(
+          async () => (await chrome.tabs.query({ currentWindow: true })).length,
+        );
+        expect(count).toBe(3);
+        await expect(page).toHaveURL(original);
+        await destination.close();
+      } else {
+        await search.fill('gmail rules');
+        await search.dispatchEvent('keydown', { key: 'Enter' });
+        await closed;
+        await expect(page).toHaveURL('https://mail.google.com/mail/u/0/#settings/filters');
+      }
+    }
   } finally {
     await context.close();
   }

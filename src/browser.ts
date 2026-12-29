@@ -5,15 +5,19 @@ const prefix = 'shortcut:';
 
 export const embedded = window !== window.top;
 
+export const detached = !embedded && location.search === '?window';
+let sourceWindow: number | undefined;
+
 export function dismiss() {
   if (embedded) window.parent.postMessage('jump:close', '*');
   else window.close();
 }
 
 async function sourceTab() {
-  if (!embedded) return (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+  if (!embedded && !detached)
+    return (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
   const id = await chrome.runtime.sendMessage({
-    type: 'jump:open',
+    type: detached ? 'jump:window' : 'jump:open',
     ticket: location.hash.slice(1),
   });
   if (typeof id !== 'number') throw new Error('Unrecognized frame');
@@ -22,6 +26,7 @@ async function sourceTab() {
 
 export async function loadPopup() {
   const tab = await sourceTab();
+  sourceWindow = tab?.windowId;
   const [response, data, commands] = await Promise.all([
     fetch(chrome.runtime.getURL('catalog.json')),
     chrome.storage.local.get(null),
@@ -48,7 +53,7 @@ export function removeShortcut(id: string) {
 
 export async function navigate(tabId: number | undefined, url: string, newTab: boolean) {
   const destination = privateUrl(url).href;
-  if (newTab) await chrome.tabs.create({ url: destination });
+  if (newTab) await chrome.tabs.create({ windowId: sourceWindow, url: destination });
   else {
     if (tabId === undefined) throw new Error('No active tab. Try opening a new tab instead.');
     await chrome.tabs.update(tabId, { url: destination });
@@ -57,6 +62,6 @@ export async function navigate(tabId: number | undefined, url: string, newTab: b
 }
 
 export async function openShortcuts() {
-  await chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+  await chrome.tabs.create({ windowId: sourceWindow, url: 'chrome://extensions/shortcuts' });
   dismiss();
 }
