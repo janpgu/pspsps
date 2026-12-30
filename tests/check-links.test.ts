@@ -18,7 +18,8 @@ it('checks only public pages, using sample context and deduplicating fragments',
 it.each([
   [200, 'reachable'],
   [302, 'review'],
-  [403, 'review'],
+  [401, 'sign-in'],
+  [403, 'blocked'],
   [404, 'missing'],
   [410, 'missing'],
   [429, 'review'],
@@ -30,4 +31,16 @@ it.each([
     url,
     expect.objectContaining({ redirect: 'manual', credentials: 'omit' }),
   );
+});
+
+it('reports a login redirect without following it', async () => {
+  const request = vi.fn(
+    async () =>
+      new Response(null, {
+        status: 302,
+        headers: { location: 'https://accounts.example.org/ServiceLogin?next=/account' },
+      }),
+  );
+  expect(await probe('https://example.org/', request)).toEqual({ status: 302, label: 'sign-in' });
+  expect(request).toHaveBeenCalledTimes(1);
 });

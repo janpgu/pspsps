@@ -1,3 +1,4 @@
+import { normalize } from './matching';
 import { currentMarket } from './amazon';
 import type { Catalog, Destination, Shortcut } from './types';
 import { githubUsername, onServer, repository } from './urls';
@@ -18,13 +19,6 @@ export interface Candidate extends Result {
   homepage?: boolean;
   projectAlias?: string;
   amazon?: boolean;
-}
-
-export function normalize(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
 }
 
 function qualified(sites: string[], names: string[]) {

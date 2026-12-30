@@ -1,5 +1,5 @@
 import { marketplaces } from './amazon';
-import { normalize } from './resolve';
+import { normalize } from './matching';
 import type { Usage } from './suggestions';
 import type { Catalog, Shortcut, Settings } from './types';
 import { githubUsername, privateUrl, validateShortcut } from './urls';
