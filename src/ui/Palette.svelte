@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+
   import { createSearch } from '../core/search';
   import type { Result } from '../core/resolve';
   import type { Preferences } from '../core/suggestions';
@@ -58,6 +59,35 @@
   });
   const server = $derived(matches.server);
   let index = $derived(matches.ambiguous || !matches.results.length ? -1 : 0);
+  // Mount the first screen immediately. Grow the list on demand in either direction
+  // so wrapping to the last match doesn't mount thousands of intervening rows.
+  const batch = 12;
+  let range = $derived({ start: 0, end: Math.min(batch, matches.results.length) });
+  const { start, end } = $derived(range);
+  const visible = $derived(
+    matches.results.slice(start, end).map((result, offset) => ({ result, i: start + offset })),
+  );
+  async function reveal(next: number) {
+    if (next < start || next >= end) {
+      range = { start: Math.max(0, next - batch + 1), end: next + batch };
+    }
+    index = next;
+    await tick();
+    document.getElementById('result-' + next)?.scrollIntoView({ block: 'nearest' });
+  }
+  async function scrollResults() {
+    if (
+      list.scrollTop + list.clientHeight >= list.scrollHeight - 80 &&
+      end < matches.results.length
+    )
+      range = { start, end: end + batch };
+    if (start && list.scrollTop < 80) {
+      const height = list.scrollHeight;
+      range = { start: Math.max(0, start - batch), end };
+      await tick();
+      if (list?.isConnected) list.scrollTop += list.scrollHeight - height;
+    }
+  }
   const selected = $derived(matches.results[index]);
   const pinned = $derived(new Set(prefs.pins));
   const action = $derived(selected && pinned.has(selected.key) ? 'Unpin' : 'Pin');
@@ -88,10 +118,8 @@
       return;
     announcement = (wasPinned ? 'Unpinned ' : 'Pinned ') + result.service + ' ' + result.title;
     const next = matches.results.findIndex((row) => row.key === result.key);
-    if (next >= 0) index = next;
+    if (next >= 0) await reveal(next);
     input.focus({ preventScroll: true });
-    await tick();
-    document.getElementById('result-' + index)?.scrollIntoView({ block: 'nearest' });
   }
 
   onMount(() => {
@@ -130,10 +158,8 @@
       event.preventDefault();
       const count = matches.results.length;
       const previous = event.key === 'ArrowUp';
-      index =
-        index < 0 ? (previous ? count - 1 : 0) : (index + (previous ? -1 : 1) + count) % count;
-      void tick().then(() =>
-        document.getElementById('result-' + index)?.scrollIntoView({ block: 'nearest' }),
+      void reveal(
+        index < 0 ? (previous ? count - 1 : 0) : (index + (previous ? -1 : 1) + count) % count,
       );
     }
   }
@@ -201,7 +227,9 @@
   {#if matches.chooseMarket && matches.results[0]?.service === 'Amazon'}
     <span>Choose an Amazon store</span>
     <button onclick={manage}>Set default</button>
-  {:else if matches.ambiguous}Choose a destination
+  {:else if matches.ambiguous}Choose a destination<span class="sr-only">
+      Use the arrow keys to select one of {matches.results.length} results.
+    </span>
   {:else if query.trim()}{matches.results.length}
     {matches.results.length === 1 ? 'result' : 'results'}
   {:else}
@@ -216,13 +244,21 @@
   {/if}
 </div>
 <span class="sr-only" role="status">{announcement}</span>
-<div bind:this={list} role="listbox" id="results" aria-label="Destinations">
-  {#each matches.results as result, i (result.url)}
+<div
+  bind:this={list}
+  onscroll={scrollResults}
+  role="listbox"
+  id="results"
+  aria-label="Destinations"
+>
+  {#each visible as { result, i } (result.url)}
     {#if !query.trim() && i && group(result) !== group(matches.results[i - 1])}
       <div class="caption" role="presentation">{group(result)}</div>
     {/if}
     <button
       role="option"
+      aria-posinset={i + 1}
+      aria-setsize={matches.results.length}
       aria-selected={index === i}
       id={'result-' + i}
       tabindex="-1"
@@ -292,7 +328,9 @@
   <span><kbd>↑</kbd><kbd>↓</kbd> Select</span>
   {#if selected}
     <button
-      aria-label={action +
+      aria-label={pinShortcut +
+        ' ' +
+        action +
         ' ' +
         selected.service +
         ' ' +
