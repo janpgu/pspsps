@@ -95,7 +95,7 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
     await expect(palette.getByRole('combobox')).toBeFocused();
     await expect(palette.getByText('Pinned', { exact: true }).first()).toBeVisible();
     await palette.getByRole('combobox').press('Alt+p');
-    await expect(palette.getByRole('button', { name: /^Pin GitHub Actions/ })).toBeVisible();
+    await expect(palette.getByRole('button', { name: /^Alt\+P Pin GitHub Actions/ })).toBeVisible();
     const initial = await palette.evaluate(() => {
       const box = document.body.getBoundingClientRect();
       return {

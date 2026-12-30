@@ -49,13 +49,16 @@
     });
   }
 
-  function show(next: 'manage' | 'search') {
+  function show(next: 'manage' | 'search', focusId?: string) {
     deleting = '';
     library.clearError();
     notice = '';
     blink = false;
     mode = next;
-    if (next === 'manage') void tick().then(() => backButton?.focus());
+    if (next === 'manage')
+      void tick().then(() =>
+        ((focusId && document.getElementById(focusId)) || backButton)?.focus(),
+      );
   }
   function profile() {
     from = mode === 'manage' ? 'manage' : 'search';
@@ -66,14 +69,14 @@
   function saveProfile(value: string) {
     void run(async () => {
       await change({ kind: 'profile', username: value });
-      show(from);
+      show(from, 'profile');
       blink = true;
     });
   }
   function restore(request: Restore) {
     void run(async () => {
       await change(request);
-      show('manage');
+      show('manage', 'backup');
       blink = true;
       notice = 'Backup restored.';
     });
@@ -94,8 +97,10 @@
       service = undefined;
       library.clearError();
     } else if (mode === 'search') dismiss();
-    else if (mode === 'backup') show('manage');
-    else show(mode === 'edit' || mode === 'profile' ? from : 'search');
+    else if (mode === 'backup') show('manage', 'backup');
+    else if (mode === 'profile') show(from, 'profile');
+    else if (mode === 'edit') show(from, draft ? 'edit-' + draft.id : 'add');
+    else show('search');
   }
   function keydown(event: KeyboardEvent) {
     if (event.key === 'Escape' && !event.isComposing) {
@@ -111,7 +116,7 @@
   function save(item: Shortcut) {
     void run(async () => {
       await change({ kind: 'save', item });
-      show(service || (setup && item.kind === 'server') ? 'search' : 'manage');
+      show(service || (setup && item.kind === 'server') ? 'search' : 'manage', 'edit-' + item.id);
       blink = true;
       if (!draft && item.kind === 'link')
         notice = 'Try typing “' + item.name.trim().replace(/\s+/g, ' ') + '” from any tab.';
@@ -129,8 +134,11 @@
       return;
     }
     void run(async () => {
+      const position = saved.findIndex((item) => item.id === id);
       await change({ kind: 'remove', id });
-      show('manage');
+      const next = saved[position] ?? saved[position - 1];
+      show('manage', next ? 'edit-' + next.id : 'add');
+      notice = 'Shortcut deleted.';
     });
   }
 </script>
@@ -187,7 +195,9 @@
       <Icon name="back" />
     </button>
     <h1>{titles[mode]}</h1>
-    {#if mode === 'manage'}<button class="primary" onclick={() => edit()}>Add shortcut</button>{/if}
+    {#if mode === 'manage'}<button id="add" class="primary" onclick={() => edit()}>
+        Add shortcut
+      </button>{/if}
   </header>
   {#if mode === 'backup'}
     <Backup settings={library.settings} catalog={data.catalog} {busy} {restore} bind:blink />
@@ -207,7 +217,12 @@
       {/if}
       {#each saved as item (item.id)}
         <div class="row">
-          <button class="edit" onclick={() => edit(item)} aria-label={'Edit ' + item.name}>
+          <button
+            class="edit"
+            id={'edit-' + item.id}
+            onclick={() => edit(item)}
+            aria-label={'Edit ' + item.name}
+          >
             <Icon
               name={item.kind === 'project' ? 'GitHub' : item.kind === 'server' ? 'server' : 'link'}
             />
@@ -232,7 +247,12 @@
       {/each}
     </section>
     <div class="market">
-      GitHub profile<button title="Edit GitHub profile" onclick={profile}>
+      GitHub profile<button
+        id="profile"
+        aria-label={username ? 'Edit GitHub profile @' + username : 'Set up GitHub profile'}
+        title="Edit GitHub profile"
+        onclick={profile}
+      >
         {username ? '@' + username : 'Set up'}
       </button>
     </div>
@@ -287,6 +307,7 @@
     {/if}
     <footer>
       {#if !data.incognito}<button
+          id="backup"
           onclick={() => {
             blink = false;
             deleting = '';
