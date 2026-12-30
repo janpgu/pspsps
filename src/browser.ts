@@ -24,18 +24,22 @@ async function sourceTab() {
   return chrome.tabs.get(id);
 }
 
-async function loadData(tab?: chrome.tabs.Tab) {
-  sourceWindow = tab?.windowId;
-  const [response, data, commands] = await Promise.all([
+async function loadData(source: Promise<chrome.tabs.Tab | undefined>) {
+  const [response, tab, commands] = await Promise.all([
     fetch(chrome.runtime.getURL('catalog.json')),
-    chrome.storage.local.get(null),
+    source,
     chrome.commands.getAll(),
   ]);
   if (!response.ok) throw new Error('pspsps could not load its destinations.');
-  const catalog: Catalog = await response.json();
+  sourceWindow = tab?.windowId;
+  const [catalog, data]: [Catalog, Record<string, unknown>] = await Promise.all([
+    response.json(),
+    chrome.storage.local.get(null),
+  ]);
   const binding = commands.find((command) => command.name === 'open-jump')?.shortcut;
   const incognito = !!tab?.incognito;
   return {
+    tab,
     catalog,
     settings: readSettings(data, incognito),
     binding,
@@ -45,10 +49,10 @@ async function loadData(tab?: chrome.tabs.Tab) {
 }
 
 export async function loadPopup() {
-  const tab = await sourceTab();
+  const { tab, ...data } = await loadData(sourceTab());
   const page = currentPage(tab?.url);
   return {
-    ...(await loadData(tab)),
+    ...data,
     page,
     tabId: tab?.id,
     title: page?.protocol === 'https:' ? tab?.title : undefined,
@@ -56,7 +60,7 @@ export async function loadPopup() {
 }
 
 export async function loadExplore() {
-  return loadData(await chrome.tabs.getCurrent());
+  return loadData(chrome.tabs.getCurrent());
 }
 
 export async function openExplore() {
