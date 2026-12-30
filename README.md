@@ -2,7 +2,9 @@
 
 Open a page by name. Press **Alt+J** (**Control+J** on macOS), type `gmail rules`, and hit Enter to open Gmail’s filters.
 
-<img src="docs/palette.png" width="494" alt="The search gmail rules selects Gmail Filters and shows the destination URL.">
+<a href="docs/pspsps.mp4?raw=true"><img src="docs/palette.png" width="494" alt="The search gmail rules selects Gmail Filters and shows the destination URL."></a>
+
+[Watch the 30-second demo (MP4)](docs/pspsps.mp4?raw=true)
 
 Inside a GitHub repository, `ci` opens Actions and `releases` opens that repository’s releases. Save the repository as `kronk` and you can type `kronk releases` from any tab.
 
