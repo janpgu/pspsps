@@ -59,3 +59,9 @@ A 404 or 410, a connection error or a rate limit gives a nonzero exit status. Th
 Update the version in the package manifest and lockfile together. Once the version change is on `main`, open **Actions → Check and build → Run workflow**, select `main` and check **Prepare a draft GitHub release from main**.
 
 The workflow runs the full checks and prepares an unpublished release for that commit. It attaches identical versioned and stable Chrome ZIPs, plus `SHA256SUMS`. An existing tag or release for the version stops the draft step. Review the generated notes and download the three assets into one directory. Run `sha256sum --check SHA256SUMS` there and test a clean install and an upgrade before publishing manually.
+
+## Website
+
+Run `npm run dev:site` for the landing page. Restart it after editing registry YAML. The demo uses the extension’s search code with a sample GitHub tab, saved project and example servers. Selecting a result previews its address.
+
+`npm run build:site` produces a static site in `site/dist/`. The extension build stays in `dist/`. To publish, select GitHub Actions as the repository’s Pages source and run **Publish website** from `main`.
