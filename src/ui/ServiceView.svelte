@@ -37,6 +37,13 @@
     initialFilter?: string;
   } = $props();
 
+  function reportLink(destination: string) {
+    const url = new URL('https://github.com/janpgu/pspsps/issues/new');
+    url.searchParams.set('template', 'broken-link.md');
+    url.searchParams.set('title', 'Broken shortcut: ' + service.name + ' · ' + destination);
+    return url.href;
+  }
+
   let choice = $state<string>();
   let filter = $derived(initialFilter);
   let list: HTMLDivElement;
@@ -117,7 +124,7 @@
     <div class="setup">
       <span>
         {server
-          ? 'Save your server address to open these pages.'
+          ? 'Save your ' + service.name + ' address to open these pages.'
           : 'Save a repository to use its shortcuts from any tab.'}
       </span>
       <button class="primary" onclick={setup}>
@@ -157,6 +164,16 @@
             <Icon name="pin" size={17} />
           </button>
         {/if}
+        <a
+          class="icon report"
+          href={reportLink(destination.name)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={'Report broken shortcut on GitHub: ' + destination.name}
+          title="Report broken shortcut on GitHub (opens a new tab)"
+        >
+          <Icon name="flag" size={16} />
+        </a>
       </div>
     {:else}
       <p class="empty" role="status">No matching shortcuts for {service.name}.</p>
@@ -251,6 +268,19 @@
     max-width: 38%;
     overflow-wrap: anywhere;
     padding: 3px 7px;
+  }
+  .report {
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+  }
+  .report:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .report:hover {
+    color: var(--accent);
+    background: var(--surface);
   }
   .pinned {
     color: var(--highlight);

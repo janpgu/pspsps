@@ -5,7 +5,7 @@ destinations:
   - id: workspaces
     name: Workspaces
     path: '/get-started#/find'
-    aliases: [teams, sign in]
+    aliases: [slack teams, sign in]
   - id: account-settings
     name: Account settings
     path: /account/settings

@@ -44,27 +44,33 @@ On YouTube, **Alt+J** brings up Subscriptions and Watch Later. In a GitHub repos
   <img src="docs/project.webp" width="48%" alt="Light palette showing Releases, Actions and other destinations for a repository saved as kronk.">
 </p>
 
-Choose **See all** for the current site or click the **compass** to browse **621 shortcuts across 78 services**. In Explore, search by task or filter by category. Pick a service to see what to type, pin a favorite or open a page in a new tab.
+Choose **See all** for the current site or click the **compass** to browse [the shortcut directory](https://janpgu.github.io/pspsps/#shortcuts). In Explore, search by task or filter by category. Pick a service to see what to type, pin a favorite or open a page in a new tab.
 
 ![Explore with a search field, category filters and popular services including YouTube, Spotify, GitHub, Gmail, Amazon and Netflix.](docs/explore.webp)
 
+**Wrong destination?** Find the shortcut in Explore and click the flag beside it. Review the draft on GitHub before posting. Leave out private URLs and account details.
+
 ### Try these from any tab
 
-| Type                                           | Open                                                             |
-| ---------------------------------------------- | ---------------------------------------------------------------- |
-| `gh profile`                                   | Your GitHub profile after a one-time setup                       |
-| `gh stars`, `gh ssh`, `gh tokens`              | GitHub stars, SSH keys or access tokens                          |
-| `hetzner invoices`, `do droplets`, `aruba pec` | Hetzner invoices, DigitalOcean Droplets or Aruba certified email |
-| `cf workers`, `aws s3`, `gcp billing`          | Cloudflare Workers, S3 buckets or Google Cloud billing           |
-| `drive shared`, `gcal week`, `todoist today`   | Shared files, this week’s calendar or today’s tasks              |
-| `steam orders`, `twitch drops`                 | Steam purchases or Twitch Drops                                  |
-| `gmail rules`                                  | Gmail filters and blocked addresses                              |
-| `yt subscriptions`, `watch later`              | YouTube subscriptions or Watch Later                             |
-| `spotify cancel`, `youtube cancel`             | Subscription management                                          |
-| `amazon de orders`, `amazon.it returns`        | Orders in Germany or returns in Italy                            |
-| `google devices`, `linkedin messages`          | Google devices or your LinkedIn inbox                            |
-| `galaxus returns`, `digitec orders`            | Returns or order history                                         |
-| `twitter bookmarks`, `reddit saved`            | Bookmarked posts or saved Reddit posts                           |
+| Type                                                     | Open                                                             |
+| -------------------------------------------------------- | ---------------------------------------------------------------- |
+| `chrome extensions`, `chrome settings`, `chrome history` | Chrome’s built-in pages                                          |
+| `claude usage`, `chatgpt images`                         | Claude limits or your ChatGPT images                             |
+| `teams join`, `figma templates`                          | Join a Teams meeting by ID or browse Figma templates             |
+| `jira dashboards`, `jira issues`                         | Dashboards or issue search on your saved Jira site               |
+| `gh profile`                                             | Your GitHub profile after a one-time setup                       |
+| `gh stars`, `gh ssh`, `gh tokens`                        | GitHub stars, SSH keys or access tokens                          |
+| `hetzner invoices`, `do droplets`, `aruba pec`           | Hetzner invoices, DigitalOcean Droplets or Aruba certified email |
+| `cf workers`, `aws s3`, `gcp billing`                    | Cloudflare Workers, S3 buckets or Google Cloud billing           |
+| `drive shared`, `gcal week`, `todoist today`             | Shared files, this week’s calendar or today’s tasks              |
+| `steam orders`, `twitch drops`                           | Steam purchases or Twitch Drops                                  |
+| `gmail rules`                                            | Gmail filters and blocked addresses                              |
+| `yt subscriptions`, `watch later`                        | YouTube subscriptions or Watch Later                             |
+| `spotify cancel`, `youtube cancel`                       | Subscription management                                          |
+| `amazon de orders`, `amazon.it returns`                  | Orders in Germany or returns in Italy                            |
+| `google devices`, `linkedin messages`                    | Google devices or your LinkedIn inbox                            |
+| `galaxus returns`, `digitec orders`                      | Returns or order history                                         |
+| `twitter bookmarks`, `reddit saved`                      | Bookmarked posts or saved Reddit posts                           |
 
 **Inside a GitHub repository**, try `issues`, `webhooks`, `secrets`, `deployments` or `dependabot`. Add a saved project name to use the same commands anywhere. For example, `kronk wiki` targets Kronk’s wiki. Some pages depend on repository settings or your role.
 
@@ -89,6 +95,8 @@ Use **↑** and **↓** to select a result. **Enter** opens it in the current ta
 **Open your GitHub profile.** Type `gh profile`, press **Enter** and save your username. The next time you type `gh profile` or `gh me`, pspsps shows your public profile URL, even inside someone else’s repository. You can change or forget the username in **Saved shortcuts**.
 
 **Pin a favorite.** Click the pin beside a result or press **Alt+P** (**Option+P** on macOS). Pinning `ci` follows the current repository. Pinning `kronk ci` always opens Actions for that project. Amazon pins keep the selected store.
+
+**Connect Jira.** Type `jira issues` and press **Enter**. Save your Jira site address, for example `https://your-team.atlassian.net/`. You can then type `jira filters` or `jira dashboards` from any tab.
 
 **Connect a server.** Type `sonarr queue`, press **Enter** and save the app’s base URL, including its port or path prefix. For example, use `https://nas.example.net/sonarr/`. pspsps returns to your search with the full destination.
 

@@ -1,0 +1,24 @@
+id: jira
+name: Jira
+origin: server
+destinations:
+  - id: work
+    name: Your work
+    path: /jira/your-work
+    aliases: [my work, recent]
+  - id: projects
+    name: Projects
+    path: /jira/projects
+    aliases: [spaces, all projects]
+  - id: issues
+    name: Issue search
+    path: /issues/
+    aliases: [issues, tickets, search, work items, jql]
+  - id: dashboards
+    name: Dashboards
+    path: /jira/dashboards
+    aliases: [dashboard]
+  - id: filters
+    name: Filters
+    path: /jira/filters
+    aliases: [saved searches]

@@ -33,6 +33,12 @@ export const categories = {
   ],
   Shopping: ['paypal', 'ebay', 'aliexpress', 'amazon', 'brack', 'galaxus', 'digitec'],
   'Work & accounts': [
+    'chrome',
+    'chatgpt',
+    'claude',
+    'figma',
+    'teams',
+    'jira',
     'drive',
     'calendar',
     'outlook',
@@ -69,7 +75,7 @@ export const categories = {
 
 export function inCategory(service: Service, category: keyof typeof categories) {
   return category === 'Self-hosted'
-    ? service.origin === 'server'
+    ? service.origin === 'server' && service.id !== 'jira'
     : categories[category].includes(service.id);
 }
 

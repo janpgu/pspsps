@@ -139,6 +139,16 @@ describe('registry', () => {
   it.each([
     ['prs', repo + '/pulls'],
     ['github issues', repo + '/issues'],
+    ['teams', 'https://teams.microsoft.com/'],
+    ['slack teams', 'https://slack.com/get-started#/find'],
+    ['claude usage', 'https://claude.ai/settings/usage'],
+    ['claude cancel', 'https://claude.ai/settings/billing'],
+    ['chatgpt images', 'https://chatgpt.com/images/'],
+    ['gpt settings', 'https://chatgpt.com/#settings'],
+    ['teams join', 'https://www.microsoft.com/en-us/microsoft-teams/join-a-meeting'],
+    ['microsoft teams admin', 'https://admin.teams.microsoft.com/'],
+    ['figma files', 'https://www.figma.com/files'],
+    ['figma templates', 'https://www.figma.com/templates/'],
     ['gmail forwarding', 'https://mail.google.com/mail/u/0/#settings/fwdandpop'],
     ['spotify cancel', 'https://www.spotify.com/account/subscription/manage/'],
     ['cancel youtube premium', 'https://www.youtube.com/paid_memberships'],
@@ -306,6 +316,7 @@ describe('Amazon', () => {
 
 describe('private servers', () => {
   const examples: [ServerId, string, string][] = [
+    ['jira', 'jira issues', 'issues/'],
     ['sonarr', 'sonarr queue', 'activity/queue'],
     ['radarr', 'radarr calendar', 'calendar'],
     ['prowlarr', 'prowlarr search', 'search'],

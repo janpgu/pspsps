@@ -3,7 +3,7 @@ import { compileCatalog } from './registry.ts';
 import type { Service } from '../src/core/types.ts';
 
 export function publicLinks(service: Service) {
-  if (service.origin === 'server') return [];
+  if (!service.origin.startsWith('https://')) return [];
   const links = new Set([service.origin + '/']);
   for (const { path, origin, hint } of service.destinations) {
     // Admin routes can intentionally return 404 to anonymous visitors.
@@ -85,7 +85,9 @@ async function check(service: Service, scheduled: boolean, counts: Counts) {
 if (import.meta.main) {
   const scheduled = process.argv.includes('--scheduled');
   const ids = process.argv.slice(2).filter((id) => id !== '--scheduled');
-  const services = compileCatalog().services.filter((service) => service.origin !== 'server');
+  const services = compileCatalog().services.filter((service) =>
+    service.origin.startsWith('https://'),
+  );
   for (const id of ids) {
     if (!services.some((service) => service.id === id))
       throw new Error('Unknown public service: ' + id);

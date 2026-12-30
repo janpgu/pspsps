@@ -1,0 +1,39 @@
+id: chatgpt
+name: ChatGPT
+origin: https://chatgpt.com
+aliases: [chat gpt, gpt]
+destinations:
+  - id: images
+    name: Images
+    path: /images/
+    aliases: [my images, gallery]
+  - id: library
+    name: Library
+    path: /library
+    aliases: [files, uploads]
+  - id: gpts
+    name: Explore GPTs
+    path: /gpts
+    aliases: [gpts, gpt store]
+  - id: mine
+    name: My GPTs
+    path: /gpts/mine
+    aliases: [custom gpts]
+  - id: apps
+    name: Apps
+    path: /apps/
+    aliases: [connectors, integrations]
+  - id: codex
+    name: Codex
+    path: /codex/
+    aliases: [coding]
+  - id: settings
+    name: Settings
+    path: /#settings
+    aliases: [preferences]
+  - id: billing-guide
+    name: Cancel a subscription
+    path: /en/articles/7232927-canceling-your-chatgpt-subscription
+    origin: https://help.openai.com
+    aliases: [cancel, cancel plus, billing, subscription, unsubscribe]
+    hint: Instructions

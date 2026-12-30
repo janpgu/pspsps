@@ -24,6 +24,7 @@ export interface Catalog {
 }
 
 export const serverIds = [
+  'jira',
   'sonarr',
   'radarr',
   'prowlarr',
@@ -62,4 +63,8 @@ export interface Settings {
   username: string;
   defaultMarket: string;
   learningConfigured: boolean;
+}
+
+export function shortcutCount(services: Service[]) {
+  return services.reduce((count, site) => count + site.destinations.length, 0);
 }

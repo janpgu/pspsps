@@ -1,3 +1,4 @@
+import { isChromePage } from './core/chrome';
 import type { Shortcut } from './core/types';
 import type { Result } from './core/resolve';
 import { readSettings, updateSettings } from './storage';
@@ -39,7 +40,10 @@ export async function navigate(
   saved: Shortcut[],
   learn: boolean,
 ) {
-  const destination = navigationUrl(result.url, saved);
+  const destination =
+    !result.private && isChromePage(result.key, result.url)
+      ? result.url
+      : navigationUrl(result.url, saved);
   if (!newTab && tabId === undefined)
     throw new Error('No active tab. Try opening a new tab instead.');
   // The popup can disappear as soon as Chrome starts navigating.

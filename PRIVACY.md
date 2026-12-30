@@ -12,6 +12,8 @@ On supported pages, pspsps displays the palette in a separate extension frame. C
 
 Searches run against the catalog included with the extension and your saved shortcuts. Opening a result takes you to the displayed address. That site receives a normal browser visit, which may include cookies and other information handled under its own privacy policy. pspsps never signs in or cancels a subscription for you.
 
+If you click the flag beside a built-in shortcut, GitHub opens an issue form with the service and shortcut names from the public catalog. The link leaves out your search, the current tab and your saved addresses. You decide what to submit. Published reports are public.
+
 ## What stays on your device
 
 Chrome’s local extension storage holds your saved shortcut names and addresses, server settings, GitHub username, Amazon store, pins, aliases, hidden services and preferences. It also stores the data format version and whether you’ve seen the introductory examples.

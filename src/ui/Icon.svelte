@@ -2,6 +2,10 @@
   import {
     siGithub,
     siGoogle,
+    siGooglechrome,
+    siClaude,
+    siJira,
+    siFigma,
     siGmail,
     siYoutube,
     siSpotify,
@@ -102,6 +106,10 @@
     ['eBay', siEbay],
     ['AliExpress', siAliexpress],
     ['Google', siGoogle],
+    ['Chrome', siGooglechrome],
+    ['Claude', siClaude],
+    ['Jira', siJira],
+    ['Figma', siFigma],
     ['Gmail', siGmail],
     ['YouTube', siYoutube],
     ['Spotify', siSpotify],
@@ -145,6 +153,8 @@
     <path d="M12 5v14M5 12h14" />
   {:else if name === 'saved'}
     <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z" />
+  {:else if name === 'flag'}
+    <path d="M5 21V4C10 0 14 8 20 4v10c-6 4-10-4-15 0" />
   {:else if name === 'pin'}
     <path d="m14 3 7 7-3 1-4 5-1 4-9-9 4-1 5-4z" fill="var(--pin-fill, none)" />
     <path d="m8.5 15.5-6 6" />
@@ -189,6 +199,15 @@
         <path d="M11.3 5.6H9a2.3 2.3 0 1 1 2.3-2.3Z" />
       </g>
     {/each}
+  {:else if name === 'Teams'}
+    <circle cx="18" cy="6" r="3" fill="#9699f8" stroke="none" />
+    <rect x="14" y="10" width="9" height="9" rx="3" fill="#777be7" stroke="none" />
+    <circle cx="11" cy="5" r="4" fill="#888cf3" stroke="none" />
+    <path d="M5 10h13v6a6.5 6.5 0 0 1-13 0Z" fill="#6264c5" stroke="none" />
+    <rect x="1" y="8" width="13" height="13" rx="2" fill="#4648a1" stroke="none" />
+    <path d="M5 12h5m-2.5 0v5" stroke="white" />
+  {:else if name === 'ChatGPT'}
+    <path d="M5 18a9 9 0 1 1 4 2.5L4 22Z" /><path d="M8 10h8m-8 4h5" />
   {:else if name === 'Outlook'}
     <rect x="7" y="3" width="15" height="18" rx="2" fill="#087cd5" stroke="none" />
     <path d="M8 9l7 5 7-5v11H8Z" fill="#40b8ff" stroke="none" />
