@@ -1,0 +1,38 @@
+{
+  "name": "pspsps",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Summon your shortcuts. Open pages, repository tools and saved links by name from any tab.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build",
+    "zip": "npm run build && node scripts/zip.mjs",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run tests",
+    "test:e2e": "npm run build && playwright test",
+    "format:check": "prettier --check .",
+    "lint": "oxlint --deny-warnings src scripts tests e2e *.ts",
+    "check:links": "node scripts/check-links.ts",
+    "verify": "npm run format:check && npm run lint && npm run check && npm test && npm run zip && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^24.19.5",
+    "fflate": "^0.8.4",
+    "oxlint": "^1.99.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "simple-icons": "^16.42.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}

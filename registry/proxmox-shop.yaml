@@ -1,0 +1,8 @@
+id: proxmox-shop
+name: Proxmox Shop
+origin: https://shop.proxmox.com
+destinations:
+  - id: subscriptions
+    name: My services
+    path: /clientarea.php?action=services
+    aliases: [cancel, proxmox cancel, pve cancel, proxmox subscription, proxmox billing]

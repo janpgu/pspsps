@@ -1,0 +1,20 @@
+id: discord
+name: Discord
+origin: https://discord.com
+destinations:
+  - id: messages
+    name: Direct messages
+    path: /channels/@me
+    aliases: [dms, friends, messages]
+  - id: account
+    name: My account
+    path: /settings/account
+    aliases: [account, settings]
+  - id: apps
+    name: Authorized apps
+    path: /settings/authorized-apps
+    aliases: [apps, connections, permissions]
+  - id: nitro
+    name: Subscriptions
+    path: /settings/subscriptions
+    aliases: [nitro, cancel, nitro cancel, cancel nitro, billing, unsubscribe]

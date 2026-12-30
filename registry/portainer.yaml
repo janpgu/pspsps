@@ -1,0 +1,25 @@
+id: portainer
+name: Portainer
+origin: server
+destinations:
+  - id: home
+    name: Home
+    path: /#!/home
+    aliases: [dashboard]
+  - id: environments
+    name: Environments
+    path: /#!/endpoints
+    aliases: [endpoints]
+    hint: Admin
+  - id: settings
+    name: Settings
+    path: /#!/settings
+    hint: Admin
+  - id: users
+    name: Users
+    path: /#!/users
+    hint: Admin
+  - id: account
+    name: My account
+    path: /#!/account
+    aliases: [profile, account]

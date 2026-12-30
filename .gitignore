@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*-chrome.zip
+test-results/
+playwright-report/
+*.local

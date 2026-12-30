@@ -1,0 +1,34 @@
+id: digitec
+name: Digitec
+origin: https://www.digitec.ch
+destinations:
+  - id: orders
+    name: Orders
+    path: /en/order
+    aliases: [order history, purchases, bestellungen, commandes, ordini]
+  - id: returns
+    name: Returns
+    path: /en/after-sales/return-cases/register
+    aliases: [return item, retouren, rückgabe]
+  - id: warranty
+    name: Warranty claim
+    path: /en/after-sales/service-cases/register
+    aliases: [repair, defect, garantie]
+  - id: lists
+    name: Shopping lists
+    path: /en/shopping-lists
+    aliases: [wishlist, lists, merkliste]
+  - id: cart
+    name: Cart
+    path: /en/cart
+    aliases: [basket, warenkorb]
+  - id: account
+    name: Account
+    path: /en/customeraccount
+    aliases: [konto, settings]
+  - id: connect
+    name: Cancel digitec connect
+    path: /hc/en-us/articles/4404066051218-Termination-deadlines-and-minimum-contract-period
+    aliases: [cancel, connect cancel]
+    hint: Instructions
+    origin: https://helpcenter.connect.digitec.ch

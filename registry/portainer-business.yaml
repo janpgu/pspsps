@@ -1,0 +1,9 @@
+id: portainer-business
+name: Portainer Business
+origin: https://www.portainer.io
+destinations:
+  - id: license
+    name: License enquiries
+    path: /contact
+    aliases: [cancel, portainer cancel, portainer billing, portainer license]
+    hint: Contact only

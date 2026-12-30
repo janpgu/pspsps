@@ -1,0 +1,23 @@
+id: proxmox
+name: Proxmox VE
+origin: server
+aliases: [proxmox, pve]
+destinations:
+  - id: summary
+    name: Datacenter summary
+    path: /#v1:0:18:4:::::::5
+    aliases: [dashboard, summary, datacenter]
+  - id: storage
+    name: Storage
+    path: /#v1:0:18:4:::::::2
+  - id: backups
+    name: Backups
+    path: /#v1:0:18:4:::::::21
+    aliases: [backup, jobs]
+  - id: users
+    name: Users
+    path: /#v1:0:18:4:::::::14
+    aliases: [permissions]
+  - id: firewall
+    name: Firewall
+    path: /#v1:0:18:4:::::::32

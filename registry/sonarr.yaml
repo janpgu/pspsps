@@ -1,0 +1,47 @@
+id: sonarr
+name: Sonarr
+origin: server
+destinations:
+  - id: series
+    name: Series
+    path: /series
+    aliases: [shows, library]
+  - id: add
+    name: Add series
+    path: /add/new
+    aliases: [add, search]
+  - id: queue
+    name: Queue
+    path: /activity/queue
+    aliases: [activity, downloads]
+  - id: calendar
+    name: Calendar
+    path: /calendar
+    aliases: [upcoming]
+  - id: history
+    name: History
+    path: /activity/history
+    aliases: [activity history]
+  - id: missing
+    name: Missing
+    path: /wanted/missing
+    aliases: [wanted]
+  - id: clients
+    name: Download clients
+    path: /settings/downloadclients
+    aliases: [clients]
+  - id: indexers
+    name: Indexers
+    path: /settings/indexers
+  - id: settings
+    name: Settings
+    path: /settings
+    aliases: [config]
+  - id: status
+    name: System status
+    path: /system/status
+    aliases: [status, health]
+  - id: events
+    name: Events
+    path: /system/events
+    aliases: [logs]

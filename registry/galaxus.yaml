@@ -1,0 +1,33 @@
+id: galaxus
+name: Galaxus
+origin: https://www.galaxus.ch
+destinations:
+  - id: orders
+    name: Orders
+    path: /en/order
+    aliases: [order history, purchases, bestellungen, commandes, ordini]
+  - id: returns
+    name: Returns
+    path: /en/after-sales/return-cases/register
+    aliases: [return item, retouren, rückgabe]
+  - id: warranty
+    name: Warranty claim
+    path: /en/after-sales/service-cases/register
+    aliases: [repair, defect, garantie]
+  - id: lists
+    name: Shopping lists
+    path: /en/shopping-lists
+    aliases: [wishlist, lists, merkliste]
+  - id: cart
+    name: Cart
+    path: /en/cart
+    aliases: [basket, warenkorb]
+  - id: account
+    name: Account
+    path: /en/customeraccount
+    aliases: [konto, settings]
+  - id: mobile
+    name: Galaxus Mobile cockpit
+    path: /b2c/user/cockpit
+    aliases: [mobile, cancel, mobile cancel, subscription]
+    origin: https://cockpit.galaxus.ch

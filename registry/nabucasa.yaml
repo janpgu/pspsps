@@ -1,0 +1,18 @@
+id: nabucasa
+name: Nabu Casa
+origin: https://account.nabucasa.com
+aliases: [nabucasa]
+destinations:
+  - id: subscription
+    name: Home Assistant Link
+    path: /
+    aliases:
+      [
+        cancel,
+        subscription,
+        home assistant cloud cancel,
+        home assistant link cancel,
+        home assistant cancel,
+        ha cancel,
+        homeassistant cancel,
+      ]

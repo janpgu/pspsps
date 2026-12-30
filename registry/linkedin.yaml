@@ -1,0 +1,33 @@
+id: linkedin
+name: LinkedIn
+origin: https://www.linkedin.com
+aliases: [linked in]
+destinations:
+  - id: jobs
+    name: Jobs
+    path: /jobs/
+    aliases: [job search]
+  - id: messages
+    name: Messaging
+    path: /messaging/
+    aliases: [messages, dms, inbox]
+  - id: network
+    name: My Network
+    path: /mynetwork/
+    aliases: [network, connections, invitations]
+  - id: saved
+    name: Saved posts
+    path: /my-items/saved-posts/
+    aliases: [bookmarks, saved]
+  - id: settings
+    name: Settings and privacy
+    path: /psettings/
+    aliases: [settings, privacy, account]
+  - id: notifications
+    name: Notifications
+    path: /notifications/
+    aliases: [alerts]
+  - id: premium
+    name: Manage Premium
+    path: /premium/manage/
+    aliases: [cancel, cancel premium, premium cancel, subscription, billing, unsubscribe]
