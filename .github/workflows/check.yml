@@ -1,19 +1,26 @@
 name: Check and build
 on:
   workflow_dispatch:
+    inputs:
+      draft:
+        description: Prepare a draft GitHub release from main
+        type: boolean
+        default: false
   pull_request:
   push:
     branches: [main]
 
 concurrency:
-  group: check-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ inputs.draft && 'draft-release' || 'check' }}-${{ github.ref }}
+  cancel-in-progress: ${{ !inputs.draft }}
 
 permissions:
   contents: read
 
 jobs:
   chrome:
+    outputs:
+      version: ${{ steps.package.outputs.version }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -35,3 +42,53 @@ jobs:
           name: pspsps-${{ steps.package.outputs.version }}-chrome
           path: dist/
           if-no-files-found: error
+
+      - name: Prepare release files
+        if: inputs.draft && github.ref == 'refs/heads/main'
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          zip="pspsps-${VERSION}-chrome.zip"
+          cmp pspsps-chrome.zip "$zip"
+          unzip -tq "$zip"
+          sha256sum "$zip" pspsps-chrome.zip > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.draft && github.ref == 'refs/heads/main'
+        with:
+          name: release-files
+          if-no-files-found: error
+          path: |
+            pspsps-${{ steps.package.outputs.version }}-chrome.zip
+            pspsps-chrome.zip
+            SHA256SUMS
+
+  draft:
+    if: github.event_name == 'workflow_dispatch' && inputs.draft && github.ref == 'refs/heads/main'
+    needs: chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+      - name: Create unpublished release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.chrome.outputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          tag="v$VERSION"
+          zip="pspsps-${VERSION}-chrome.zip"
+          sha256sum --check SHA256SUMS
+          refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" --jq '.[].ref')
+          releases=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')
+          if grep -Fxq "refs/tags/$tag" <<< "$refs" || grep -Fxq "$tag" <<< "$releases"; then
+            echo "::error::A tag or release for $tag already exists."
+            exit 1
+          fi
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "pspsps $tag" \
+            --generate-notes --notes "Download **$zip** and follow the [Chrome installation instructions](https://github.com/$GH_REPO/blob/$GITHUB_SHA/README.md#install-in-chrome)." \
+            "$zip" pspsps-chrome.zip SHA256SUMS

@@ -45,3 +45,9 @@ A 404 or 410, a connection error or a rate limit gives a nonzero exit status. Th
 - `src/core/` resolves URLs and ranks results without browser APIs.
 - `src/background.ts` opens the palette and handles settings updates. `src/storage.ts` validates saved records and serializes writes.
 - `src/ui/` contains the Svelte views. `src/launch.ts` loads tab context and local data. `src/browser.ts` opens the selected URL.
+
+## Prepare a release
+
+Update the version in the package manifest and lockfile together. Once the version change is on `main`, open **Actions → Check and build → Run workflow**, select `main` and check **Prepare a draft GitHub release from main**.
+
+The workflow runs the full checks and prepares an unpublished release for that commit. It attaches identical versioned and stable Chrome ZIPs, plus `SHA256SUMS`. An existing tag or release for the version stops the draft step. Review the generated notes and download the three assets into one directory. Run `sha256sum --check SHA256SUMS` there and test a clean install and an upgrade before publishing manually.
