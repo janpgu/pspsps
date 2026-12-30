@@ -115,3 +115,11 @@ it('keeps store selection explicit, using current site before default', () => {
   );
   expect(serviceDetails(amazon, [], 'de').rows[0]?.result?.key).toBe('amazon:orders:de');
 });
+
+it('matches misspellings the same way in Explore and the palette', () => {
+  const query = 'yt subscirptions';
+  const matches = shortcuts(service('youtube'), query);
+  expect(matches.map((d) => d.id)).toEqual(['subscriptions']);
+  expect(createSearch(catalog, undefined, [])(query).results[0]?.key).toBe('youtube:subscriptions');
+  expect(shortcuts(service('youtube'), '???')).toEqual([]);
+});

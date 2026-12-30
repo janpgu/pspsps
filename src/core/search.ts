@@ -1,34 +1,20 @@
 import { amazonQuery, currentMarket, marketplaces } from './amazon';
-import { normalize, resolve, type Result } from './resolve';
+import { normalize, matchWords } from './matching';
+import { resolve, type Result } from './resolve';
 import { forMarket, suggestions, type Preferences } from './suggestions';
 import type { Catalog, Shortcut } from './types';
-
-// Allow a missing, extra, substituted or transposed character in longer words.
-function near(word: string, target: string) {
-  if (word.length < 4 || Math.abs(word.length - target.length) > 1) return false;
-  let i = 0;
-  while (i < word.length && word[i] === target[i]) i++;
-  if (word.length !== target.length) {
-    return word.length > target.length
-      ? word.slice(i + 1) === target.slice(i)
-      : word.slice(i) === target.slice(i + 1);
-  }
-  return (
-    word.slice(i + 1) === target.slice(i + 1) ||
-    (word[i] === target[i + 1] &&
-      word[i + 1] === target[i] &&
-      word.slice(i + 2) === target.slice(i + 2))
-  );
-}
 
 function indexTerms(terms: string[]) {
   const phrases = terms.map((term) => term.split(' '));
   return { terms, phrases, words: [...new Set(phrases.flat())] };
 }
 
-function score(query: string, { terms, phrases, words }: ReturnType<typeof indexTerms>) {
+function score(
+  query: string,
+  tokens: string[],
+  { terms, phrases, words }: ReturnType<typeof indexTerms>,
+) {
   if (terms.includes(query)) return 5;
-  const tokens = query.split(' ');
   // Prefer a prefix for every word over a partial match with words left over.
   if (
     phrases.some(
@@ -38,13 +24,7 @@ function score(query: string, { terms, phrases, words }: ReturnType<typeof index
   )
     return 4;
   if (terms.some((term) => term.startsWith(query))) return 3;
-  let rank = 2;
-  for (const token of tokens) {
-    if (words.some((word) => word.startsWith(token))) continue;
-    if (!words.some((word) => near(token, word))) return 0;
-    rank = 1;
-  }
-  return rank;
+  return matchWords(tokens, words);
 }
 
 export function createSearch(
@@ -81,13 +61,17 @@ export function createSearch(
       };
     const query = normalize(input);
     const amazon = amazonQuery(query);
+    const tokens = query.split(' ');
+    const amazonTokens = amazon.query === query ? tokens : amazon.query.split(' ');
     const store = amazon.store ?? market;
     const matches = index
       .flatMap((entry) => {
         const { item } = entry;
         if (!query || (current && item.projectAlias && !query.startsWith(item.projectAlias + ' ')))
           return [];
-        const rank = score(item.amazon ? amazon.query : query, entry);
+        const rank = item.amazon
+          ? score(amazon.query, amazonTokens, entry)
+          : score(query, tokens, entry);
         return rank ? [{ item, rank }] : [];
       })
       .sort(
@@ -142,7 +126,9 @@ export function createSearch(
       server,
       missingProfile,
       missingProject:
-        !results.length && !!query && missing.some((terms) => score(query, indexTerms(terms)) > 0),
+        !results.length &&
+        !!query &&
+        missing.some((terms) => score(query, tokens, indexTerms(terms)) > 0),
     };
   };
 }

@@ -1,5 +1,6 @@
 import { currentMarket, marketplaces } from './amazon';
-import { normalize, resolve, type Candidate } from './resolve';
+import { normalize, matchWords } from './matching';
+import { resolve, type Candidate } from './resolve';
 import { forMarket } from './suggestions';
 import type { Destination, Service, Shortcut } from './types';
 import { onServer, repository } from './urls';
@@ -28,13 +29,16 @@ export function inCategory(service: Service, category: keyof typeof categories) 
 }
 
 export function shortcuts(service: Service, query: string) {
-  const tokens = normalize(query).split(' ');
+  if (!query.trim()) return service.destinations;
+  const normalized = normalize(query);
+  if (!normalized) return [];
+  const tokens = normalized.split(' ');
   const site = [service.name, ...service.aliases];
   return service.destinations.filter((destination) => {
     const words = normalize([...site, destination.name, ...destination.aliases].join(' ')).split(
       ' ',
     );
-    return tokens.every((token) => words.some((word) => word.startsWith(token)));
+    return matchWords(tokens, words) > 0;
   });
 }
 
