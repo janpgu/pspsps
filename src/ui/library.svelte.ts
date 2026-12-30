@@ -4,21 +4,27 @@ import { loadSettings, readSettings, updateSettings, type Change, type Restore }
 export function useLibrary({
   settings: initial,
   incognito,
+  recovery: initialRecovery,
 }: {
   settings: ReturnType<typeof readSettings>;
   incognito: boolean;
+  recovery?: string;
 }) {
   let settings = $state.raw(initial);
+  let recovery = $state(initialRecovery);
   let busy = $state(false);
   let error = $state('');
 
   async function refresh() {
-    settings = readSettings(await loadSettings(), incognito);
+    const next = await loadSettings();
+    if (recovery !== next.recovery) error = '';
+    recovery = next.recovery;
+    settings = readSettings(next.raw, incognito);
   }
 
   onMount(() => {
     function changed(changes: Record<string, chrome.storage.StorageChange>) {
-      if (!busy && changes.encrypted?.newValue) {
+      if (!busy && changes.encrypted) {
         void refresh().catch(() => {
           error = 'Reopen pspsps to refresh your shortcuts.';
         });
@@ -55,6 +61,10 @@ export function useLibrary({
     get settings() {
       return settings;
     },
+    get recovery() {
+      return recovery;
+    },
+    refresh,
     get busy() {
       return busy;
     },

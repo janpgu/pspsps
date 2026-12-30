@@ -1,6 +1,6 @@
 # pspsps privacy policy
 
-pspsps searches shortcuts on your device. It has no account system, analytics, advertising, remote search or sync service. The extension sends no data to its maintainer.
+You can use pspsps without creating an account. The extension searches on your device and keeps your shortcuts in your Chrome profile. It doesn’t sync your library, show ads, collect analytics or send data to the maintainer.
 
 pspsps uses data from Chrome APIs only to find, save and open shortcuts and personalize suggestions. Its use and transfer of this information comply with the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies#protecting_user_privacy), including the [Limited Use requirements](https://developer.chrome.com/docs/webstore/program-policies/limited-use). pspsps does not sell your data or use it for advertising.
 
@@ -17,6 +17,8 @@ Searches run against the catalog included with the extension and your saved shor
 Chrome’s local extension storage holds your saved shortcut names and addresses, server settings, GitHub username, Amazon store, pins, aliases, hidden services and preferences. It also stores the data format version and whether you’ve seen the introductory examples.
 
 Starting with version 0.9.2, pspsps encrypts these records and suggestion scores with AES-256-GCM. It replaces older plaintext records on update or when you next open the extension. The storage format version stays readable. A separate, non-exportable key in the extension’s IndexedDB lets pspsps unlock the data in your browser profile. Someone with access to your profile could still use the extension to view your shortcuts. Losing the key can make saved data inaccessible.
+
+From version 0.9.3, pspsps requests Chrome’s `unlimitedStorage` permission to prevent automatic eviction of the encryption key. If the key is lost or the data is damaged, you can still open built-in shortcuts. Recovery runs in a regular extension tab. You can replace the unreadable library with a backup or erase it after confirmation. Neither option recovers changes made since your last backup.
 
 **Suggest frequent pages** uses local scores to remember destinations and repeated choices between matching public shortcuts. Scores contain destination IDs and may include a catalog term number and prefix length. Someone with access to the scores and catalog could infer a prefix. pspsps does not store raw queries, timestamps or a browsing log.
 

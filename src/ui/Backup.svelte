@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { backupOverhead, decryptBackup, encryptBackup, isEncryptedBackup } from '../encryption';
   import {
     makeBackup,
@@ -18,17 +18,19 @@
     catalog,
     busy,
     restore,
-    blink = $bindable(),
+    erase,
+    blink = $bindable(false),
   }: {
     settings: Settings;
     catalog: Catalog;
     busy: boolean;
     restore: (request: Restore) => void;
-    blink: boolean;
+    erase?: () => void;
+    blink?: boolean;
   } = $props();
   let withScores = $state(false);
   let importScores = $state(false);
-  let mode = $state<ImportMode>('merge');
+  let mode = $state<ImportMode>(untrack(() => (erase ? 'replace' : 'merge')));
   let confirmed = $state(false);
   let preview = $state.raw<{ text: string; file: Backup; local: Settings; name: string }>();
   let error = $state('');
@@ -42,7 +44,7 @@
   let passwordField = $state<HTMLInputElement>();
   let picker = $state<HTMLInputElement>();
   let heading = $state<HTMLHeadingElement>();
-  let mergeButton = $state<HTMLButtonElement>();
+  let previewHeading = $state<HTMLHeadingElement>();
   const label = $derived(
     preview && pinLabel(catalog, preview.file.shortcuts, preview.file.preferences.githubUsername),
   );
@@ -67,14 +69,14 @@
     preview = undefined;
     prompt = undefined;
     passphrase = confirmation = '';
-    mode = 'merge';
+    mode = erase ? 'replace' : 'merge';
     importScores = false;
   }
   async function review(text: string, name: string) {
     preview = { text, file: parseBackup(text, catalog), local: settings, name };
     prompt = undefined;
     await tick();
-    mergeButton?.focus();
+    previewHeading?.focus();
   }
 
   async function submit(event: SubmitEvent) {
@@ -205,20 +207,23 @@
       </div>
     </form>
   {:else if preview && plan}
-    <h2>{preview.name}</h2>
-    <div class="switch" role="group" aria-label="Import mode">
-      <button
-        bind:this={mergeButton}
-        aria-pressed={mode === 'merge'}
-        onclick={() => {
-          mode = 'merge';
-          confirmed = false;
-        }}
-      >
-        Merge
-      </button>
-      <button aria-pressed={mode === 'replace'} onclick={() => (mode = 'replace')}>Replace</button>
-    </div>
+    <h2 tabindex="-1" bind:this={previewHeading}>{preview.name}</h2>
+    {#if !erase}
+      <div class="switch" role="group" aria-label="Import mode">
+        <button
+          aria-pressed={mode === 'merge'}
+          onclick={() => {
+            mode = 'merge';
+            confirmed = false;
+          }}
+        >
+          Merge
+        </button>
+        <button aria-pressed={mode === 'replace'} onclick={() => (mode = 'replace')}>
+          Replace
+        </button>
+      </div>
+    {/if}
     {#if stale}
       <p class="warning" role="alert">
         Your saved data changed. Choose the file again to review it.
@@ -233,10 +238,15 @@
       </p>
     {:else}
       <p class="warning">
-        Replace {count(settings.saved.length, 'local shortcut')}, {count(
-          settings.prefs.pins.length,
-          'pin',
-        )}, preferences and usage scores with this backup.
+        {#if erase}
+          Restoring this backup permanently replaces the unreadable data. Changes since the backup
+          will be lost.
+        {:else}
+          Replace {count(settings.saved.length, 'local shortcut')}, {count(
+            settings.prefs.pins.length,
+            'pin',
+          )}, preferences and usage scores with this backup.
+        {/if}
       </p>
       <label class="warning">
         <input type="checkbox" bind:checked={confirmed} /> I understand this replaces my saved data.
@@ -310,38 +320,40 @@
       </button>
     </div>
   {:else}
-    <h2 tabindex="-1" bind:this={heading}>Export a backup</h2>
-    <p>
-      {count(settings.saved.length, 'shortcut')} · {count(pins.length, 'pin')} · Preferences
-    </p>
-    {#if pins.length !== settings.prefs.pins.length}
-      <p class="warning">Pins for unavailable destinations will be left out.</p>
-    {/if}
-    <p>Protect your shortcuts and preferences with a passphrase you choose.</p>
-    {#if settings.prefs.usage && Object.keys(settings.prefs.usage).length}
-      <label><input type="checkbox" bind:checked={withScores} /> Include usage scores</label>
-      <p>Learned search choices always stay on this device.</p>
-    {/if}
-    {#if settings.unavailable}
-      <p class="warning">
-        Some shortcuts are unavailable. Update pspsps before backing up or restoring.
+    {#if !erase}
+      <h2>Export a backup</h2>
+      <p>
+        {count(settings.saved.length, 'shortcut')} · {count(pins.length, 'pin')} · Preferences
       </p>
+      {#if pins.length !== settings.prefs.pins.length}
+        <p class="warning">Pins for unavailable destinations will be left out.</p>
+      {/if}
+      <p>You’ll need your passphrase to open the backup.</p>
+      {#if settings.prefs.usage && Object.keys(settings.prefs.usage).length}
+        <label><input type="checkbox" bind:checked={withScores} /> Include usage scores</label>
+        <p>Learned search choices always stay on this device.</p>
+      {/if}
+      {#if settings.unavailable}
+        <p class="warning">
+          Some shortcuts are unavailable. Update pspsps before backing up or restoring.
+        </p>
+      {/if}
+      <button
+        class="primary"
+        onclick={async () => {
+          reset();
+          prompt = { action: 'export' };
+          await tick();
+          passwordField?.focus();
+        }}
+        disabled={loading || !!settings.unavailable}
+      >
+        Export backup
+      </button>
+      {#if status}<p role="status">{status}</p>{/if}
+      <hr />
     {/if}
-    <button
-      class="primary"
-      onclick={async () => {
-        reset();
-        prompt = { action: 'export' };
-        await tick();
-        passwordField?.focus();
-      }}
-      disabled={loading || !!settings.unavailable}
-    >
-      Export backup
-    </button>
-    {#if status}<p role="status">{status}</p>{/if}
-    <hr />
-    <h2>Restore a backup</h2>
+    <h2 tabindex="-1" bind:this={heading}>Restore a backup</h2>
     <p>Choose an encrypted backup or an older JSON file to preview it.</p>
     <input
       type="file"
@@ -363,6 +375,12 @@
     >
       {loading ? 'Reading…' : 'Choose backup'}
     </button>
+    {#if erase}
+      <hr />
+      <h2>Start over</h2>
+      <p>Without a backup, you can erase the unreadable data and save new shortcuts.</p>
+      <button class="danger" disabled={loading || busy} onclick={erase}>Reset saved data…</button>
+    {/if}
   {/if}
   {#if error}<p role="alert">{error}</p>{/if}
 </section>

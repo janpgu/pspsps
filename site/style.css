@@ -230,10 +230,6 @@ h2 em {
   font-weight: 700;
   text-shadow: 0 1px 5px #1e0a2e;
 }
-.benefits span {
-  margin: 0 0.22em;
-  color: var(--gold);
-}
 kbd {
   font:
     700 0.75em Nunito,

@@ -203,3 +203,120 @@ test('GitHub profile asks once and follows the saved username across search and 
     await context.close();
   }
 });
+
+test('recover a missing profile key from an encrypted backup without reinstalling', async () => {
+  const { context, page, root } = await launch();
+  try {
+    await page.goto(root + 'index.html');
+    await expect.poll(() => readLibrary(page)).toMatchObject({ welcomed: true });
+    const shortcut = { id: 'a', kind: 'link', name: 'Letters', url: 'https://example.org/' };
+    await page.evaluate(
+      (item) =>
+        chrome.runtime.sendMessage({ type: 'pspsps:settings', change: { kind: 'save', item } }),
+      shortcut,
+    );
+    await page.getByLabel('Saved shortcuts').click();
+    await expect(page.getByLabel('Edit Letters')).toBeVisible();
+    await page.getByText('Back up & restore').click();
+    await page.getByText('Export backup').click();
+    const passphrase = 'a long test phrase';
+    await page.getByLabel('Backup passphrase').fill(passphrase);
+    await page.getByLabel('Confirm passphrase').fill(passphrase);
+    const download = page.waitForEvent('download');
+    await page.getByText('Download backup').click();
+    const file = await (await download).path();
+    const snapshot = await page.evaluate(() => chrome.storage.local.get(null));
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const request = indexedDB.deleteDatabase('pspsps');
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => resolve();
+        }),
+    );
+    await page.reload();
+    await page.getByRole('combobox').fill('gmail rules');
+    await expect(page.getByRole('option', { selected: true })).toContainText('#settings/filters');
+    await page.getByRole('combobox').press('Alt+p');
+    await expect(page.getByLabel('Save a shortcut')).toHaveCount(0);
+    const next = context.waitForEvent('page');
+    await page.getByRole('button', { name: 'Recover shortcuts' }).click();
+    const recovery = await next;
+    await expect(recovery).toHaveURL(root + 'explore.html#recover');
+    const button = (name: string) => recovery.getByRole('button', { name, exact: true });
+    await expect(button('Export backup')).toHaveCount(0);
+    await recovery.locator('input[type=file]').setInputFiles(file);
+    await recovery.getByLabel('Backup passphrase').fill('wrong');
+    await button('Unlock backup').click();
+    await expect(recovery.getByRole('alert')).toContainText('Incorrect passphrase');
+    await recovery.getByLabel('Backup passphrase').fill(passphrase);
+    await button('Unlock backup').click();
+    await expect(recovery.getByText(shortcut.url)).toBeVisible();
+    await expect(button('Merge')).toHaveCount(0);
+    await expect(button('Replace data')).toBeDisabled();
+    expect(await recovery.evaluate(() => chrome.storage.local.get(null))).toEqual(snapshot);
+    await recovery.getByLabel('I understand', { exact: false }).check();
+    await button('Replace data').click();
+    await expect(recovery.getByText('Backup restored.')).toBeVisible();
+    await recovery.reload();
+    expect(await readLibrary(recovery)).toMatchObject({ 'shortcut:a': shortcut });
+    const disk = await recovery.evaluate(() => chrome.storage.local.get(null));
+    expect(disk).toEqual({ storageVersion: 2, encrypted: expect.any(String) });
+    expect(disk.encrypted).not.toEqual(snapshot.encrypted);
+  } finally {
+    await context.close();
+  }
+});
+
+test('only an explicitly confirmed reset can erase the same unreadable snapshot', async () => {
+  const { context, page, root } = await launch();
+  try {
+    await page.goto(root + 'index.html');
+    await expect.poll(() => readLibrary(page)).toMatchObject({ welcomed: true });
+    const damaged = { storageVersion: 2, encrypted: 'broken' };
+    await page.evaluate((data) => chrome.storage.local.set(data), damaged);
+    const { recovery: revision } = await page.evaluate(() =>
+      chrome.runtime.sendMessage({ type: 'pspsps:read' }),
+    );
+    const reset = (confirmed = true) =>
+      page.evaluate(
+        (request) =>
+          chrome.runtime.sendMessage({
+            type: 'pspsps:recover',
+            request,
+          }),
+        { action: 'erase', revision, confirmed },
+      );
+    expect((await reset()).error).toContain('regular pspsps tab');
+    await page.goto(root + 'explore.html#recover');
+    const stored = () => page.evaluate(() => chrome.storage.local.get(null));
+    const start = page.getByRole('button', { name: 'Reset saved data' });
+    const erase = page.getByRole('button', { name: 'Erase saved data' });
+    expect((await reset(false)).error).toContain('confirm');
+    expect(await stored()).toEqual(damaged);
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'invalid.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{}'),
+    });
+    await expect(page.getByRole('alert')).toBeVisible();
+    await start.click();
+    await expect(erase).toBeDisabled();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    expect(await stored()).toEqual(damaged);
+    await page.evaluate(() => chrome.storage.local.set({ encrypted: 'other' }));
+    expect((await reset()).error).toContain('changed');
+    expect((await stored()).encrypted).toBe('other');
+    await page.reload();
+    await start.click();
+    await page.getByRole('checkbox').check();
+    await erase.click();
+    await expect(page.getByText('Saved data erased.')).toBeVisible();
+    expect(await readLibrary(page)).toEqual({ welcomed: true });
+    const clean = await stored();
+    expect((await reset()).error).toContain('changed');
+    expect(await stored()).toEqual(clean);
+  } finally {
+    await context.close();
+  }
+});

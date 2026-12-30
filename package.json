@@ -1,6 +1,6 @@
 {
   "name": "pspsps",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "private": true,
   "description": "Summon your shortcuts. Open pages, repository tools and saved links by name from any tab.",
   "license": "MIT",
@@ -17,7 +17,7 @@
     "benchmark": "node scripts/benchmark.ts",
     "check:links": "node scripts/check-links.ts",
     "verify": "npm run format:check && npm run lint && npm run check && npm test && npm run zip && npm run build:site && playwright test",
-    "build:site": "vite build --config vite.site.config.ts",
+    "build:site": "vite build --config vite.site.config.ts && node scripts/share.mjs",
     "dev:site": "vite --config vite.site.config.ts"
   },
   "devDependencies": {

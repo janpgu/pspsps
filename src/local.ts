@@ -2,11 +2,22 @@ import { decrypt, encrypt } from './encryption';
 
 type Records = Record<string, unknown>;
 const version = 2;
-const unreadable =
-  'Could not decrypt saved data. Keep this installation and its browser profile intact.';
+export class UnreadableSettings extends Error {
+  constructor(readonly revision: string) {
+    super('Could not decrypt saved data. Open pspsps again to recover your shortcuts.');
+  }
+}
+
+async function unreadable(encrypted: unknown) {
+  const bytes = new TextEncoder().encode(JSON.stringify([encrypted]));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return new UnreadableSettings(btoa(String.fromCharCode(...new Uint8Array(digest))));
+}
 
 // IndexedDB can persist a non-extractable CryptoKey without exporting its bytes to extension storage.
-async function profileKey(create: boolean): Promise<CryptoKey> {
+function profileKey(create: true): Promise<CryptoKey>;
+function profileKey(create: false): Promise<CryptoKey | undefined>;
+async function profileKey(create: boolean) {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open('pspsps', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('keys');
@@ -20,7 +31,7 @@ async function profileKey(create: boolean): Promise<CryptoKey> {
       request.onsuccess = () => resolve(request.result);
     });
     if (existing) return existing;
-    if (!create) throw new Error(unreadable);
+    if (!create) return;
     const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, [
       'encrypt',
       'decrypt',
@@ -60,24 +71,26 @@ async function save(key: CryptoKey, data: Records, legacy: string[] = []) {
       .catch(() => console.warn('Could not remove empty settings records.'));
 }
 
+async function unlock(encrypted: unknown) {
+  const key = await profileKey(false);
+  if (!key || typeof encrypted !== 'string') throw await unreadable(encrypted);
+  try {
+    const binary = atob(encrypted);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = binary.charCodeAt(i);
+    const plain = new Blob([await decrypt(key, bytes)])
+      .stream()
+      .pipeThrough(new DecompressionStream('gzip'));
+    const data: Records = await new Response(plain).json();
+    return { data, key };
+  } catch {
+    throw await unreadable(encrypted);
+  }
+}
+
 async function load() {
   const { storageVersion, encrypted, ...legacy } = await chrome.storage.local.get(null);
-  if (storageVersion === version) {
-    if (typeof encrypted !== 'string') throw new Error(unreadable);
-    const key = await profileKey(false);
-    try {
-      const binary = atob(encrypted);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < bytes.length; i++) bytes[i] = binary.charCodeAt(i);
-      const plain = new Blob([await decrypt(key, bytes)])
-        .stream()
-        .pipeThrough(new DecompressionStream('gzip'));
-      const data: Records = await new Response(plain).json();
-      return { data, key };
-    } catch {
-      throw new Error(unreadable);
-    }
-  }
+  if (storageVersion === version) return unlock(encrypted);
   if (encrypted !== undefined || (storageVersion !== undefined && storageVersion !== 1))
     throw new Error('Update pspsps before changing settings saved by a different version.');
   const key = await profileKey(true);
@@ -89,6 +102,23 @@ async function load() {
 // The service worker owns the key, including for embedded and incognito views.
 export function readLocal() {
   return navigator.locks.request('pspsps-settings', async () => (await load()).data);
+}
+
+// Never clear storage first. A failed restore must leave the original snapshot intact.
+export function recoverLocal(revision: string, replacement: Records) {
+  return navigator.locks.request('pspsps-settings', async () => {
+    try {
+      const { storageVersion, encrypted } = await chrome.storage.local.get([
+        'storageVersion',
+        'encrypted',
+      ]);
+      if (storageVersion === version) await unlock(encrypted);
+    } catch (error) {
+      if (!(error instanceof UnreadableSettings)) throw error;
+      if (error.revision === revision) return save(await profileKey(true), replacement);
+    }
+    throw new Error('Your saved data changed. Reopen pspsps before trying again.');
+  });
 }
 
 export function editLocal(edit: (data: Records) => Promise<boolean>) {

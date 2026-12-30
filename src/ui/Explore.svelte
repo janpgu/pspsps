@@ -5,6 +5,8 @@
   import { categories, inCategory, popular, shortcuts } from '../core/explore';
   import type { Shortcut } from '../core/types';
   import { useLibrary } from './library.svelte';
+  import Recovery from './Recovery.svelte';
+  import { requestRecovery, type Recovery as RecoveryRequest } from '../storage';
   import Profile from './Profile.svelte';
   import Editor from './Editor.svelte';
   import Icon from './Icon.svelte';
@@ -15,6 +17,8 @@
   const library = useLibrary(untrack(() => data));
   const { run, change, togglePin } = library;
   const { saved, defaultMarket, prefs, username } = $derived(library.settings);
+  const readOnly = $derived(!!library.recovery);
+  let notice = $state('');
   const services = $derived(personalize(data.catalog, prefs.services).services);
   const apps = $derived(services.filter((s) => s.origin === 'server'));
   const filters = Object.keys(categories) as (keyof typeof categories)[];
@@ -86,9 +90,20 @@
     });
   }
 
+  function recover(request: RecoveryRequest) {
+    void run(async () => {
+      await requestRecovery(request);
+      await library.refresh();
+      notice = request.action === 'restore' ? 'Backup restored.' : 'Saved data erased.';
+      blink = true;
+      location.hash = '';
+    });
+  }
+
   function keydown(event: KeyboardEvent) {
     if (event.key !== 'Escape' || event.isComposing || editing) return;
-    if (service) back();
+    if (id === 'recover') location.hash = '';
+    else if (service) back();
     else if (query) query = '';
     else category = undefined;
   }
@@ -103,7 +118,20 @@
 
 <main class={{ detail: !!service }}>
   {#if library.error && !editing}<p role="alert">{library.error}</p>{/if}
-  {#if service}
+  {#if notice}<p class="confirmation" role="status">{notice}</p>{/if}
+  {#if readOnly && (id !== 'recover' || data.incognito)}
+    <p class="confirmation">
+      Your saved shortcuts are unavailable.
+      {#if data.incognito}Open pspsps in a regular window to recover them.{:else}<a href="#recover">
+          Recover shortcuts
+        </a>{/if}
+    </p>
+  {/if}
+  {#if library.recovery && id === 'recover' && !data.incognito}
+    {#key library.recovery}
+      <Recovery revision={library.recovery} catalog={data.catalog} busy={library.busy} {recover} />
+    {/key}
+  {:else if service}
     {#key service.id}
       <ServiceView
         initialFilter={query}
@@ -112,15 +140,17 @@
         {saved}
         {defaultMarket}
         pins={prefs.pins}
+        {readOnly}
         {togglePin}
         {username}
         profile={() => setup('profile')}
         setup={() => setup()}
         {back}
-        open={(item) => run(() => navigate(undefined, item, true, saved, prefs.usage !== null))}
+        open={(item) =>
+          run(() => navigate(undefined, item, true, saved, !readOnly && prefs.usage !== null))}
       />
     {/key}
-    {#if editing}
+    {#if editing && !readOnly}
       <dialog
         bind:this={dialog}
         aria-label="Teach pspsps"
@@ -160,9 +190,7 @@
     {/if}
   {:else}
     <h1>Explore shortcuts</h1>
-    <p class="subtitle">
-      Choose a service to see its shortcuts, pin favorites or set up your own server.
-    </p>
+    <p class="subtitle">Choose a service to see what you can type in pspsps.</p>
     {#if prefs.services?.some((entry) => entry.hidden)}
       <p>Manage hidden services in Saved shortcuts → Aliases &amp; hidden services.</p>
     {/if}
@@ -332,6 +360,9 @@
   main {
     width: min(1020px, 90%);
     margin: 38px auto 72px;
+  }
+  .confirmation a {
+    color: inherit;
   }
   .detail,
   dialog {

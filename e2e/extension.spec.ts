@@ -85,6 +85,7 @@ test('load, save, resolve and navigate with the packaged extension', async () =>
       'activeTab',
       'storage',
       'scripting',
+      'unlimitedStorage',
     ]);
     await search.fill('releases');
     await expect(helper.getByText('Which GitHub repository?')).toBeVisible();

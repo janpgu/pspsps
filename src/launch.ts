@@ -28,7 +28,7 @@ export async function loadData(tab: chrome.tabs.Tab | undefined) {
       return response.json();
     },
   );
-  const [catalog, commands, data] = await Promise.all([
+  const [catalog, commands, { raw, recovery }] = await Promise.all([
     bundledCatalog,
     chrome.commands.getAll(),
     loadSettings(),
@@ -39,9 +39,10 @@ export async function loadData(tab: chrome.tabs.Tab | undefined) {
   return {
     tab,
     catalog,
-    raw: data,
+    raw,
+    recovery,
     binding,
     incognito,
-    welcome: !incognito && !data.welcomed,
+    welcome: !incognito && !recovery && !raw.welcomed,
   };
 }
