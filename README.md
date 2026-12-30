@@ -43,21 +43,22 @@ On YouTube, **Alt+J** brings up Subscriptions and Watch Later. In a GitHub repos
   <img src="docs/project.webp" width="48%" alt="Light palette showing Releases, Actions and other destinations for a repository saved as kronk.">
 </p>
 
-Choose **See all** for the current site or click the **compass** to browse **191 shortcuts across 29 services**. In Explore, search by task or filter by category. Pick a service to see what to type, pin a favorite or open a page in a new tab.
+Choose **See all** for the current site or click the **compass** to browse **192 shortcuts across 29 services**. In Explore, search by task or filter by category. Pick a service to see what to type, pin a favorite or open a page in a new tab.
 
 ![Explore with a search field, category filters and popular services including YouTube, Spotify, GitHub, Gmail, Amazon and Netflix.](docs/explore.webp)
 
 ### Try these from any tab
 
-| Type                                    | Open                                   |
-| --------------------------------------- | -------------------------------------- |
-| `gmail rules`                           | Gmail filters and blocked addresses    |
-| `yt subscriptions`, `watch later`       | YouTube subscriptions or Watch Later   |
-| `spotify cancel`, `youtube cancel`      | Subscription management                |
-| `amazon de orders`, `amazon.it returns` | Orders in Germany or returns in Italy  |
-| `google devices`, `linkedin messages`   | Google devices or your LinkedIn inbox  |
-| `galaxus returns`, `digitec orders`     | Returns or order history               |
-| `twitter bookmarks`, `reddit saved`     | Bookmarked posts or saved Reddit posts |
+| Type                                    | Open                                       |
+| --------------------------------------- | ------------------------------------------ |
+| `gh profile`                            | Your GitHub profile after a one-time setup |
+| `gmail rules`                           | Gmail filters and blocked addresses        |
+| `yt subscriptions`, `watch later`       | YouTube subscriptions or Watch Later       |
+| `spotify cancel`, `youtube cancel`      | Subscription management                    |
+| `amazon de orders`, `amazon.it returns` | Orders in Germany or returns in Italy      |
+| `google devices`, `linkedin messages`   | Google devices or your LinkedIn inbox      |
+| `galaxus returns`, `digitec orders`     | Returns or order history                   |
+| `twitter bookmarks`, `reddit saved`     | Bookmarked posts or saved Reddit posts     |
 
 Use **↑** and **↓** to select a result. **Enter** opens it in the current tab. **Ctrl+Enter** (**⌘+Enter** on macOS) opens a new tab. Press **Esc** to go back or close the palette.
 
@@ -73,6 +74,8 @@ Use **↑** and **↓** to select a result. **Enter** opens it in the current ta
 ### Make it yours
 
 **Save a page.** Select **+** on an HTTPS page. The title and URL are filled in for you. Give it a short name and press **Save**. You can also save a GitHub repository or server. The bookmark button opens **Saved shortcuts** to edit or delete them.
+
+**Open your GitHub profile.** Type `gh profile`, press **Enter** and save your username. The next time you type `gh profile` or `gh me`, pspsps shows your public profile URL, even inside someone else’s repository. You can change or forget the username in **Saved shortcuts**.
 
 **Pin a favorite.** Click the pin beside a result or press **Alt+P** (**Option+P** on macOS). Pinning `ci` follows the current repository. Pinning `kronk ci` always opens Actions for that project. Amazon pins keep the selected store.
 
@@ -92,6 +95,17 @@ Give each instance a distinct name if you use more than one. Use the server root
 
 </details>
 
+## Back up and restore
+
+In a regular window, open **Saved shortcuts → Back up & restore**. Choose **Export JSON** to download your shortcuts, servers, pins, GitHub username, Amazon store and suggestion preference. Usage scores are optional and off by default.
+
+**Keep the file private.** It’s unencrypted and may contain private links and server addresses.
+
+To restore, select **Choose backup** (up to 5 MB) and review the addresses, pins and preferences before importing. pspsps checks the file locally and never visits the imported pages during review.
+
+- **Merge** keeps local choices and adds new shortcuts and pins. Matching shortcuts share a single entry. If a name or ID points somewhere else, pspsps keeps the local shortcut and skips the conflicting entry and its pins.
+- **Replace** overwrites saved data after confirmation. It clears old usage scores. To restore scores from the file, select **Import usage scores**.
+
 ## Privacy
 
 Search runs locally against the bundled catalog and your saved shortcuts. pspsps has no browsing history access, analytics or sync.
@@ -105,9 +119,9 @@ With the search field empty, pspsps shows pins first, then pages for the current
 
 Usage scores use destination IDs and fade as you choose other pages. pspsps doesn’t save search text, timestamps or a list of visited URLs. In **Saved shortcuts**, use **Reset usage** to start fresh. Turning off **Suggest frequent pages** clears the scores and stops learning. Both actions keep your pins.
 
-If you allow pspsps in incognito, those tabs share saved shortcuts, pins and the Amazon default with your regular profile. They neither use nor update the scores.
+If you allow pspsps in incognito, those tabs share saved shortcuts, pins, GitHub username and the Amazon default with your regular profile. They neither use nor update the scores.
 
-Chrome’s local extension storage holds saved names and URLs, pins, scores, the Amazon default, a storage version and a flag for the first-run examples. pspsps doesn’t encrypt these records. Delete shortcuts in **Saved shortcuts**. If a record can’t be read, it stays on the device and the list shows a warning.
+Chrome’s local extension storage holds saved names and URLs, pins, scores, the GitHub username, the Amazon default, a storage version and a flag for the first-run examples. pspsps doesn’t encrypt these records. Delete shortcuts in **Saved shortcuts**. If a record can’t be read, it stays on the device and the list shows a warning.
 
 </details>
 

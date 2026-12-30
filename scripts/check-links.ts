@@ -8,7 +8,10 @@ export function publicLinks(service: Service) {
   for (const { path, origin, hint } of service.destinations) {
     // Admin routes can intentionally return 404 to anonymous visitors.
     if (hint === 'Admin') continue;
-    const route = path.replace('{owner}/{repo}', 'microsoft/vscode').replace('{account}', '0');
+    const route = path
+      .replace('{owner}/{repo}', 'microsoft/vscode')
+      .replace('{account}', '0')
+      .replace('{username}', 'octocat');
     const url = new URL(route, origin ?? service.origin);
     url.hash = '';
     links.add(url.href);

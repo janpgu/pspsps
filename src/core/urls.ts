@@ -115,3 +115,15 @@ export function validateShortcut(input: unknown): Shortcut {
   if (kind !== 'link') throw new Error('Unknown shortcut type.');
   return { id, kind, name, url: privateUrl(input.url).href };
 }
+
+export function githubUsername(value: unknown): string {
+  if (typeof value !== 'string') throw new Error('Invalid GitHub username.');
+  const name = value.trim().replace(/^@/, '');
+  if (
+    !/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i.test(name) ||
+    name.includes('--') ||
+    reservedOwners.has(name.toLowerCase())
+  )
+    throw new Error('Enter a GitHub username, without a URL.');
+  return name;
+}

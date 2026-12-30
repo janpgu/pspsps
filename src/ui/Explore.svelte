@@ -4,6 +4,7 @@
   import { categories, inCategory, popular, shortcuts } from '../core/explore';
   import type { Shortcut } from '../core/types';
   import { useLibrary } from './library.svelte';
+  import Profile from './Profile.svelte';
   import Editor from './Editor.svelte';
   import Icon from './Icon.svelte';
   import Midnight from './Midnight.svelte';
@@ -12,7 +13,7 @@
   let { data }: { data: Awaited<ReturnType<typeof loadExplore>> } = $props();
   const library = useLibrary(untrack(() => data));
   const { run, change, togglePin } = library;
-  const { saved, defaultMarket, prefs } = $derived(library.settings);
+  const { saved, defaultMarket, prefs, username } = $derived(library.settings);
   const services = $derived(data.catalog.services);
   const apps = $derived(services.filter((s) => s.origin === 'server'));
   const filters = Object.keys(categories) as (keyof typeof categories)[];
@@ -20,7 +21,7 @@
   let query = $state('');
   let input = $state<HTMLInputElement>();
   let dialog = $state<HTMLDialogElement>();
-  let editing = $state(false);
+  let editing = $state<'profile' | 'shortcut'>();
   let blink = $state(false);
   let id = $state(location.hash.slice(1));
   const service = $derived(services.find((site) => site.id === id));
@@ -48,7 +49,7 @@
   onMount(() => input?.focus({ preventScroll: true }));
 
   async function route() {
-    editing = false;
+    editing = undefined;
     blink = false;
     library.clearError();
     id = location.hash.slice(1);
@@ -66,8 +67,8 @@
     else location.hash = '';
   }
 
-  function setup() {
-    editing = true;
+  function setup(type: 'profile' | 'shortcut' = 'shortcut') {
+    editing = type;
     blink = false;
     library.clearError();
     void tick().then(() => {
@@ -76,9 +77,9 @@
     });
   }
 
-  function save(item: Shortcut) {
+  function save(action: { kind: 'save'; item: Shortcut } | { kind: 'profile'; username: string }) {
     void run(async () => {
-      await change({ kind: 'save', item });
+      await change(action);
       dialog?.close();
       blink = true;
     });
@@ -111,7 +112,9 @@
         {defaultMarket}
         pins={prefs.pins}
         {togglePin}
-        {setup}
+        {username}
+        profile={() => setup('profile')}
+        setup={() => setup()}
         {back}
         open={(item) => run(() => navigate(undefined, item, true, saved, prefs.usage !== null))}
       />
@@ -121,7 +124,7 @@
         bind:this={dialog}
         aria-label="Teach pspsps"
         onclose={() => {
-          editing = false;
+          editing = undefined;
           library.clearError();
         }}
       >
@@ -129,9 +132,28 @@
           <button class="icon" aria-label="Back" onclick={() => dialog?.close()}>
             <Icon name="back" />
           </button>
-          <h1>{service.origin === 'server' ? 'Set up ' + service.name : 'Add repository'}</h1>
+          <h1>
+            {editing === 'profile'
+              ? 'GitHub profile'
+              : service.origin === 'server'
+                ? 'Set up ' + service.name
+                : 'Add repository'}
+          </h1>
         </header>
-        <Editor {apps} setup={service} {save} busy={library.busy} />
+        {#if editing === 'profile'}
+          <Profile
+            {username}
+            save={(value) => save({ kind: 'profile', username: value })}
+            busy={library.busy}
+          />
+        {:else}
+          <Editor
+            {apps}
+            setup={service}
+            save={(item) => save({ kind: 'save', item })}
+            busy={library.busy}
+          />
+        {/if}
         {#if library.error}<p role="alert">{library.error}</p>{/if}
       </dialog>
     {/if}

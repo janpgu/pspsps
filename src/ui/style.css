@@ -415,7 +415,7 @@ form p {
 .actions {
   justify-content: space-between;
 }
-.taught {
+.confirmation {
   padding: 8px 10px;
   overflow-wrap: anywhere;
   color: var(--accent);

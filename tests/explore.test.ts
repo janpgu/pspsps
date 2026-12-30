@@ -42,9 +42,9 @@ it('matches service names and shortcut aliases before setup', () => {
 });
 
 it('teaches phrases the palette resolves to the same addresses and pin keys', () => {
-  const search = createSearch(catalog, undefined, saved, 'de');
+  const search = createSearch(catalog, undefined, saved, 'de', undefined, 'octocat');
   for (const site of catalog.services) {
-    const details = serviceDetails(site, saved, 'de');
+    const details = serviceDetails(site, saved, 'de', undefined, undefined, 'octocat');
     for (const { command, result } of details.rows) {
       expect(result, command).toBeDefined();
       const match = search(command);

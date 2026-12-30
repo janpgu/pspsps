@@ -1,9 +1,11 @@
+import type { Preferences } from './suggestions';
+
 export interface Destination {
   id: string;
   name: string;
   aliases: string[];
   path: string;
-  context?: 'repository' | 'mailbox';
+  context?: 'repository' | 'mailbox' | 'profile';
   hint?: string;
   origin?: string;
 }
@@ -45,3 +47,12 @@ export type Shortcut = {
   name: string;
   url: string;
 } & ({ kind: 'link' | 'project' } | { kind: 'server'; service: ServerId });
+
+export interface Settings {
+  saved: Shortcut[];
+  prefs: Preferences;
+  unavailable: number;
+  username: string;
+  defaultMarket: string;
+  learningConfigured: boolean;
+}
