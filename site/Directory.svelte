@@ -165,7 +165,7 @@
   }
   .filters {
     gap: 1.1cqw;
-    font-size: max(1rem, 1.67cqw);
+    font-size: 1.0625rem;
     align-items: stretch;
   }
   label,
@@ -272,7 +272,7 @@
     justify-content: center;
     gap: 1.3em;
     margin-top: 2.9cqw;
-    font-size: max(14px, 1.56cqw);
+    font-size: 1rem;
     color: #ddc8e8;
   }
   .pager button {
@@ -291,7 +291,7 @@
   }
   .contribute {
     margin: 2.8cqw auto 0;
-    font-size: max(14px, 1.64cqw);
+    font-size: 1rem;
   }
   @media (max-width: 800px) {
     .filters {
@@ -309,7 +309,7 @@
       column-gap: 12px;
     }
     .grid > button {
-      font-size: 14px;
+      font-size: 1rem;
       gap: 8px;
       padding: 0.5em 0;
     }

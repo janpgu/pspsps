@@ -1,7 +1,6 @@
 <script lang="ts">
   import { siGithub } from 'simple-icons';
   import { tick } from 'svelte';
-  import type { Result } from '../src/core/resolve';
   import Directory from './Directory.svelte';
   import Observatory from './Observatory.svelte';
   import Palette from './Palette.svelte';
@@ -25,11 +24,6 @@
       // Keep native controls available if the browser blocks playback.
       video.controls = true;
     }
-  }
-
-  function tryCommand(command: string, result?: Result) {
-    palette.tryCommand(command, result);
-    window.scrollTo(0, 0);
   }
 </script>
 
@@ -103,7 +97,7 @@
       </div>
     </section>
     <div class="divider" aria-hidden="true"><i class="spark"></i></div>
-    <Directory ontry={tryCommand} />
+    <Directory ontry={(command, result) => palette.tryCommand(command, result)} />
   </div>
   <aside>
     <div class="landscape" aria-hidden="true"></div>

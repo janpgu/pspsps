@@ -4,6 +4,7 @@
   import Icon from '../src/ui/Icon.svelte';
   import { search } from './catalog';
 
+  let palette: HTMLDivElement;
   let input: HTMLInputElement;
   let preview: HTMLDialogElement;
   let query = $state('gmail rules');
@@ -13,6 +14,8 @@
   const result = $derived(picked ?? matches[position]);
 
   export function focus() {
+    const { top, bottom } = palette.getBoundingClientRect();
+    if (top < 0 || bottom > innerHeight) palette.scrollIntoView({ block: 'center' });
     input.focus({ preventScroll: true });
     input.select();
   }
@@ -40,7 +43,7 @@
   }
 </script>
 
-<div class="palette">
+<div class="palette" bind:this={palette}>
   <label>
     <Icon name="search" />
     <input
@@ -101,8 +104,7 @@
 
 <style>
   .palette {
-    width: 43cqw;
-    max-width: 92%;
+    width: 44cqw;
     margin: 2.1cqw auto 0;
     padding: 0.68cqw;
     border: 1px solid #9876ae;
@@ -126,7 +128,7 @@
   label {
     gap: 0.65em;
     padding: 0.35em 0.5em 0.6em;
-    font-size: max(16px, 1.85cqw);
+    font-size: 1.25rem;
     color: var(--pale);
   }
   kbd + kbd {
@@ -140,7 +142,7 @@
     text-align: left;
     color: var(--gold);
     background: #4b365f;
-    font-size: max(14px, 1.65cqw);
+    font-size: 1.125rem;
   }
   .result:enabled:hover {
     background: #59406e;
@@ -175,7 +177,7 @@
   .examples {
     justify-content: center;
     gap: 1em;
-    font-size: max(13px, 1.45cqw);
+    font-size: 0.9375rem;
     margin-top: 0.65em;
     color: #e8d8f6;
   }
@@ -192,9 +194,10 @@
     border: 1px solid #9978af;
     border-radius: 1.1em;
     padding: 1.35em;
-    width: min(92%, 29em);
+    width: 29em;
+    max-width: 92%;
     text-align: left;
-    font-size: max(1rem, 1.65cqw);
+    font-size: 1.125rem;
     box-shadow: 0 1em 4em #10062599;
   }
   dialog::backdrop {
@@ -250,13 +253,22 @@
       margin-top: 22px;
       border-radius: 14px;
       padding: 6px;
-      width: min(90%, 360px);
+      width: min(90%, 22rem);
     }
     .result {
       border-radius: 8px;
     }
     .examples {
+      flex-wrap: wrap;
       gap: 0.75em;
+    }
+  }
+  @media (max-width: 480px) {
+    label {
+      font-size: 1.125rem;
+    }
+    .result {
+      font-size: 1rem;
     }
   }
 </style>
