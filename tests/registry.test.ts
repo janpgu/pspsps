@@ -4,7 +4,7 @@ const github = compileCatalog().services.find((s) => s.id === 'github')!;
 it('validates every shipped service', () => {
   const { services } = compileCatalog();
   expect(services).toHaveLength(29);
-  expect(services.flatMap((service) => service.destinations)).toHaveLength(191);
+  expect(services.flatMap((service) => service.destinations)).toHaveLength(192);
 });
 it.each([
   '//example.org',
@@ -31,4 +31,19 @@ it('rejects origin overrides outside a service and fixed hosts on private apps',
   expect(() => validateService({ ...github, destinations: [destination] })).toThrow('origin');
   expect(() => validateService({ ...github, id: 'sonarr' })).toThrow('origin');
   expect(() => validateService({ ...github, origin: 'server' })).toThrow('origin');
+});
+
+it('allows profile substitution only in a GitHub username path', () => {
+  const profile = github.destinations.find((d) => d.id === 'profile')!;
+  expect(() =>
+    validateService({ ...github, destinations: [{ ...profile, path: '/settings/{username}' }] }),
+  ).toThrow('profile');
+  expect(() =>
+    validateService({
+      ...github,
+      id: 'reddit',
+      origin: 'https://www.reddit.com',
+      destinations: [profile],
+    }),
+  ).toThrow('profile');
 });

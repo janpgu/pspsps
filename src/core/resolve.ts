@@ -1,6 +1,6 @@
 import { currentMarket } from './amazon';
 import type { Catalog, Destination, Shortcut } from './types';
-import { onServer, repository } from './urls';
+import { githubUsername, onServer, repository } from './urls';
 
 export interface Result {
   key: string;
@@ -44,12 +44,13 @@ const relatedSites = new Map([
   ['https://twitter.com', 'x'],
 ]);
 
-export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut[]) {
+export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut[], username = '') {
   const current = page && repository(page);
   const projects = saved.filter((item) => item.kind === 'project');
   const servers = saved.filter((item) => item.kind === 'server');
   const candidates: Candidate[] = [];
   const missing: string[][] = [];
+  const profileTerms: string[] = [];
   const setup = [];
   for (const service of catalog.services) {
     const sites = [service.name, ...service.aliases].map(normalize);
@@ -148,6 +149,15 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
             terms: current ? explicit : [...explicit, ...terms],
           });
         }
+      } else if (destination.context === 'profile') {
+        if (username) {
+          candidates.push({
+            ...base,
+            private: true,
+            url: link(destination.path.replace('{username}', githubUsername(username))),
+            detail: '@' + username,
+          });
+        } else profileTerms.push(...qualified(sites, names), 'my github profile');
       } else if (destination.context === 'mailbox') {
         candidates.push({
           ...base,
@@ -172,5 +182,5 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
       terms: [normalize(item.name)],
     });
   }
-  return { candidates, missing, current, setup };
+  return { candidates, missing, current, setup, profileTerms };
 }

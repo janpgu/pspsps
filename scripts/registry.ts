@@ -47,7 +47,7 @@ const schema = z.strictObject({
         name: label,
         aliases: z.array(label).default([]),
         path: z.string(),
-        context: z.enum(['repository', 'mailbox']).optional(),
+        context: z.enum(['repository', 'mailbox', 'profile']).optional(),
         hint: label.optional(),
         origin: z.string().optional(),
       }),
@@ -72,6 +72,10 @@ export function validateService(input: unknown): Service {
       if (service.id !== 'github' || !path.startsWith('/{owner}/{repo}/'))
         throw new Error('Invalid repository path');
       route = path.replace('/{owner}/{repo}/', '/owner/repo/');
+    } else if (context === 'profile') {
+      if (service.id !== 'github' || path !== '/{username}' || alternate)
+        throw new Error('Invalid profile path');
+      route = '/octocat';
     } else if (context === 'mailbox') {
       if (service.id !== 'gmail' || !path.startsWith('/mail/u/{account}/'))
         throw new Error('Invalid mailbox path');

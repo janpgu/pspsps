@@ -81,7 +81,7 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
       );
     });
     await expect(palette.getByText('On GitHub')).toBeVisible();
-    await palette.getByRole('button', { name: /See all 10/ }).click();
+    await palette.getByRole('button', { name: /See all 11/ }).click();
     const filter = palette.getByLabel('Filter shortcuts');
     await expect(filter).toBeFocused();
     await filter.fill('ci');
@@ -124,6 +124,14 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
       return Math.abs(box.top + box.height / 2 - innerHeight / 2);
     });
     expect(centerOffset).toBeLessThan(1);
+    await normal.getByRole('button', { name: 'Saved shortcuts' }).click();
+    await normal.getByRole('button', { name: 'Back up & restore' }).click();
+    const download = page.waitForEvent('download');
+    await normal.getByRole('button', { name: 'Export JSON' }).click();
+    const backup = await download;
+    expect(await backup.failure()).toBeNull();
+    await normal.locator('input[type=file]').setInputFiles(await backup.path());
+    await expect(normal.getByRole('button', { name: 'Merge backup' })).toBeEnabled();
     await page.mouse.click(5, 5);
     await expect(draft).toBeFocused();
     await test.step('video frames remain visible under the dark overlay', async () => {
