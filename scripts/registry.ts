@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
+import { normalize } from '../src/core/matching.ts';
 import { parse } from 'yaml';
 import { z } from 'zod';
 import { isServerId, type Catalog, type Service } from '../src/core/types.ts';
@@ -55,12 +56,36 @@ const schema = z.strictObject({
     .nonempty(),
 });
 
+function checkNames(entries: { id: string; name: string; aliases: string[] }[], scope: string) {
+  const seen = new Map<string, string>();
+  for (const { id, name, aliases } of entries) {
+    for (const term of [name, ...aliases]) {
+      const key = normalize(term);
+      if (!key) throw new Error(`Empty search term in ${scope}: ${term}`);
+      const previous = seen.get(key);
+      if (previous && previous !== id) {
+        // Google One and Play both manage subscriptions. Show both for "google cancel".
+        if (
+          scope === 'google' &&
+          key === 'cancel' &&
+          [id, previous].sort().join(',') === 'one,play'
+        )
+          continue;
+        throw new Error(`Conflicting alias "${key}" in ${scope}: ${previous} and ${id}`);
+      }
+      seen.set(key, id);
+    }
+  }
+}
+
 export function validateService(input: unknown): Service {
   const service = schema.parse(input);
   const { origin, destinations } = service;
   const allowed = origins.get(service.id);
   if ((isServerId(service.id) ? 'server' : allowed?.[0]) !== origin)
     throw new Error('Unapproved service origin');
+  checkNames(destinations, service.id);
+  const routes = new Set<string>();
   const seen = new Set<string>();
   for (const { id, path, context, origin: alternate } of destinations) {
     if (alternate !== undefined && !allowed?.includes(alternate))
@@ -92,7 +117,11 @@ export function validateService(input: unknown): Service {
       throw new Error(`Unsafe or unsupported path: ${path}`);
     }
     const base = origin === 'server' ? 'https://server.invalid' : (alternate ?? origin);
-    if (new URL(route, base).origin !== base) throw new Error('Unexpected origin');
+    const url = new URL(route, base);
+    if (url.origin !== base) throw new Error('Unexpected origin');
+    const key = (alternate ?? origin) + path;
+    if (routes.has(key)) throw new Error('Duplicate route: ' + key);
+    routes.add(key);
   }
   return service;
 }
@@ -107,5 +136,6 @@ export function compileCatalog(): Catalog {
       if (file !== service.id + '.yaml') throw new Error(`Service ID must match ${file}`);
       return service;
     });
+  checkNames(services, 'services');
   return { version: 1, services };
 }

@@ -7,7 +7,7 @@ export function publicLinks(service: Service) {
   const links = new Set([service.origin + '/']);
   for (const { path, origin, hint } of service.destinations) {
     // Admin routes can intentionally return 404 to anonymous visitors.
-    if (hint === 'Admin') continue;
+    if (hint === 'Admin' || hint === 'Workspace owner') continue;
     const route = path
       .replace('{owner}/{repo}', 'microsoft/vscode')
       .replace('{account}', '0')
@@ -28,15 +28,29 @@ export async function probe(url: string, request = fetch) {
     });
     await response.body?.cancel();
     const { status } = response;
+    const location = response.headers.get('location');
+    const login =
+      location &&
+      /(?:^|[/.])(?:login|signin|sign-in|servicelogin|oauth|auth-redirect)(?:[/?#.]|$)/i.test(
+        location,
+      );
     const label =
-      status === 404 || status === 410 ? 'missing' : response.ok ? 'reachable' : 'review';
+      status === 404 || status === 410
+        ? 'missing'
+        : status === 401 || (status >= 300 && status < 400 && login)
+          ? 'sign-in'
+          : status === 403
+            ? 'blocked'
+            : response.ok
+              ? 'reachable'
+              : 'review';
     return { status, label };
   } catch {
     return { status: 0, label: 'review' };
   }
 }
 
-async function check(service: Service) {
+async function check(service: Service, scheduled: boolean) {
   const links = publicLinks(service);
   for (const url of links) {
     const { status, label } = await probe(url);
@@ -44,7 +58,7 @@ async function check(service: Service) {
     console.log(label, status || 'network', url);
     if (!status || status === 429) {
       console.warn('Stopped checking', service.id, 'after a connection error or rate limit.');
-      process.exitCode = 1;
+      if (!scheduled) process.exitCode = 1;
       break;
     }
     await delay(500);
@@ -52,7 +66,8 @@ async function check(service: Service) {
 }
 
 if (import.meta.main) {
-  const ids = process.argv.slice(2);
+  const scheduled = process.argv.includes('--scheduled');
+  const ids = process.argv.slice(2).filter((id) => id !== '--scheduled');
   const services = compileCatalog().services.filter((service) => service.origin !== 'server');
   for (const id of ids) {
     if (!services.some((service) => service.id === id))
@@ -60,7 +75,8 @@ if (import.meta.main) {
   }
   const queue = services.filter((service) => !ids.length || ids.includes(service.id));
   async function worker() {
-    for (let service = queue.shift(); service; service = queue.shift()) await check(service);
+    for (let service = queue.shift(); service; service = queue.shift())
+      await check(service, scheduled);
   }
   await Promise.all([worker(), worker(), worker()]);
 }
