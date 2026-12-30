@@ -1,0 +1,31 @@
+id: vultr
+name: Vultr
+origin: https://my.vultr.com
+destinations:
+  - id: instances
+    name: Instances
+    path: /subs/
+    aliases: [servers, vps]
+  - id: dns
+    name: DNS
+    path: /dns/
+    aliases: [domains]
+  - id: billing
+    name: Billing
+    path: /billing/
+    aliases: [invoices]
+  - id: support
+    name: Support
+    path: /support/
+    aliases: [tickets]
+  - id: status
+    name: Status
+    path: /
+    origin: https://status.vultr.com
+    aliases: [outages]
+  - id: account-closure-guide
+    name: Account closure guide
+    path: /support/platform/profile/can-i-delete-or-close-my-vultr-account
+    origin: https://docs.vultr.com
+    aliases: [cancel]
+    hint: Instructions

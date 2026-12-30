@@ -1,0 +1,24 @@
+id: crunchyroll
+name: Crunchyroll
+origin: https://www.crunchyroll.com
+destinations:
+  - id: watchlist
+    name: Watchlist
+    path: /watchlist
+    aliases: [my list]
+  - id: watch-history
+    name: Watch history
+    path: /history
+    aliases: [watched]
+  - id: membership
+    name: Membership
+    path: /account/membership
+    aliases: [cancel, subscription, premium]
+  - id: account
+    name: Account
+    path: /account
+    aliases: [settings]
+  - id: release-calendar
+    name: Simulcast calendar
+    path: /simulcastcalendar
+    aliases: [schedule]

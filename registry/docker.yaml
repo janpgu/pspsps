@@ -1,0 +1,28 @@
+id: docker
+name: Docker Hub
+origin: https://hub.docker.com
+aliases: [docker, dockerhub]
+destinations:
+  - id: repositories
+    name: Repositories
+    path: /repositories
+    aliases: [repos, images]
+  - id: explore
+    name: Explore
+    path: /search
+    aliases: [search]
+  - id: account-settings
+    name: Account settings
+    path: /settings
+    origin: https://app.docker.com
+    aliases: [profile]
+  - id: personal-access-tokens
+    name: Personal access tokens
+    path: /settings/personal-access-tokens
+    origin: https://app.docker.com
+    aliases: [tokens]
+  - id: billing
+    name: Billing
+    path: /billing
+    origin: https://app.docker.com
+    aliases: [cancel, subscription]

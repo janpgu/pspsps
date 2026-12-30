@@ -45,3 +45,22 @@ destinations:
     name: Events
     path: /system/events
     aliases: [logs]
+  - id: profiles
+    name: Profiles
+    path: /settings/profiles
+    aliases: [quality profiles]
+  - id: media-management
+    name: Media management
+    path: /settings/mediamanagement
+    aliases: [media]
+  - id: tasks
+    name: Tasks
+    path: /system/tasks
+  - id: backups
+    name: Backups
+    path: /system/backup
+    aliases: [backup]
+  - id: blocklist
+    name: Blocklist
+    path: /activity/blocklist
+    aliases: [blocked]

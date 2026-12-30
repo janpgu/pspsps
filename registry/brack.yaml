@@ -18,3 +18,11 @@ destinations:
     name: BRACK Plus
     path: /brack-plus
     aliases: [membership, plus]
+  - id: contact
+    name: Contact
+    path: /kontakt
+    aliases: [support]
+  - id: shipping
+    name: Shipping
+    path: /versand
+    aliases: [delivery, versand]

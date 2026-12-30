@@ -32,3 +32,11 @@ destinations:
     aliases: [cancel, connect cancel]
     hint: Instructions
     origin: https://helpcenter.connect.digitec.ch
+  - id: offers
+    name: Offers
+    path: /en/daily-deal
+    aliases: [daily deal]
+  - id: community
+    name: Community
+    path: /en/forum
+    aliases: [forum]

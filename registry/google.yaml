@@ -15,7 +15,7 @@ destinations:
   - id: storage
     name: Storage
     path: /storage
-    aliases: [disk usage, drive storage, gmail storage, google one storage]
+    aliases: [disk usage, gmail storage, google one storage]
     origin: https://one.google.com
   - id: devices
     name: Your devices
@@ -48,3 +48,23 @@ destinations:
     path: /store/account/subscriptions
     aliases: [play cancel, cancel play, google play cancel, cancel, play store subscriptions]
     origin: https://play.google.com
+  - id: personal-info
+    name: Personal info
+    path: /personal-info
+    origin: https://myaccount.google.com
+    aliases: [profile]
+  - id: activity
+    name: Activity
+    path: /myactivity
+    origin: https://myactivity.google.com
+    aliases: [history]
+  - id: takeout
+    name: Takeout
+    path: /
+    origin: https://takeout.google.com
+    aliases: [export, download data]
+  - id: apps-and-devices
+    name: Apps and devices
+    path: /apps
+    origin: https://play.google.com
+    aliases: [play apps]

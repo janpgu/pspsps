@@ -1,0 +1,9 @@
+id: synology
+name: Synology DSM
+origin: server
+aliases: [synology, dsm]
+destinations:
+  - id: dsm-desktop
+    name: DSM desktop
+    path: /
+    aliases: [desktop, nas]

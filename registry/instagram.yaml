@@ -1,0 +1,25 @@
+id: instagram
+name: Instagram
+origin: https://www.instagram.com
+aliases: [ig]
+destinations:
+  - id: messages
+    name: Messages
+    path: /direct/inbox/
+    aliases: [inbox, dm]
+  - id: explore
+    name: Explore
+    path: /explore/
+    aliases: [discover]
+  - id: reels
+    name: Reels
+    path: /reels/
+  - id: edit-profile
+    name: Edit profile
+    path: /accounts/edit/
+    aliases: [settings]
+  - id: account-center
+    name: Account center
+    path: /
+    origin: https://accountscenter.instagram.com
+    aliases: [privacy, security, meta verified, cancel, subscriptions]

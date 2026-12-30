@@ -21,4 +21,20 @@ destinations:
   - id: account
     name: Account settings
     path: /settings/account
-    aliases: [account, cancel, cancel premium, premium, subscriptions]
+    aliases: [account, cancel, cancel premium]
+  - id: history
+    name: History
+    path: /user/me/history/
+    aliases: [recent]
+  - id: privacy
+    name: Privacy
+    path: /settings/privacy
+    aliases: [tracking]
+  - id: profile-settings
+    name: Profile settings
+    path: /settings/profile
+    aliases: [profile]
+  - id: premium
+    name: Premium
+    path: /settings/premium
+    aliases: [subscription, subscriptions]

@@ -17,10 +17,90 @@
     siHomeassistant,
     siProxmox,
     siNginx,
+    siGoogledrive,
+    siGooglecalendar,
+    siGooglephotos,
+    siDropbox,
+    siNotion,
+    siTrello,
+    siTodoist,
+    siToggl,
+    siTwitch,
+    siAppletv,
+    siCrunchyroll,
+    siPlex,
+    siInstagram,
+    siFacebook,
+    siTiktok,
+    siBluesky,
+    siPinterest,
+    siGitlab,
+    siDocker,
+    siCloudflare,
+    siVercel,
+    siNpm,
+    siTailscale,
+    siDigitalocean,
+    siHetzner,
+    siOvh,
+    siAkamai,
+    siVultr,
+    siGooglecloud,
+    siQbittorrent,
+    siSynology,
+    siImmich,
+    siUptimekuma,
+    siGrafana,
+    siSteam,
+    siEpicgames,
+    siGogdotcom,
+    siPaypal,
+    siEbay,
+    siAliexpress,
     type SimpleIcon,
   } from 'simple-icons';
   const brands = new Map<string, SimpleIcon>([
     ['GitHub', siGithub],
+    ['Google Drive', siGoogledrive],
+    ['Google Calendar', siGooglecalendar],
+    ['Google Photos', siGooglephotos],
+    ['Dropbox', siDropbox],
+    ['Notion', siNotion],
+    ['Trello', siTrello],
+    ['Todoist', siTodoist],
+    ['Toggl Track', siToggl],
+    ['Twitch', siTwitch],
+    ['Apple TV+', siAppletv],
+    ['Crunchyroll', siCrunchyroll],
+    ['Plex', siPlex],
+    ['Instagram', siInstagram],
+    ['Facebook', siFacebook],
+    ['TikTok', siTiktok],
+    ['Bluesky', siBluesky],
+    ['Pinterest', siPinterest],
+    ['GitLab', siGitlab],
+    ['Docker Hub', siDocker],
+    ['Cloudflare', siCloudflare],
+    ['Vercel', siVercel],
+    ['npm', siNpm],
+    ['Tailscale', siTailscale],
+    ['DigitalOcean', siDigitalocean],
+    ['Hetzner', siHetzner],
+    ['OVHcloud', siOvh],
+    ['Linode', siAkamai],
+    ['Vultr', siVultr],
+    ['Google Cloud', siGooglecloud],
+    ['qBittorrent', siQbittorrent],
+    ['Synology DSM', siSynology],
+    ['Immich', siImmich],
+    ['Uptime Kuma', siUptimekuma],
+    ['Grafana', siGrafana],
+    ['Steam', siSteam],
+    ['Epic Games', siEpicgames],
+    ['GOG', siGogdotcom],
+    ['PayPal', siPaypal],
+    ['eBay', siEbay],
+    ['AliExpress', siAliexpress],
     ['Google', siGoogle],
     ['Gmail', siGmail],
     ['YouTube', siYoutube],
@@ -86,8 +166,62 @@
     <path
       d={brand.path}
       stroke="none"
-      fill={['GitHub', 'X', 'Galaxus'].includes(name) ? 'currentColor' : '#' + brand.hex}
+      fill={[
+        'GitHub',
+        'X',
+        'Galaxus',
+        'Notion',
+        'Apple TV+',
+        'Vercel',
+        'Steam',
+        'Epic Games',
+        'GOG',
+        'Synology DSM',
+        'TikTok',
+      ].includes(name)
+        ? 'currentColor'
+        : '#' + brand.hex}
     />
+  {:else if name === 'Slack'}
+    {#each ['#36c5f0', '#2eb67d', '#ecb22e', '#e01e5a'] as color, i}
+      <g transform={'rotate(' + i * 90 + ' 12 12)'} fill={color} stroke="none">
+        <rect x="1" y="6.8" width="10.3" height="4.5" rx="2.25" />
+        <path d="M11.3 5.6H9a2.3 2.3 0 1 1 2.3-2.3Z" />
+      </g>
+    {/each}
+  {:else if name === 'Outlook'}
+    <rect x="7" y="3" width="15" height="18" rx="2" fill="#087cd5" stroke="none" />
+    <path d="M8 9l7 5 7-5v11H8Z" fill="#40b8ff" stroke="none" />
+    <rect x="1" y="6" width="13" height="13" rx="1.5" fill="#135ab6" stroke="none" />
+    <ellipse cx="7.5" cy="12.5" rx="3" ry="3.6" stroke="white" />
+  {:else if name === 'Prime Video'}
+    <path d="m9 2 10 6-10 6z" fill="#0095ed" stroke="none" />
+    <path d="M2 16q9 7 19 0m-4-1 5-.5-2 5" stroke="#0095ed" />
+  {:else if name === 'Microsoft Azure'}
+    <path
+      fill="#008ad7"
+      stroke="none"
+      d="M8 2h8l7 20h-8l-1-4H9l-1 4H1zm4 6-2 7h4z"
+      fill-rule="evenodd"
+    />
+    <path d="m8 13 10 9h5l-3-9" stroke="none" fill="#0062af" />
+  {:else if name === 'Amazon Web Services'}
+    <text x="12" y="14" font-size="12" text-anchor="middle" fill="currentColor" stroke="none">
+      aws
+    </text>
+    <path d="M3 17q8 6 18 0m-4-1 4 1-1 4" stroke="#f90" />
+  {:else if name === 'Lidarr'}
+    <g stroke="#16b995">
+      <path d="M1 12h3m12 0h7M5 8v8m4-13v18m4-15v12m4-9v6" />
+    </g>
+  {:else if name === 'Bazarr'}
+    <rect x="2" y="4" width="20" height="16" rx="3" stroke="#509be5" />
+    <path d="M6 12h4m3 0h5M6 16h7m3 0h2" stroke="#509be5" />
+  {:else if name === 'Aruba'}
+    <circle cx="12" cy="12" r="10" stroke="none" fill="#e84f17" />
+    <path d="M8 18 12 6l4 12m-7-4h6" stroke="white" />
+  {:else if name === 'netcup'}
+    <path d="M4 20V4m0 7c0-9 15-10 15 0v9" stroke-width="4" stroke="#74a631" />
   {:else if name === 'LinkedIn'}
     <rect x="1" y="1" width="22" height="22" rx="3" stroke="none" fill="#0a66c2" />
     <text

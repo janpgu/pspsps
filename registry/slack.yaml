@@ -1,0 +1,25 @@
+id: slack
+name: Slack
+origin: https://slack.com
+destinations:
+  - id: workspaces
+    name: Workspaces
+    path: '/get-started#/find'
+    aliases: [teams, sign in]
+  - id: account-settings
+    name: Account settings
+    path: /account/settings
+    aliases: [preferences]
+  - id: access-logs
+    name: Access logs
+    path: /account/logs
+    aliases: [logins, sessions]
+  - id: apps
+    name: Apps
+    path: /marketplace
+    aliases: [integrations]
+  - id: billing
+    name: Billing
+    path: /admin/billing
+    aliases: [cancel, subscription]
+    hint: Workspace owner

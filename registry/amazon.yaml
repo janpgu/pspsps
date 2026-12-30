@@ -13,7 +13,7 @@ destinations:
   - id: prime
     name: Prime membership
     path: /gp/primecentral
-    aliases: [prime, cancel, prime cancel, cancel prime, end prime, prime video cancel]
+    aliases: [prime, cancel, prime cancel, cancel prime, end prime, amazon prime video cancel]
   - id: subscriptions
     name: Memberships and subscriptions
     path: /yourmembershipsandsubscriptions
@@ -26,3 +26,19 @@ destinations:
     name: Your account
     path: /gp/css/homepage.html
     aliases: [account, settings]
+  - id: cart
+    name: Cart
+    path: /gp/cart/view.html
+    aliases: [basket, warenkorb]
+  - id: lists
+    name: Lists
+    path: /hz/wishlist/ls
+    aliases: [wishlist, wish list]
+  - id: payments
+    name: Payments
+    path: /cpe/yourpayments/wallet
+    aliases: [cards, wallet]
+  - id: gift-cards
+    name: Gift cards
+    path: /gc/balance
+    aliases: [balance]

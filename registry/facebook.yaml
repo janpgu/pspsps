@@ -1,0 +1,36 @@
+id: facebook
+name: Facebook
+origin: https://www.facebook.com
+aliases: [fb]
+destinations:
+  - id: friends
+    name: Friends
+    path: /friends/
+    aliases: [requests]
+  - id: groups
+    name: Groups
+    path: /groups/
+  - id: marketplace
+    name: Marketplace
+    path: /marketplace/
+  - id: saved
+    name: Saved
+    path: /saved/
+    aliases: [bookmarks]
+  - id: events
+    name: Events
+    path: /events/
+  - id: settings
+    name: Settings
+    path: /settings/
+    aliases: [privacy]
+  - id: messages
+    name: Messages
+    path: /messages/
+    aliases: [messenger]
+  - id: accounts-center
+    name: Accounts Center
+    path: /
+    origin: https://accountscenter.facebook.com
+    aliases: [cancel, meta verified, subscriptions]
+    hint: Meta Verified

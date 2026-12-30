@@ -1,0 +1,29 @@
+id: ebay
+name: eBay
+origin: https://www.ebay.com
+destinations:
+  - id: purchase-history
+    name: Purchase history
+    path: /mye/myebay/v2/purchase
+    aliases: [orders]
+  - id: watchlist
+    name: Watchlist
+    path: /mye/myebay/watchlist
+    aliases: [watched items]
+  - id: bids-and-offers
+    name: Bids and offers
+    path: /mye/myebay/v2/bidsoffers
+    aliases: [bids]
+  - id: messages
+    name: Messages
+    path: /mye/myebay/messages
+    aliases: [inbox]
+  - id: seller-hub
+    name: Seller Hub
+    path: /sh/ovw
+    aliases: [selling]
+  - id: cart
+    name: Cart
+    path: /
+    origin: https://cart.ebay.com
+    aliases: [basket]

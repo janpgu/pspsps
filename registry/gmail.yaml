@@ -42,3 +42,28 @@ destinations:
     path: '/mail/u/{account}/#trash'
     aliases: [bin, deleted email]
     context: mailbox
+  - id: snoozed
+    name: Snoozed
+    path: '/mail/u/{account}/#snoozed'
+    aliases: [later]
+    context: mailbox
+  - id: all-mail
+    name: All Mail
+    path: '/mail/u/{account}/#all'
+    aliases: [archived mail]
+    context: mailbox
+  - id: labels
+    name: Labels
+    path: '/mail/u/{account}/#settings/labels'
+    aliases: [folders]
+    context: mailbox
+  - id: accounts-and-import
+    name: Accounts and Import
+    path: '/mail/u/{account}/#settings/accounts'
+    aliases: [accounts, import]
+    context: mailbox
+  - id: general-settings
+    name: General settings
+    path: '/mail/u/{account}/#settings/general'
+    aliases: [signature, vacation responder]
+    context: mailbox

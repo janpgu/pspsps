@@ -38,3 +38,16 @@ destinations:
     path: /web/index.html#/dashboard/tasks
     aliases: [tasks, jobs]
     hint: Admin
+  - id: favorites
+    name: Favorites
+    path: '/web/index.html#/favorites'
+    aliases: [starred]
+  - id: search
+    name: Search
+    path: '/web/index.html#/search'
+    aliases: [find]
+  - id: networking
+    name: Networking
+    path: '/web/index.html#/dashboard/networking'
+    aliases: [network]
+    hint: Admin

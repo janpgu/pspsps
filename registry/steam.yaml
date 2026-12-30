@@ -1,0 +1,39 @@
+id: steam
+name: Steam
+origin: https://store.steampowered.com
+destinations:
+  - id: account-details
+    name: Account details
+    path: /account/
+    aliases: [account]
+  - id: purchase-history
+    name: Purchase history
+    path: /account/history/
+    aliases: [orders, purchases]
+  - id: subscriptions
+    name: Subscriptions
+    path: /account/subscriptions/
+    aliases: [cancel]
+  - id: licenses
+    name: Licenses
+    path: /account/licenses/
+    aliases: [keys]
+  - id: wishlist
+    name: Wishlist
+    path: /wishlist/
+    aliases: [wish list]
+  - id: inventory
+    name: Inventory
+    path: /my/inventory/
+    origin: https://steamcommunity.com
+    aliases: [items]
+  - id: friends
+    name: Friends
+    path: /my/friends/
+    origin: https://steamcommunity.com
+    aliases: [people]
+  - id: support
+    name: Support
+    path: /
+    origin: https://help.steampowered.com
+    aliases: [refund]

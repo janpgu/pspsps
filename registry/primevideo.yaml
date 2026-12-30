@@ -1,0 +1,20 @@
+id: primevideo
+name: Prime Video
+origin: https://www.primevideo.com
+aliases: [amazon video, primevideo]
+destinations:
+  - id: watchlist
+    name: Watchlist
+    path: /mystuff/watchlist
+    aliases: [my list]
+  - id: account-and-settings
+    name: Account and settings
+    path: /settings
+    aliases: [cancel, subscription]
+  - id: purchases
+    name: Purchases
+    path: /mystuff/purchases
+    aliases: [rentals]
+  - id: help
+    name: Help
+    path: /help

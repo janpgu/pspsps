@@ -1,0 +1,29 @@
+id: drive
+name: Google Drive
+origin: https://drive.google.com
+aliases: [drive]
+destinations:
+  - id: my-drive
+    name: My Drive
+    path: /drive/my-drive
+    aliases: [files]
+  - id: shared-with-me
+    name: Shared with me
+    path: /drive/shared-with-me
+    aliases: [shared]
+  - id: recent
+    name: Recent
+    path: /drive/recent
+    aliases: [recent files]
+  - id: starred
+    name: Starred files
+    path: /drive/starred
+    aliases: [favorite files]
+  - id: trash
+    name: Trash
+    path: /drive/trash
+    aliases: [bin, deleted]
+  - id: storage
+    name: Storage
+    path: /drive/quota
+    aliases: [quota, disk space]

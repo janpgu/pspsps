@@ -31,3 +31,11 @@ destinations:
     path: /b2c/user/cockpit
     aliases: [mobile, cancel, mobile cancel, subscription]
     origin: https://cockpit.galaxus.ch
+  - id: offers
+    name: Offers
+    path: /en/daily-deal
+    aliases: [daily deal]
+  - id: community
+    name: Community
+    path: /en/forum
+    aliases: [forum]

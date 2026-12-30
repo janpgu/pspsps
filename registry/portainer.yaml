@@ -23,3 +23,16 @@ destinations:
     name: My account
     path: /#!/account
     aliases: [profile, account]
+  - id: teams
+    name: Teams
+    path: '/#!/teams'
+    hint: Admin
+  - id: registries
+    name: Registries
+    path: '/#!/registries'
+    hint: Admin
+  - id: authentication
+    name: Authentication
+    path: '/#!/settings/authentication'
+    aliases: [auth]
+    hint: Admin

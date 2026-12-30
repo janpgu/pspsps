@@ -7,7 +7,13 @@ export function publicLinks(service: Service) {
   const links = new Set([service.origin + '/']);
   for (const { path, origin, hint } of service.destinations) {
     // Admin routes can intentionally return 404 to anonymous visitors.
-    if (hint === 'Admin' || hint === 'Workspace owner') continue;
+    if (
+      hint === 'Admin' ||
+      hint === 'Workspace owner' ||
+      hint === 'Requires deployments' ||
+      hint === 'When enabled'
+    )
+      continue;
     const route = path
       .replace('{owner}/{repo}', 'microsoft/vscode')
       .replace('{account}', '0')
