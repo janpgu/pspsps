@@ -33,6 +33,8 @@ npm run verify
 
 This checks formatting, lint, types and unit tests, builds the ZIP and runs the Chromium tests against the build. They include axe-core checks, keyboard navigation and a large saved library. Use `npm test` for a faster pass while editing the registry.
 
+Run `npm run benchmark` after building to measure the packaged extension with 1,000 saved links. It reports the first launch with an active worker separately, then the 95th percentiles for ten same-tab reopens and sixty input events. The targets are under 100 ms to populate the palette and under 16 ms from input to layout. CI reports timing overruns as warnings because runner load varies.
+
 For an optional live check, run `npm run check:links -- github gmail` or omit the IDs to check all public services. The script contacts the listed sites without credentials. It skips private servers, role-restricted pages and optional repository features, uses a sample repository and mailbox, and checks each URL once without its fragment. It does not follow redirects.
 
 A 404 or 410, a connection error or a rate limit gives a nonzero exit status. The weekly workflow flags missing pages (404 or 410) separately from sign-in prompts and blocks. It logs temporary connection errors and rate limits for review without failing the scheduled run. Inspect redirects and blocked requests manually. A successful response alone can’t verify a signed-in view, a client-side route or a regional Amazon store.
@@ -42,4 +44,4 @@ A 404 or 410, a connection error or a rate limit gives a nonzero exit status. Th
 - `scripts/registry.ts` validates the YAML. Vite bundles the catalog and manifest with the extension.
 - `src/core/` resolves URLs and ranks results without browser APIs.
 - `src/background.ts` opens the palette and handles settings updates. `src/storage.ts` validates saved records and serializes writes.
-- `src/ui/` contains the Svelte views. `src/browser.ts` loads tab context and opens the selected URL.
+- `src/ui/` contains the Svelte views. `src/launch.ts` loads tab context and local data. `src/browser.ts` opens the selected URL.
