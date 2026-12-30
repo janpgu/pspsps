@@ -49,6 +49,7 @@
   const modifier = navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl';
   let input: HTMLInputElement;
   let list: HTMLDivElement;
+  let scrolled = false;
   const search = $derived(createSearch(catalog, page, saved, defaultMarket, prefs, username));
   let tried = $state(false);
   const intro = $derived(welcome && !tried && !query.trim());
@@ -76,6 +77,7 @@
     document.getElementById('result-' + next)?.scrollIntoView({ block: 'nearest' });
   }
   async function scrollResults() {
+    scrolled = list.scrollTop > 0;
     if (
       list.scrollTop + list.clientHeight >= list.scrollHeight - 80 &&
       end < matches.results.length
@@ -173,7 +175,7 @@
     bind:value={query}
     oninput={() => {
       tried = true;
-      list.scrollTop = 0;
+      if (scrolled) list.scrollTop = 0;
     }}
     onkeydown={keydown}
     placeholder="Jump to a page…"
@@ -251,7 +253,7 @@
   id="results"
   aria-label="Destinations"
 >
-  {#each visible as { result, i } (result.url)}
+  {#each visible as { result, i }}
     {#if !query.trim() && i && group(result) !== group(matches.results[i - 1])}
       <div class="caption" role="presentation">{group(result)}</div>
     {/if}

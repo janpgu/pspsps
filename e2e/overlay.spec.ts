@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { chromium, expect, test } from '@playwright/test';
+import { chromium, expect, test, type Frame } from '@playwright/test';
 
 test('the shortcut centers pspsps without exposing searches to the page', async () => {
   const context = await chromium.launchPersistentContext('', {
@@ -44,9 +44,9 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
         event.dispatch('open-jump', tab);
       });
     const open = async () => {
-      const loaded = page.waitForEvent('framenavigated', (f) =>
-        f.url().startsWith('chrome-extension://' + id),
-      );
+      const own = (frame: Frame) =>
+        frame.url().startsWith('chrome-extension://' + id) && !frame.url().endsWith('#forged');
+      const loaded = page.frames().find(own) ?? page.waitForEvent('framenavigated', own);
       await invoke();
       const frame = await loaded;
       await expect(frame.getByRole('combobox')).toBeFocused();
@@ -119,8 +119,15 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
     await page.keyboard.up('Escape');
     await expect(draft).toHaveValue('unsent message');
     expect(await page.title()).not.toBe('leaked');
+    await expect(palette.locator('#app')).toBeEmpty();
     await page.setViewportSize({ width: 1280, height: 720 });
+    // A cached frame starts empty and must read the latest tab context on every invocation.
+    await page.evaluate(() => history.replaceState(null, '', '/example/other/issues'));
     const normal = await open();
+    expect(normal).toBe(palette);
+    await expect(normal.getByRole('combobox')).toHaveValue('');
+    await expect(normal.getByRole('option').first()).toContainText('example/other/actions');
+    await page.evaluate(() => history.replaceState(null, '', '/example/project/pull/42'));
     const centerOffset = await normal.evaluate(() => {
       const box = document.body.getBoundingClientRect();
       return Math.abs(box.top + box.height / 2 - innerHeight / 2);
@@ -193,12 +200,32 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
       const [tab] = await chrome.tabs.query({ currentWindow: true, active: true });
       await chrome.tabs.setZoom(tab!.id!, 2);
     });
-    const narrow = await open();
+    const slow = await page.addInitScript(() => {
+      if (location.protocol !== 'chrome-extension:') return;
+      const load = window.fetch;
+      window.fetch = async (...args) => {
+        await new Promise((resolve) =>
+          window.addEventListener('load-catalog', resolve, { once: true }),
+        );
+        return load(...args);
+      };
+    });
+    const firstKeys = page.waitForEvent('framenavigated', (f) =>
+      f.url().startsWith('chrome-extension://' + id),
+    );
+    await invoke();
+    const narrow = await firstKeys;
+    await expect(narrow.locator('header input')).toBeFocused();
+    await page.keyboard.type('rel');
+    await narrow.evaluate(() => window.dispatchEvent(new Event('load-catalog')));
+    await slow.dispose();
+    await expect(narrow.getByRole('combobox')).toHaveValue('rel');
+    await expect(narrow.getByRole('combobox')).toBeFocused();
     await expect.poll(() => narrow.evaluate(() => innerWidth)).toBe(370);
     expect(
       await narrow.evaluate(() => document.body.scrollWidth <= document.body.clientWidth),
     ).toBe(true);
-    await page.keyboard.type('releases');
+    await page.keyboard.type('eases');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('https://github.com/example/project/releases');
 

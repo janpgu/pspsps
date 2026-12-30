@@ -25,9 +25,9 @@ function near(word: string, target: string) {
 
 export function matchWords(tokens: string[], words: string[]) {
   let rank = 2;
-  for (const token of tokens) {
-    if (words.some((word) => word.startsWith(token))) continue;
-    if (!words.some((word) => near(token, word))) return 0;
+  tokens: for (const token of tokens) {
+    for (const word of words) if (word.startsWith(token)) continue tokens;
+    if (token.length < 4 || !words.some((word) => near(token, word))) return 0;
     rank = 1;
   }
   return rank;

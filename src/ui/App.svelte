@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
-  import { dismiss, loadPopup, navigate, openExplore, openShortcuts } from '../browser';
+  import { dismiss } from '../launch';
+  import { type popupData, navigate, openExplore, openShortcuts } from '../browser';
   import { useLibrary } from './library.svelte';
   import ServiceView from './ServiceView.svelte';
   import Midnight from './Midnight.svelte';
@@ -15,7 +16,8 @@
   import Editor from './Editor.svelte';
   import Icon from './Icon.svelte';
 
-  let { data }: { data: Awaited<ReturnType<typeof loadPopup>> } = $props();
+  let { data, initialQuery }: { data: ReturnType<typeof popupData>; initialQuery: string } =
+    $props();
   const library = useLibrary(untrack(() => data));
   const { run, change, togglePin } = library;
   const busy = $derived(library.busy);
@@ -26,7 +28,7 @@
   const { saved, defaultMarket, prefs, unavailable, username } = $derived(library.settings);
   const apps = $derived(data.catalog.services.filter((service) => service.origin === 'server'));
   let setup = $state.raw<Service>();
-  let query = $state('');
+  let query = $state(untrack(() => initialQuery));
   let mode = $state<'search' | 'manage' | 'edit' | 'backup' | 'profile'>('search');
   let from = $state<'search' | 'manage'>('search');
   let draft = $state.raw<Shortcut>();

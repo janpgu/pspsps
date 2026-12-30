@@ -1,58 +1,17 @@
-import type { Catalog, Shortcut } from './core/types';
+import type { Shortcut } from './core/types';
 import type { Result } from './core/resolve';
 import { readSettings, updateSettings } from './storage';
 import { currentPage, navigationUrl } from './core/urls';
 
-export const embedded = window !== window.top;
+import { loadData, dismiss } from './launch';
 
-export const detached = !embedded && location.search === '?window';
 let sourceWindow: number | undefined;
-
-export function dismiss() {
-  if (embedded) window.parent.postMessage('pspsps:close', '*');
-  else window.close();
-}
-
-async function sourceTab() {
-  if (!embedded && !detached)
-    return (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
-  const id = await chrome.runtime.sendMessage({
-    type: detached ? 'pspsps:window' : 'pspsps:open',
-    ticket: location.hash.slice(1),
-  });
-  if (typeof id !== 'number') throw new Error('Unrecognized frame');
-  return chrome.tabs.get(id);
-}
-
-async function loadData(source: Promise<chrome.tabs.Tab | undefined>) {
-  const [response, tab, commands] = await Promise.all([
-    fetch(chrome.runtime.getURL('catalog.json')),
-    source,
-    chrome.commands.getAll(),
-  ]);
-  if (!response.ok) throw new Error('pspsps could not load its destinations.');
+export function popupData({ tab, raw, ...data }: Awaited<ReturnType<typeof loadData>>) {
   sourceWindow = tab?.windowId;
-  const [catalog, data]: [Catalog, Record<string, unknown>] = await Promise.all([
-    response.json(),
-    chrome.storage.local.get(null),
-  ]);
-  const binding = commands.find((command) => command.name === 'open-jump')?.shortcut;
-  const incognito = !!tab?.incognito;
-  return {
-    tab,
-    catalog,
-    settings: readSettings(data, incognito),
-    binding,
-    incognito,
-    welcome: !incognito && !data.welcomed,
-  };
-}
-
-export async function loadPopup() {
-  const { tab, ...data } = await loadData(sourceTab());
   const page = currentPage(tab?.url);
   return {
     ...data,
+    settings: readSettings(raw, data.incognito),
     page,
     tabId: tab?.id,
     title: page?.protocol === 'https:' ? tab?.title : undefined,
@@ -60,7 +19,9 @@ export async function loadPopup() {
 }
 
 export async function loadExplore() {
-  return loadData(chrome.tabs.getCurrent());
+  const { tab, raw, ...data } = await loadData(await chrome.tabs.getCurrent());
+  sourceWindow = tab?.windowId;
+  return { ...data, settings: readSettings(raw, data.incognito) };
 }
 
 export async function openExplore() {
