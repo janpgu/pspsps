@@ -1,0 +1,24 @@
+id: pinterest
+name: Pinterest
+origin: https://www.pinterest.com
+destinations:
+  - id: explore
+    name: Explore
+    path: /ideas/
+    aliases: [ideas]
+  - id: settings
+    name: Settings
+    path: /settings/
+    aliases: [preferences]
+  - id: profile-settings
+    name: Profile settings
+    path: /settings/edit-profile/
+    aliases: [edit]
+  - id: security
+    name: Security
+    path: /settings/security/
+    aliases: [sessions]
+  - id: create-pin
+    name: Create pin
+    path: /pin-creation-tool/
+    aliases: [new pin]

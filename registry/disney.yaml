@@ -15,3 +15,11 @@ destinations:
     name: Edit profiles
     path: /profiles/select/edit
     aliases: [profiles, manage profiles]
+  - id: movies
+    name: Movies
+    path: /browse/movies
+    aliases: [films]
+  - id: series
+    name: Series
+    path: /browse/series
+    aliases: [shows]

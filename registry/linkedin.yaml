@@ -14,7 +14,7 @@ destinations:
   - id: network
     name: My Network
     path: /mynetwork/
-    aliases: [network, connections, invitations]
+    aliases: [network]
   - id: saved
     name: Saved posts
     path: /my-items/saved-posts/
@@ -31,3 +31,23 @@ destinations:
     name: Manage Premium
     path: /premium/manage/
     aliases: [cancel, cancel premium, premium cancel, subscription, billing, unsubscribe]
+  - id: connections
+    name: Connections
+    path: /mynetwork/invite-connect/connections/
+    aliases: [contacts]
+  - id: invitations
+    name: Invitations
+    path: /mynetwork/invitation-manager/
+    aliases: [requests]
+  - id: my-jobs
+    name: My jobs
+    path: /my-items/saved-jobs/
+    aliases: [saved jobs]
+  - id: learning
+    name: Learning
+    path: /learning/
+    aliases: [courses]
+  - id: feed
+    name: Feed
+    path: /feed/
+    aliases: [home]

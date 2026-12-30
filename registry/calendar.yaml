@@ -1,0 +1,24 @@
+id: calendar
+name: Google Calendar
+origin: https://calendar.google.com
+aliases: [calendar, gcal]
+destinations:
+  - id: day
+    name: Day
+    path: /calendar/r/day
+    aliases: [today]
+  - id: week
+    name: Week
+    path: /calendar/r/week
+  - id: month
+    name: Month
+    path: /calendar/r/month
+  - id: schedule
+    name: Schedule
+    path: /calendar/r/agenda
+    aliases: [agenda]
+  - id: settings
+    name: Settings
+    path: /calendar/u/0/r/settings
+    aliases: [preferences]
+    hint: Default Google account

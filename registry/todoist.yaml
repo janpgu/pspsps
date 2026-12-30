@@ -1,0 +1,33 @@
+id: todoist
+name: Todoist
+origin: https://app.todoist.com
+destinations:
+  - id: today
+    name: Today
+    path: /app/today
+    aliases: [tasks]
+  - id: inbox
+    name: Inbox
+    path: /app/inbox
+  - id: upcoming
+    name: Upcoming
+    path: /app/upcoming
+    aliases: [schedule]
+  - id: filters-and-labels
+    name: Filters and labels
+    path: /app/filters-labels
+    aliases: [tags]
+  - id: completed
+    name: Completed
+    path: /app/completed
+    aliases: [finished]
+  - id: settings
+    name: Settings
+    path: /app/settings
+    aliases: [preferences]
+  - id: subscription-guide
+    name: Subscription guide
+    path: /help/account-and-billing/billing/cancel-a-todoist-subscription-08AmJLVkC
+    origin: https://www.todoist.com
+    aliases: [cancel, billing]
+    hint: Instructions

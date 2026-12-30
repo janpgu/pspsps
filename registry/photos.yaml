@@ -1,0 +1,26 @@
+id: photos
+name: Google Photos
+origin: https://photos.google.com
+aliases: [photos, gphotos]
+destinations:
+  - id: albums
+    name: Albums
+    path: /albums
+  - id: favorites
+    name: Favorite photos
+    path: /search/_m8_Favorites
+    aliases: [favourite photos, starred photos, photos favorites]
+  - id: archive
+    name: Archived photos
+    path: /archive
+  - id: trash
+    name: Trash
+    path: /trash
+    aliases: [bin]
+  - id: sharing
+    name: Sharing
+    path: /sharing
+    aliases: [shared]
+  - id: settings
+    name: Settings
+    path: /settings

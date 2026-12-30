@@ -1,0 +1,26 @@
+id: bluesky
+name: Bluesky
+origin: https://bsky.app
+aliases: [bsky]
+destinations:
+  - id: notifications
+    name: Notifications
+    path: /notifications
+    aliases: [alerts]
+  - id: messages
+    name: Messages
+    path: /messages
+    aliases: [dm]
+  - id: feeds
+    name: Feeds
+    path: /feeds
+  - id: lists
+    name: Lists
+    path: /lists
+  - id: settings
+    name: Settings
+    path: /settings
+  - id: moderation
+    name: Moderation
+    path: /moderation
+    aliases: [blocked]

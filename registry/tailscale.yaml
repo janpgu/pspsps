@@ -1,0 +1,38 @@
+id: tailscale
+name: Tailscale
+origin: https://login.tailscale.com
+aliases: [tailnet]
+destinations:
+  - id: machines
+    name: Machines
+    path: /admin/machines
+    aliases: [devices, admin]
+  - id: users
+    name: Users
+    path: /admin/users
+    aliases: [members]
+  - id: dns
+    name: DNS
+    path: /admin/dns
+    aliases: [magicdns]
+  - id: access-controls
+    name: Access controls
+    path: /admin/acls
+    aliases: [acl, grants]
+  - id: keys
+    name: Keys
+    path: /admin/settings/keys
+    aliases: [auth keys, api keys]
+  - id: logs
+    name: Logs
+    path: /admin/logs
+    aliases: [audit]
+  - id: billing
+    name: Billing
+    path: /admin/billing
+    aliases: [plan, cancel, subscription]
+    hint: Admin
+  - id: settings
+    name: Settings
+    path: /admin/settings/general
+    aliases: [general]

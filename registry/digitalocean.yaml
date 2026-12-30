@@ -1,0 +1,47 @@
+id: digitalocean
+name: DigitalOcean
+origin: https://cloud.digitalocean.com
+aliases: [digital ocean, do]
+destinations:
+  - id: droplets
+    name: Droplets
+    path: /droplets
+    aliases: [servers, vps]
+  - id: databases
+    name: Databases
+    path: /databases
+    aliases: [db]
+  - id: kubernetes
+    name: Kubernetes
+    path: /kubernetes/clusters
+    aliases: [k8s]
+  - id: spaces
+    name: Spaces
+    path: /spaces
+    aliases: [buckets, storage]
+  - id: networking
+    name: Networking
+    path: /networking/domains
+    aliases: [dns, domains]
+  - id: firewalls
+    name: Firewalls
+    path: /networking/firewalls
+  - id: api-tokens
+    name: API tokens
+    path: /account/api/tokens
+    aliases: [tokens, api keys]
+  - id: billing
+    name: Billing
+    path: /account/billing
+    aliases: [invoices, payments]
+  - id: account-deactivation
+    name: Account deactivation
+    path: /platform/accounts/deactivate/
+    origin: https://docs.digitalocean.com
+    aliases: [cancel]
+    hint: Instructions
+  - id: status
+    name: Status
+    path: /
+    origin: https://status.digitalocean.com
+    aliases: [outages]

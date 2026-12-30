@@ -1,0 +1,24 @@
+id: paypal
+name: PayPal
+origin: https://www.paypal.com
+destinations:
+  - id: activity
+    name: Activity
+    path: /myaccount/activities/
+    aliases: [transactions, history]
+  - id: wallet
+    name: Wallet
+    path: /myaccount/money/
+    aliases: [cards, banks]
+  - id: automatic-payments
+    name: Automatic payments
+    path: /myaccount/autopay/
+    aliases: [subscriptions, cancel, recurring payments]
+  - id: account-settings
+    name: Account settings
+    path: /myaccount/settings/
+    aliases: [profile]
+  - id: resolution-center
+    name: Resolution Center
+    path: /disputes/
+    aliases: [disputes]

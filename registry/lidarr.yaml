@@ -1,0 +1,45 @@
+id: lidarr
+name: Lidarr
+origin: server
+destinations:
+  - id: artists
+    name: Artists
+    path: /
+    aliases: [library, music]
+  - id: add-artist
+    name: Add artist
+    path: /add/search
+    aliases: [add, search]
+  - id: calendar
+    name: Calendar
+    path: /calendar
+    aliases: [upcoming]
+  - id: queue
+    name: Queue
+    path: /activity/queue
+    aliases: [downloads]
+  - id: history
+    name: History
+    path: /activity/history
+  - id: missing
+    name: Missing
+    path: /wanted/missing
+    aliases: [wanted]
+  - id: download-clients
+    name: Download clients
+    path: /settings/downloadclients
+    aliases: [clients]
+  - id: indexers
+    name: Indexers
+    path: /settings/indexers
+  - id: settings
+    name: Settings
+    path: /settings
+  - id: status
+    name: Status
+    path: /system/status
+    aliases: [system]
+  - id: backup
+    name: Backup
+    path: /system/backup
+    aliases: [backups]

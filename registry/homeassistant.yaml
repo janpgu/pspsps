@@ -45,3 +45,28 @@ destinations:
     path: /config/backup
     aliases: [backup]
     hint: Admin
+  - id: scenes
+    name: Scenes
+    path: /config/scene/dashboard
+  - id: helpers
+    name: Helpers
+    path: /config/helpers
+  - id: areas
+    name: Areas
+    path: /config/areas/dashboard
+    aliases: [rooms]
+  - id: add-ons
+    name: Add-ons
+    path: /hassio/dashboard
+    aliases: [apps]
+    hint: Supervisor
+  - id: developer-tools
+    name: Developer tools
+    path: /developer-tools/state
+    aliases: [states]
+  - id: energy
+    name: Energy
+    path: /energy
+  - id: profile
+    name: Profile
+    path: /profile/general

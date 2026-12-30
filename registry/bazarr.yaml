@@ -1,0 +1,38 @@
+id: bazarr
+name: Bazarr
+origin: server
+destinations:
+  - id: series
+    name: Series
+    path: /series
+    aliases: [shows]
+  - id: movies
+    name: Movies
+    path: /movies
+    aliases: [films]
+  - id: wanted-episodes
+    name: Wanted episodes
+    path: /wanted/series
+    aliases: [missing series]
+  - id: wanted-movies
+    name: Wanted movies
+    path: /wanted/movies
+    aliases: [missing movies]
+  - id: series-history
+    name: Series history
+    path: /history/series
+    aliases: [show history]
+  - id: movie-history
+    name: Movie history
+    path: /history/movies
+    aliases: [film history]
+  - id: tasks
+    name: Tasks
+    path: /system/tasks
+  - id: logs
+    name: Logs
+    path: /system/logs
+  - id: status
+    name: Status
+    path: /system/status
+    aliases: [system]

@@ -1,0 +1,39 @@
+id: cloudflare
+name: Cloudflare
+origin: https://dash.cloudflare.com
+aliases: [cf]
+destinations:
+  - id: api-tokens
+    name: API tokens
+    path: /profile/api-tokens
+    aliases: [tokens, api keys]
+  - id: profile
+    name: Profile
+    path: /profile
+    aliases: [account]
+  - id: security
+    name: Security
+    path: /profile/authentication
+    aliases: [2fa]
+  - id: domains
+    name: Domains
+    path: /?to=/:account/domains
+    aliases: [sites, zones]
+  - id: workers-and-pages
+    name: Workers and Pages
+    path: /?to=/:account/workers-and-pages
+    aliases: [workers, pages]
+  - id: r2-storage
+    name: R2 storage
+    path: /?to=/:account/r2/overview
+    aliases: [buckets]
+  - id: billing
+    name: Billing
+    path: /?to=/:account/billing
+    aliases: [invoices, cancel]
+    hint: Admin
+  - id: status
+    name: Status
+    path: /
+    origin: https://www.cloudflarestatus.com
+    aliases: [outages]

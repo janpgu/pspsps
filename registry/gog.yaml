@@ -1,0 +1,21 @@
+id: gog
+name: GOG
+origin: https://www.gog.com
+aliases: [gog galaxy]
+destinations:
+  - id: library
+    name: Library
+    path: /account
+    aliases: [games]
+  - id: orders
+    name: Orders
+    path: /account/settings/orders
+    aliases: [purchases]
+  - id: wishlist
+    name: Wishlist
+    path: /account/wishlist
+    aliases: [wish list]
+  - id: account-settings
+    name: Account settings
+    path: /account/settings
+    aliases: [profile]

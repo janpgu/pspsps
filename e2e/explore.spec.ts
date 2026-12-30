@@ -20,7 +20,7 @@ test('examples preview a search, Explore filters the local catalog and shares pi
     const root = 'chrome-extension://' + id + '/';
     await popup.goto(root + 'index.html');
     const field = popup.getByRole('combobox');
-    await expect(popup.getByText('Explore all 192', { exact: false })).toBeVisible();
+    await expect(popup.getByText('Explore all 621', { exact: false })).toBeVisible();
     await popup.getByRole('button', { name: 'yt subscriptions' }).click();
     await expect(field).toBeFocused();
     await expect(field).toHaveValue('yt subscriptions');
@@ -47,7 +47,7 @@ test('examples preview a search, Explore filters the local catalog and shares pi
     const page = await opened;
     await expect(page).toHaveURL(root + 'explore.html');
     const cards = page.getByRole('link');
-    await expect(cards).toHaveCount(29);
+    await expect(cards).toHaveCount(78);
     const search = page.getByLabel('Search services and shortcuts');
     await search.fill('spotify cancel');
     await expect(cards).toHaveCount(1);
@@ -61,7 +61,7 @@ test('examples preview a search, Explore filters the local catalog and shares pi
     await expect(cards).toHaveCount(1);
     await expect(cards).toBeFocused();
     await search.fill('');
-    await page.getByRole('link', { name: /Amazon/ }).click();
+    await page.getByRole('link', { name: /^Amazon \d+ shortcuts/ }).click();
     await expect(page.getByRole('button', { name: /^Orders/ })).toBeDisabled();
     await page.getByLabel('Amazon store').selectOption('de');
     await expect(page.getByRole('button', { name: /^Orders/ })).toContainText('amazon.de/');
@@ -69,7 +69,7 @@ test('examples preview a search, Explore filters the local catalog and shares pi
     await expect(page.getByRole('button', { name: 'Unpin Orders' })).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
     await page.getByRole('button', { name: 'Self-hosted' }).click();
-    await expect(cards).toHaveCount(11);
+    await expect(cards).toHaveCount(18);
     await page.getByRole('link', { name: /Sonarr/ }).click();
     await page.getByRole('button', { name: 'Set up Sonarr' }).click();
     await page.getByLabel('Server URL').fill('http://nas.example:8989/tv/');

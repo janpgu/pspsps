@@ -39,26 +39,33 @@ On Chrome’s New Tab page and other protected pages, pspsps opens a separate wi
 On YouTube, **Alt+J** brings up Subscriptions and Watch Later. In a GitHub repository, `ci` opens that project’s Actions. Save the repo as `kronk` and `kronk releases` works from any tab.
 
 <p align="center">
-  <img src="docs/youtube.webp" width="48%" alt="Dark palette on YouTube with Watch Later selected and a link to all eight YouTube shortcuts.">
+  <img src="docs/youtube.webp" width="48%" alt="Dark palette on YouTube with Watch Later selected and a link to all 15 YouTube shortcuts.">
   <img src="docs/project.webp" width="48%" alt="Light palette showing Releases, Actions and other destinations for a repository saved as kronk.">
 </p>
 
-Choose **See all** for the current site or click the **compass** to browse **192 shortcuts across 29 services**. In Explore, search by task or filter by category. Pick a service to see what to type, pin a favorite or open a page in a new tab.
+Choose **See all** for the current site or click the **compass** to browse **621 shortcuts across 78 services**. In Explore, search by task or filter by category. Pick a service to see what to type, pin a favorite or open a page in a new tab.
 
 ![Explore with a search field, category filters and popular services including YouTube, Spotify, GitHub, Gmail, Amazon and Netflix.](docs/explore.webp)
 
 ### Try these from any tab
 
-| Type                                    | Open                                       |
-| --------------------------------------- | ------------------------------------------ |
-| `gh profile`                            | Your GitHub profile after a one-time setup |
-| `gmail rules`                           | Gmail filters and blocked addresses        |
-| `yt subscriptions`, `watch later`       | YouTube subscriptions or Watch Later       |
-| `spotify cancel`, `youtube cancel`      | Subscription management                    |
-| `amazon de orders`, `amazon.it returns` | Orders in Germany or returns in Italy      |
-| `google devices`, `linkedin messages`   | Google devices or your LinkedIn inbox      |
-| `galaxus returns`, `digitec orders`     | Returns or order history                   |
-| `twitter bookmarks`, `reddit saved`     | Bookmarked posts or saved Reddit posts     |
+| Type                                           | Open                                                             |
+| ---------------------------------------------- | ---------------------------------------------------------------- |
+| `gh profile`                                   | Your GitHub profile after a one-time setup                       |
+| `gh stars`, `gh ssh`, `gh tokens`              | GitHub stars, SSH keys or access tokens                          |
+| `hetzner invoices`, `do droplets`, `aruba pec` | Hetzner invoices, DigitalOcean Droplets or Aruba certified email |
+| `cf workers`, `aws s3`, `gcp billing`          | Cloudflare Workers, S3 buckets or Google Cloud billing           |
+| `drive shared`, `gcal week`, `todoist today`   | Shared files, this week’s calendar or today’s tasks              |
+| `steam orders`, `twitch drops`                 | Steam purchases or Twitch Drops                                  |
+| `gmail rules`                                  | Gmail filters and blocked addresses                              |
+| `yt subscriptions`, `watch later`              | YouTube subscriptions or Watch Later                             |
+| `spotify cancel`, `youtube cancel`             | Subscription management                                          |
+| `amazon de orders`, `amazon.it returns`        | Orders in Germany or returns in Italy                            |
+| `google devices`, `linkedin messages`          | Google devices or your LinkedIn inbox                            |
+| `galaxus returns`, `digitec orders`            | Returns or order history                                         |
+| `twitter bookmarks`, `reddit saved`            | Bookmarked posts or saved Reddit posts                           |
+
+**Inside a GitHub repository**, try `issues`, `webhooks`, `secrets`, `deployments` or `dependabot`. Add a saved project name to use the same commands anywhere. For example, `kronk wiki` targets Kronk’s wiki. Some pages depend on repository settings or your role.
 
 Use **↑** and **↓** to select a result. **Enter** opens it in the current tab. **Ctrl+Enter** (**⌘+Enter** on macOS) opens a new tab. Press **Esc** to go back or close the palette.
 
@@ -67,6 +74,7 @@ Use **↑** and **↓** to select a result. **Enter** opens it in the current ta
 
 - **Gmail** uses the mailbox number in the current Gmail URL when available. Otherwise it opens mailbox zero. Check the account before making changes.
 - **Amazon** uses the country you type, then the current Amazon store, then your saved default. With none of those, you’ll see country choices. Use **Saved shortcuts → Amazon default** to set a preference. With Germany selected, `ama` opens the storefront and `ama ord` opens Orders.
+- **Hosting** groups cloud consoles and hosting providers in Explore. Links use the account, team or project selected by the provider. Check the selection before making changes.
 - **Cancellation** shortcuts open a plan page or instructions. You finish cancellation on the provider’s site. If you subscribed through a third party, manage the subscription there. `ha cancel` opens Nabu Casa, `proxmox cancel` opens the Proxmox Shop and `portainer cancel` opens the vendor’s contact options.
 
 </details>
@@ -89,9 +97,12 @@ Use **↑** and **↓** to select a result. **Enter** opens it in the current ta
 | Sonarr, Radarr, Prowlarr              | `sonarr queue`, `radarr calendar`, `prowlarr indexers`        |
 | SABnzbd, Seerr, Jellyfin              | `sab history`, `seerr requests`, `jellyfin libraries`         |
 | Home Assistant, Portainer, Proxmox VE | `ha automations`, `portainer environments`, `proxmox backups` |
+| Lidarr, Bazarr, qBittorrent           | `lidarr queue`, `bazarr wanted movies`, `qbit`                |
+| Immich, Synology DSM                  | `immich albums`, `dsm`                                        |
+| Grafana, Uptime Kuma                  | `grafana alerts`, `kuma status`                               |
 | Nginx Proxy Manager, Calibre-Web      | `nginx certs`, `calibre authors`                              |
 
-Give each instance a distinct name if you use more than one. Use the server root for Jellyfin, without `/web/index.html`. Some pages require admin access or depend on the app version. pspsps never scans your network or needs API keys.
+Give each instance a distinct name if you use more than one. If you have Nginx Proxy Manager configured, use `nginx` for the server and `npmjs` for the package registry. qBittorrent and Synology DSM open their main interfaces. Use the server root for Jellyfin, without `/web/index.html`. Some pages require admin access or depend on the app version. pspsps never scans your network or needs API keys.
 
 </details>
 

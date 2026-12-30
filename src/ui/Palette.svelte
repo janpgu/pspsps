@@ -61,7 +61,7 @@
   let index = $derived(matches.ambiguous || !matches.results.length ? -1 : 0);
   // Mount the first screen immediately. Grow the list on demand in either direction
   // so wrapping to the last match doesn't mount thousands of intervening rows.
-  const batch = 12;
+  const batch = 9;
   let range = $derived({ start: 0, end: Math.min(batch, matches.results.length) });
   const { start, end } = $derived(range);
   const visible = $derived(

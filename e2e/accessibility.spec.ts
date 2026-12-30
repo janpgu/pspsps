@@ -115,7 +115,7 @@ test('a thousand matches remain reachable without mounting every option', async 
     await input.press('ArrowDown');
     await expect(page.locator('#result-0')).toBeInViewport();
     await page.getByRole('listbox').evaluate((el) => (el.scrollTop = el.scrollHeight));
-    await expect(page.locator('#result-22')).toBeAttached();
+    await expect(page.locator('#result-17')).toBeAttached();
     await input.fill('gmail rules');
     await expect(options).toHaveCount(1);
     await expect(options).toBeInViewport();

@@ -81,7 +81,7 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
       );
     });
     await expect(palette.getByText('On GitHub')).toBeVisible();
-    await palette.getByRole('button', { name: /See all 11/ }).click();
+    await palette.getByRole('button', { name: /See all 35/ }).click();
     const filter = palette.getByLabel('Filter shortcuts');
     await expect(filter).toBeFocused();
     await filter.fill('ci');
@@ -95,7 +95,9 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
     await expect(palette.getByRole('combobox')).toBeFocused();
     await expect(palette.getByText('Pinned', { exact: true }).first()).toBeVisible();
     await palette.getByRole('combobox').press('Alt+p');
-    await expect(palette.getByRole('button', { name: /^Alt\+P Pin GitHub Actions/ })).toBeVisible();
+    await expect(
+      palette.getByRole('button', { name: /^(Alt\+P|⌥P) Pin GitHub Actions/ }),
+    ).toBeVisible();
     const initial = await palette.evaluate(() => {
       const box = document.body.getBoundingClientRect();
       return {
@@ -186,9 +188,16 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
     await forged.waitForLoadState();
     await expect(forged.locator('#app')).toBeEmpty();
 
-    await page.setViewportSize({ width: 370, height: 480 });
+    await page.setViewportSize({ width: 740, height: 960 });
+    await worker.evaluate(async () => {
+      const [tab] = await chrome.tabs.query({ currentWindow: true, active: true });
+      await chrome.tabs.setZoom(tab!.id!, 2);
+    });
     const narrow = await open();
-    expect(await narrow.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+    await expect.poll(() => narrow.evaluate(() => innerWidth)).toBe(370);
+    expect(
+      await narrow.evaluate(() => document.body.scrollWidth <= document.body.clientWidth),
+    ).toBe(true);
     await page.keyboard.type('releases');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('https://github.com/example/project/releases');

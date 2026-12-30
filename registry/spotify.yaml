@@ -38,3 +38,26 @@ destinations:
     path: /account/recover-playlists/
     aliases:
       [restore playlist, restore playlists, deleted playlists, undelete playlist, playlist recovery]
+  - id: library
+    name: Library
+    path: /collection
+    origin: https://open.spotify.com
+    aliases: [music]
+  - id: liked-songs
+    name: Liked songs
+    path: /collection/tracks
+    origin: https://open.spotify.com
+    aliases: [likes, favorite songs]
+  - id: queue
+    name: Play queue
+    path: /queue
+    origin: https://open.spotify.com
+    aliases: [up next, spotify queue]
+  - id: privacy-settings
+    name: Privacy settings
+    path: /account/privacy/
+    aliases: [privacy]
+  - id: notifications
+    name: Notifications
+    path: /account/notifications/
+    aliases: [emails]
