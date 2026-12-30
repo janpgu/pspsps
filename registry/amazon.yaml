@@ -1,0 +1,28 @@
+id: amazon
+name: Amazon
+origin: https://www.amazon.com
+destinations:
+  - id: orders
+    name: Orders
+    path: /gp/your-account/order-history
+    aliases: [order history, purchases, track package, bestellungen, ordini]
+  - id: returns
+    name: Returns
+    path: /returns
+    aliases: [refunds, retouren, resi]
+  - id: prime
+    name: Prime membership
+    path: /gp/primecentral
+    aliases: [prime, cancel, prime cancel, cancel prime, end prime, prime video cancel]
+  - id: subscriptions
+    name: Memberships and subscriptions
+    path: /yourmembershipsandsubscriptions
+    aliases: [subscriptions, channels, cancel subscriptions]
+  - id: addresses
+    name: Addresses
+    path: /a/addresses
+    aliases: [shipping addresses]
+  - id: account
+    name: Your account
+    path: /gp/css/homepage.html
+    aliases: [account, settings]

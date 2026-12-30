@@ -1,0 +1,33 @@
+id: netflix
+name: Netflix
+origin: https://www.netflix.com
+destinations:
+  - id: account
+    name: Account
+    path: /YourAccount
+    aliases: [settings, membership, plan]
+  - id: activity
+    name: Viewing activity
+    path: /viewingactivity
+    aliases: [watch history, history, watched]
+  - id: list
+    name: My List
+    path: /browse/my-list
+    aliases: [watchlist, saved]
+  - id: profiles
+    name: Manage profiles
+    path: /ManageProfiles
+    aliases: [profiles]
+  - id: billing
+    name: Billing details
+    path: /BillingActivity
+    aliases: [billing, payment history, invoices]
+  - id: devices
+    name: Manage access and devices
+    path: /manageaccountaccess
+    aliases: [devices, sessions]
+  - id: cancel
+    name: Cancel membership
+    path: /cancelplan
+    aliases: [cancel, unsubscribe, end subscription, cancel subscription]
+    hint: Review on Netflix

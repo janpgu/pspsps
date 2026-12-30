@@ -1,0 +1,47 @@
+id: homeassistant
+name: Home Assistant
+origin: server
+aliases: [ha, homeassistant, hass]
+destinations:
+  - id: dashboard
+    name: Dashboard
+    path: /lovelace
+    aliases: [home, lovelace]
+  - id: automations
+    name: Automations
+    path: /config/automation
+    aliases: [automation, rules]
+    hint: Admin
+  - id: devices
+    name: Devices
+    path: /config/devices/dashboard
+    hint: Admin
+  - id: integrations
+    name: Integrations
+    path: /config/integrations
+    hint: Admin
+  - id: entities
+    name: Entities
+    path: /config/entities
+    hint: Admin
+  - id: scripts
+    name: Scripts
+    path: /config/script
+    hint: Admin
+  - id: logs
+    name: Logs
+    path: /config/logs
+    hint: Admin
+  - id: settings
+    name: Settings
+    path: /config/dashboard
+    aliases: [config]
+    hint: Admin
+  - id: history
+    name: History
+    path: /history
+  - id: backup
+    name: Backups
+    path: /config/backup
+    aliases: [backup]
+    hint: Admin

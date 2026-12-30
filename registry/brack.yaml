@@ -1,0 +1,20 @@
+id: brack
+name: BRACK
+origin: https://www.brack.ch
+destinations:
+  - id: account
+    name: My account
+    path: /mein-konto/uebersicht
+    aliases: [konto, account, orders, bestellungen, plus cancel, cancel]
+  - id: return
+    name: Request a return
+    path: /auftrag-anlegen
+    aliases: [returns, retouren, rma, warranty]
+  - id: policy
+    name: Return policy
+    path: /retouren
+    aliases: [refund policy, rückgabe]
+  - id: plus
+    name: BRACK Plus
+    path: /brack-plus
+    aliases: [membership, plus]

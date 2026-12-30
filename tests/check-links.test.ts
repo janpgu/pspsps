@@ -1,0 +1,33 @@
+import { expect, it, vi } from 'vitest';
+import { publicLinks, probe } from '../scripts/check-links';
+import { compileCatalog } from '../scripts/registry';
+
+const services = compileCatalog().services;
+const links = (id: string) => publicLinks(services.find((service) => service.id === id)!);
+
+it('checks only public pages, using sample context and deduplicating fragments', () => {
+  for (const service of services.filter((service) => service.origin === 'server')) {
+    expect(publicLinks(service)).toEqual([]);
+  }
+  expect(links('github')).toContain('https://github.com/microsoft/vscode/actions');
+  expect(links('github')).not.toContain('https://github.com/microsoft/vscode/settings');
+  expect(links('gmail')).toEqual(['https://mail.google.com/', 'https://mail.google.com/mail/u/0/']);
+  expect(links('google').some((url) => url.startsWith('https://myaccount.google.com/'))).toBe(true);
+});
+
+it.each([
+  [200, 'reachable'],
+  [302, 'review'],
+  [403, 'review'],
+  [404, 'missing'],
+  [410, 'missing'],
+  [429, 'review'],
+] as const)('reports HTTP %i without following redirects', async (status, label) => {
+  const request = vi.fn(async () => new Response('', { status }));
+  const url = 'https://example.org/';
+  expect(await probe(url, request)).toEqual({ status, label });
+  expect(request).toHaveBeenCalledExactlyOnceWith(
+    url,
+    expect.objectContaining({ redirect: 'manual', credentials: 'omit' }),
+  );
+});

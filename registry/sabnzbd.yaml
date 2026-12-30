@@ -1,0 +1,31 @@
+id: sabnzbd
+name: SABnzbd
+origin: server
+aliases: [sab]
+destinations:
+  - id: queue
+    name: Queue
+    path: /#queue-tab
+    aliases: [downloads]
+  - id: history
+    name: History
+    path: /#history-tab
+  - id: general
+    name: General settings
+    path: /config/general/
+    aliases: [settings, config]
+  - id: servers
+    name: Servers
+    path: /config/server/
+    aliases: [providers]
+  - id: folders
+    name: Folders
+    path: /config/folders/
+    aliases: [paths]
+  - id: categories
+    name: Categories
+    path: /config/categories/
+  - id: schedule
+    name: Scheduling
+    path: /config/scheduling/
+    aliases: [schedule]

@@ -1,0 +1,50 @@
+id: google
+name: Google
+origin: https://www.google.com
+destinations:
+  - id: security
+    name: Security
+    path: /security
+    origin: https://myaccount.google.com
+    aliases: [2fa, two factor authentication, sign in]
+  - id: passwords
+    name: Password Manager
+    path: /
+    aliases: [passwords, saved passwords]
+    origin: https://passwords.google.com
+  - id: storage
+    name: Storage
+    path: /storage
+    aliases: [disk usage, drive storage, gmail storage, google one storage]
+    origin: https://one.google.com
+  - id: devices
+    name: Your devices
+    path: /device-activity
+    origin: https://myaccount.google.com
+    aliases: [devices, sessions, logins]
+  - id: connections
+    name: Third-party connections
+    path: /connections
+    origin: https://myaccount.google.com
+    aliases: [connected apps, permissions]
+  - id: privacy
+    name: Data and privacy
+    path: /data-and-privacy
+    origin: https://myaccount.google.com
+    aliases: [privacy]
+  - id: payments
+    name: Payments and subscriptions
+    path: /payments-and-subscriptions
+    origin: https://myaccount.google.com
+    aliases: [payments, billing]
+  - id: one
+    name: Google One settings
+    path: /settings
+    aliases:
+      [cancel, one cancel, cancel one, gmail cancel, drive cancel, one subscription, manage storage]
+    origin: https://one.google.com
+  - id: play
+    name: Play subscriptions
+    path: /store/account/subscriptions
+    aliases: [play cancel, cancel play, google play cancel, cancel, play store subscriptions]
+    origin: https://play.google.com

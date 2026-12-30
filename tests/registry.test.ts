@@ -1,0 +1,34 @@
+import { it, expect } from 'vitest';
+import { compileCatalog, validateService } from '../scripts/registry';
+const github = compileCatalog().services.find((s) => s.id === 'github')!;
+it('validates every shipped service', () => {
+  const { services } = compileCatalog();
+  expect(services).toHaveLength(29);
+  expect(services.flatMap((service) => service.destinations)).toHaveLength(191);
+});
+it.each([
+  '//example.org',
+  'https://example.org',
+  '/go?url=https://example.org',
+  '/abc/../redirect',
+  '/{owner}/{repo}/{unknown}',
+  '/a%2fb',
+  '/foo\\bar',
+])('rejects unsafe route %s', (path) => {
+  const destination = { ...github.destinations[0], context: undefined, path };
+  expect(() => validateService({ ...github, destinations: [destination] })).toThrow();
+});
+it('rejects duplicate IDs, wrong origins and unsupported fields', () => {
+  expect(() =>
+    validateService({ ...github, destinations: [...github.destinations, ...github.destinations] }),
+  ).toThrow();
+  expect(() => validateService({ ...github, origin: 'https://github.com.example.org' })).toThrow();
+  expect(() => validateService({ ...github, script: 'run()' })).toThrow();
+});
+
+it('rejects origin overrides outside a service and fixed hosts on private apps', () => {
+  const destination = { ...github.destinations[0], origin: 'https://mail.google.com' };
+  expect(() => validateService({ ...github, destinations: [destination] })).toThrow('origin');
+  expect(() => validateService({ ...github, id: 'sonarr' })).toThrow('origin');
+  expect(() => validateService({ ...github, origin: 'server' })).toThrow('origin');
+});
