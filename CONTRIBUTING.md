@@ -13,6 +13,7 @@ Find the service in `registry/`. For example, this entry in `registry/github.yam
 ```
 
 - Keep IDs stable. Pins and usage scores refer to them.
+- Keep service names and aliases unique across services. Within a service, each search phrase should identify one destination. Case, spaces and punctuation are normalized.
 - Use the shortest direct path that works in a fresh tab. Omit tracking parameters, private hostnames, tokens and account identifiers. Link to a management page for account changes.
 - Use `context: repository` for GitHub repository pages, `context: profile` with `/{username}` for the saved GitHub profile, or `context: mailbox` with `/mail/u/{account}/` for Gmail. Fixed links need no context.
 - Register public HTTPS origins in `scripts/registry.ts`. For a self-hosted app, use `origin: server` and add its ID to `serverIds` in `src/core/types.ts`. Users supply the base URL.
@@ -33,7 +34,7 @@ This checks formatting, lint, types and unit tests, builds the ZIP and runs the 
 
 For an optional live check, run `npm run check:links -- github gmail` or omit the IDs to check all public services. The script contacts the listed sites without credentials. It skips servers and admin pages, uses a sample repository and mailbox, and checks each URL once without its fragment. It does not follow redirects.
 
-A 404 or 410, a connection error or a rate limit gives a nonzero exit status. Inspect redirects and blocked requests manually. A successful response alone can’t verify a signed-in view, a client-side route or a regional Amazon store.
+A 404 or 410, a connection error or a rate limit gives a nonzero exit status. The weekly workflow flags missing pages (404 or 410) separately from sign-in prompts and blocks. It logs temporary connection errors and rate limits for review without failing the scheduled run. Inspect redirects and blocked requests manually. A successful response alone can’t verify a signed-in view, a client-side route or a regional Amazon store.
 
 ## Code layout
 

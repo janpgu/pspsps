@@ -47,3 +47,13 @@ it('allows profile substitution only in a GitHub username path', () => {
     }),
   ).toThrow('profile');
 });
+
+it('rejects duplicate paths and ambiguous names after punctuation and case folding', () => {
+  const first = github.destinations[0]!;
+  const second = github.destinations[1]!;
+  const validate = (overrides: Partial<typeof second>) => () =>
+    validateService({ ...github, destinations: [first, { ...second, ...overrides }] });
+  expect(validate({ aliases: ['CI!'] })).toThrow('Conflicting alias');
+  expect(validate({ aliases: ['!!!'] })).toThrow('Empty search term');
+  expect(validate({ path: first.path })).toThrow('Duplicate route');
+});
