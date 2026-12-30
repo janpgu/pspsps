@@ -1,3 +1,4 @@
+import { SettingsError } from './storage';
 import { dismiss, detached, embedded, loadData, sourceTab } from './launch';
 import './ui/style.css';
 
@@ -73,7 +74,10 @@ function failed(error: unknown) {
   }
   console.error(error);
   target.setAttribute('role', 'alert');
-  target.textContent = 'pspsps could not start. Reopen the extension to try again.';
+  target.textContent =
+    error instanceof SettingsError
+      ? error.message
+      : 'pspsps could not start. Reopen the extension to try again.';
 }
 
 if (embedded) {

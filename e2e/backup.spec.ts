@@ -1,3 +1,5 @@
+import { readLibrary } from './settings';
+import { decryptBackup } from '../src/encryption';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium, expect, test } from '@playwright/test';
@@ -23,7 +25,14 @@ test('backups stay local, preview conflicts and require confirmation to replace'
       requests.push(route.request().url());
       return route.abort();
     });
-    const read = () => page.evaluate(() => chrome.storage.local.get(null));
+    const read = () => readLibrary(page);
+    const seed = async (records: Record<string, unknown>) => {
+      await page.evaluate(async (data) => {
+        await chrome.storage.local.clear();
+        await chrome.storage.local.set({ ...data, storageVersion: 1, welcomed: true });
+      }, records);
+      await read();
+    };
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     const open = () => button('Back up & restore').click();
     await page.goto(root + 'index.html');
@@ -44,17 +53,27 @@ test('backups stay local, preview conflicts and require confirmation to replace'
       amazonMarket: 'it',
       usage: { 'spotify:plan': 3 },
     };
-    await page.evaluate((data) => chrome.storage.local.set(data), original);
+    await seed(original);
     await button('Saved shortcuts').click();
     await expect(button('Edit TV')).toBeVisible();
     await open();
-    await expect(page.getByText(/JSON backups are unencrypted/)).toBeVisible();
+    const secret = 'a long test phrase';
+    const password = page.getByLabel('Backup passphrase');
+    await button('Export backup').click();
+    await expect(password).toBeFocused();
+    await password.fill(secret);
+    await page.getByLabel('Confirm passphrase').fill('different');
+    await button('Download backup').click();
+    await expect(page.getByRole('alert')).toContainText('do not match');
+    await page.getByLabel('Confirm passphrase').fill(secret);
     const download = page.waitForEvent('download');
-    await button('Export JSON').click();
+    await button('Download backup').click();
     const file = await download;
     const path = await file.path();
-    expect(file.suggestedFilename()).toMatch(/^pspsps-.*\.json$/);
-    const backup = JSON.parse(await readFile(path, 'utf8'));
+    expect(file.suggestedFilename()).toMatch(/^pspsps-.*\.pspsps$/);
+    const bytes = new Uint8Array(await readFile(path));
+    expect(new TextDecoder().decode(bytes)).not.toContain('octocat');
+    const backup = JSON.parse(await decryptBackup(bytes, secret));
     expect(backup).toMatchObject({
       version: 1,
       format: 'pspsps',
@@ -70,10 +89,7 @@ test('backups stay local, preview conflicts and require confirmation to replace'
       pins: ['gmail:filters'],
       usage: null,
     };
-    await page.evaluate(async (data) => {
-      await chrome.storage.local.remove(['shortcut:s', 'amazonMarket', 'githubUsername']);
-      await chrome.storage.local.set(data);
-    }, other);
+    await seed(other);
     await expect(page.getByLabel('Include usage scores')).toHaveCount(0);
     const before = await read();
     const picker = page.locator('input[type=file]');
@@ -86,6 +102,17 @@ test('backups stay local, preview conflicts and require confirmation to replace'
     const chosen = page.waitForEvent('filechooser');
     await button('Choose backup').click();
     await (await chosen).setFiles(path);
+    await expect(password).toBeFocused();
+    await expect(password).toHaveValue('');
+    await password.fill('wrong');
+    await button('Unlock backup').click();
+    await expect(page.getByRole('alert')).toContainText('Incorrect passphrase');
+    expect(await read()).toEqual(before);
+    const unlock = async () => {
+      await password.fill(secret);
+      await button('Unlock backup').click();
+    };
+    await unlock();
     await expect(button('Merge')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Conflict', { exact: true })).toBeVisible();
     await expect(page.getByText('Duplicate', { exact: true })).toBeVisible();
@@ -103,19 +130,29 @@ test('backups stay local, preview conflicts and require confirmation to replace'
     });
     await open();
     await picker.setInputFiles(path);
+    await unlock();
     await button('Replace').click();
     await expect(button('Replace data')).toBeDisabled();
     await page.getByLabel('I understand', { exact: false }).check();
-    await page.evaluate(() => chrome.storage.local.set({ amazonMarket: 'de' }));
+    await page.evaluate(() =>
+      chrome.runtime.sendMessage({
+        type: 'pspsps:settings',
+        change: { kind: 'market', code: 'de' },
+      }),
+    );
     await expect(button('Replace data')).toBeDisabled();
     await expect(page.getByRole('alert')).toContainText('changed');
     await button('Cancel').click();
-    await picker.setInputFiles(path);
+    await picker.setInputFiles({
+      name: 'legacy.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(backup)),
+    });
     await button('Replace').click();
     await page.getByLabel('I understand', { exact: false }).check();
     await button('Replace data').click();
     await expect(page.getByText('Backup restored.')).toBeVisible();
-    expect(await read()).toEqual({ ...original, storageVersion: 1, welcomed: true, usage: {} });
+    expect(await read()).toEqual({ ...original, welcomed: true, usage: {} });
     await button('Back').click();
     await expect(page.getByRole('option').first()).toContainText(
       'http://nas.example:8989/tv/activity/queue',
@@ -154,9 +191,7 @@ test('GitHub profile asks once and follows the saved username across search and 
     await page.getByRole('button', { name: '@octocat' }).click();
     await page.getByRole('button', { name: 'Forget username' }).click();
     await expect(page.getByRole('button', { name: 'Set up' })).toBeVisible();
-    expect(await page.evaluate(() => chrome.storage.local.get(['githubUsername', 'pins']))).toEqual(
-      { githubUsername: '', pins: [] },
-    );
+    expect(await readLibrary(page)).toMatchObject({ githubUsername: '', pins: [] });
     await page.goto(root + 'explore.html#github');
     await page.getByRole('button', { name: 'Set up profile' }).click();
     await username.fill('example');

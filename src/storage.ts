@@ -1,3 +1,4 @@
+import { editLocal } from './local';
 import { marketplaces } from './core/amazon';
 import { servicePreference, setService, type ServicePreference } from './core/personalization';
 import { preferences, recordUse } from './core/suggestions';
@@ -6,7 +7,6 @@ import type { Catalog, Shortcut, Settings } from './core/types';
 import { githubUsername, validateShortcut } from './core/urls';
 
 const prefix = 'shortcut:';
-const version = 1;
 
 export type Restore = {
   kind: 'restore';
@@ -159,7 +159,6 @@ export function restorePatch(current: Settings, request: Restore, catalog: Catal
   const file = parseBackup(request.file, catalog);
   const plan = planImport(current, file, request.mode, request.includeUsage === true);
   const patch: Record<string, unknown> = {
-    storageVersion: version,
     amazonMarket: plan.defaultMarket,
     githubUsername: plan.username,
     pins: plan.pins,
@@ -176,13 +175,7 @@ export function restorePatch(current: Settings, request: Restore, catalog: Catal
 
 // All views, including embedded frames, share one writer in the extension worker.
 export async function writeSettings(change: Change | Restore) {
-  return navigator.locks.request('pspsps-settings', async () => {
-    const storage = chrome.storage.local;
-    const data = await storage.get(
-      change.kind === 'restore' ? null : ['storageVersion', 'pins', 'usage', 'choices', 'services'],
-    );
-    if (data.storageVersion !== undefined && data.storageVersion !== version)
-      throw new Error('Update pspsps before changing settings saved by a different version.');
+  return editLocal(async (data) => {
     if (change.kind === 'restore') {
       const response = await fetch(chrome.runtime.getURL('catalog.json'));
       if (!response.ok) throw new Error('Could not load the shortcut catalog.');
@@ -191,19 +184,25 @@ export async function writeSettings(change: Change | Restore) {
         change,
         await response.json(),
       );
-      await storage.set(patch);
-      if (retired.length)
-        await storage
-          .remove(retired)
-          .catch(() => console.warn('Could not remove empty shortcut records.'));
-      return;
+      Object.assign(data, patch);
+      for (const key of retired) delete data[key];
+      return true;
     }
     const patch = storagePatch(data, change);
-    // Unversioned installs already use individual shortcut keys. Adopt them in place.
-    if (data.storageVersion === undefined) patch.storageVersion = version;
-    if (Object.keys(patch).length) await storage.set(patch);
-    if (change.kind === 'remove') await storage.remove(prefix + change.id);
+    Object.assign(data, patch);
+    if (change.kind === 'remove') delete data[prefix + change.id];
+    return Object.keys(patch).length > 0;
   });
+}
+
+export class SettingsError extends Error {}
+
+export async function loadSettings() {
+  const reply: { data?: Record<string, unknown>; error?: string } | undefined =
+    await chrome.runtime.sendMessage({ type: 'pspsps:read' });
+  if (!reply) throw new SettingsError('Reload pspsps in chrome://extensions to finish updating.');
+  if (!reply.data) throw new SettingsError(reply.error ?? 'Could not load saved data.');
+  return reply.data;
 }
 
 export async function updateSettings(change: Change | Restore) {

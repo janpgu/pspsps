@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { backupOverhead, decryptBackup, encryptBackup, isEncryptedBackup } from '../encryption';
   import {
     makeBackup,
     maxBackupBytes,
@@ -33,6 +34,12 @@
   let error = $state('');
   let status = $state('');
   let loading = $state(false);
+  let prompt = $state.raw<
+    { action: 'export' } | { action: 'unlock'; bytes: Uint8Array<ArrayBuffer>; name: string }
+  >();
+  let passphrase = $state('');
+  let confirmation = $state('');
+  let passwordField = $state<HTMLInputElement>();
   let picker = $state<HTMLInputElement>();
   let heading = $state<HTMLHeadingElement>();
   let mergeButton = $state<HTMLButtonElement>();
@@ -58,31 +65,54 @@
     blink = false;
     confirmed = false;
     preview = undefined;
+    prompt = undefined;
+    passphrase = confirmation = '';
     mode = 'merge';
     importScores = false;
   }
-  async function download() {
-    reset();
+  async function review(text: string, name: string) {
+    preview = { text, file: parseBackup(text, catalog), local: settings, name };
+    prompt = undefined;
     await tick();
+    mergeButton?.focus();
+  }
+
+  async function submit(event: SubmitEvent) {
+    event.preventDefault();
+    if (!prompt || loading) return;
+    error = '';
+    loading = true;
     try {
+      if (prompt.action === 'unlock') {
+        await review(await decryptBackup(prompt.bytes, passphrase), prompt.name);
+        return;
+      }
+      if (passphrase !== confirmation) throw new Error('The passphrases do not match.');
       const backup = makeBackup(settings, withScores);
       backup.pins = pins;
       if (backup.usage)
         backup.usage = Object.fromEntries(
           Object.entries(backup.usage).filter(([key]) => available(key)),
         );
-      const text = JSON.stringify(backup, null, 2);
+      const text = JSON.stringify(backup);
       parseBackup(text, catalog);
-      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const url = URL.createObjectURL(await encryptBackup(text, passphrase));
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'pspsps-' + new Date().toISOString().slice(0, 10) + '.json';
+      link.download = 'pspsps-' + new Date().toISOString().slice(0, 10) + '.pspsps';
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
+      reset();
+      await tick();
+      heading?.focus();
       status = 'Backup ready. Check your downloads.';
       blink = true;
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'Could not prepare your backup.';
+      passwordField?.focus();
+    } finally {
+      loading = false;
+      if (!prompt) passphrase = confirmation = '';
     }
   }
 
@@ -94,11 +124,16 @@
     reset();
     loading = true;
     try {
-      if (file.size > maxBackupBytes) throw new Error('Choose a backup smaller than 5 MB.');
-      const text = await file.text();
-      preview = { text, file: parseBackup(text, catalog), local: settings, name: file.name };
-      await tick();
-      mergeButton?.focus();
+      if (file.size > maxBackupBytes + backupOverhead)
+        throw new Error('Choose a backup smaller than 5 MB.');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (isEncryptedBackup(bytes)) {
+        prompt = { action: 'unlock', bytes, name: file.name };
+        await tick();
+        passwordField?.focus();
+      } else {
+        await review(new TextDecoder().decode(bytes), file.name);
+      }
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'Could not read the backup.';
     } finally {
@@ -119,7 +154,57 @@
 </script>
 
 <section class="saved backup" aria-label="Back up and restore">
-  {#if preview && plan}
+  {#if prompt}
+    <form onsubmit={submit}>
+      <h2>{prompt.action === 'export' ? 'Protect your backup' : 'Unlock backup'}</h2>
+      {#if prompt.action === 'export'}
+        <p>
+          Use at least 12 characters. Keep the passphrase somewhere safe. It can’t be recovered.
+        </p>
+      {:else}
+        <p>{prompt.name}</p>
+      {/if}
+      <label>
+        Backup passphrase
+        <input
+          bind:this={passwordField}
+          type="password"
+          autocomplete="off"
+          required
+          bind:value={passphrase}
+          readonly={loading}
+        />
+      </label>
+      {#if prompt.action === 'export'}
+        <label>
+          Confirm passphrase
+          <input
+            type="password"
+            autocomplete="off"
+            required
+            bind:value={confirmation}
+            readonly={loading}
+          />
+        </label>
+      {/if}
+      <div class="actions">
+        <button
+          type="button"
+          disabled={loading}
+          onclick={async () => {
+            reset();
+            await tick();
+            heading?.focus();
+          }}
+        >
+          Cancel
+        </button>
+        <button class="primary" disabled={loading || !!settings.unavailable} type="submit">
+          {loading ? 'Working…' : prompt.action === 'export' ? 'Download backup' : 'Unlock backup'}
+        </button>
+      </div>
+    </form>
+  {:else if preview && plan}
     <h2>{preview.name}</h2>
     <div class="switch" role="group" aria-label="Import mode">
       <button
@@ -232,10 +317,7 @@
     {#if pins.length !== settings.prefs.pins.length}
       <p class="warning">Pins for unavailable destinations will be left out.</p>
     {/if}
-    <p>
-      JSON backups are unencrypted. Keep the file private. It can contain private links, server
-      addresses and your GitHub username.
-    </p>
+    <p>Protect your shortcuts and preferences with a passphrase you choose.</p>
     {#if settings.prefs.usage && Object.keys(settings.prefs.usage).length}
       <label><input type="checkbox" bind:checked={withScores} /> Include usage scores</label>
       <p>Learned search choices always stay on this device.</p>
@@ -245,18 +327,27 @@
         Some shortcuts are unavailable. Update pspsps before backing up or restoring.
       </p>
     {/if}
-    <button class="primary" onclick={download} disabled={loading || !!settings.unavailable}>
-      Export JSON
+    <button
+      class="primary"
+      onclick={async () => {
+        reset();
+        prompt = { action: 'export' };
+        await tick();
+        passwordField?.focus();
+      }}
+      disabled={loading || !!settings.unavailable}
+    >
+      Export backup
     </button>
     {#if status}<p role="status">{status}</p>{/if}
     <hr />
     <h2>Restore a backup</h2>
-    <p>Choose a JSON file to review its contents before making changes.</p>
+    <p>Choose an encrypted backup or an older JSON file to preview it.</p>
     <input
       type="file"
       hidden
       bind:this={picker}
-      accept=".json,application/json"
+      accept=".pspsps,.json,application/json"
       oncancel={(event) => delete event.currentTarget.dataset.choosing}
       onchange={select}
     />
@@ -308,7 +399,19 @@
     font-weight: 700;
     color: var(--accent);
   }
-  label {
+  form {
+    padding: 0;
+    gap: 12px;
+  }
+  form h2,
+  form p,
+  form label {
+    margin: 0;
+  }
+  form input {
+    color: var(--ink);
+  }
+  label:has(input[type='checkbox']) {
     display: flex;
     align-items: center;
     gap: 8px;

@@ -112,16 +112,17 @@ test('a thousand matches remain reachable without mounting every option', async 
     const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve('dist') });
     const page = context.pages()[0]!;
     await page.goto('chrome-extension://' + id + '/index.html');
-    await page.evaluate(() =>
-      chrome.storage.local.set(
+    await page.evaluate(async () => {
+      await chrome.storage.local.clear();
+      await chrome.storage.local.set(
         Object.fromEntries(
           Array.from({ length: 1000 }, (_, i) => [
             'shortcut:' + i,
             { kind: 'link', name: 'Zebra ' + i, id: String(i), url: 'https://example.com/' + i },
           ]),
         ),
-      ),
-    );
+      );
+    });
     await page.reload();
     const input = page.getByRole('combobox');
     await input.fill('zebra');

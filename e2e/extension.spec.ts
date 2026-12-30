@@ -1,3 +1,4 @@
+import { readLibrary } from './settings';
 import { resolve } from 'node:path';
 import { chromium, expect, test } from '@playwright/test';
 
@@ -306,7 +307,7 @@ test('suggestions learn from opens, keep pins and respect the local privacy sett
     await search.fill('amazon de orders');
     await page.getByRole('button', { name: 'Pin Amazon Orders · Germany' }).click();
     await expect(page.getByRole('button', { name: 'Unpin Amazon Orders · Germany' })).toBeVisible();
-    const data = await page.evaluate(() => chrome.storage.local.get(null));
+    const data = await readLibrary(page);
     expect(data.pins).toEqual(['amazon:orders:de']);
     expect(data.usage).toEqual({ 'netflix:activity': expect.any(Number) });
     await page.getByLabel('Saved shortcuts').click();
@@ -321,7 +322,7 @@ test('suggestions learn from opens, keep pins and respect the local privacy sett
     await expect(page.getByLabel('Suggest frequent pages')).toBeEnabled();
     await visit();
     await expect(selected).toContainText('Orders · Germany');
-    expect(await page.evaluate(() => chrome.storage.local.get('usage'))).toEqual({ usage: null });
+    expect(await readLibrary(page)).toMatchObject({ usage: null });
   } finally {
     await context.close();
   }

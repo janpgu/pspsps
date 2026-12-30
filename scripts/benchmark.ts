@@ -47,6 +47,7 @@ try {
   const ready: number[] = [];
   const input: number[] = [];
   await worker.evaluate(async () => {
+    await chrome.storage.local.clear();
     await chrome.storage.local.set(
       Object.fromEntries(
         Array.from({ length: 1000 }, (_, i) => [

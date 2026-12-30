@@ -136,10 +136,16 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
     await normal.getByRole('button', { name: 'Saved shortcuts' }).click();
     await normal.getByRole('button', { name: 'Back up & restore' }).click();
     const download = page.waitForEvent('download');
-    await normal.getByRole('button', { name: 'Export JSON' }).click();
+    await normal.getByRole('button', { name: 'Export backup' }).click();
+    const secret = 'other test phrase';
+    await normal.getByLabel('Backup passphrase').fill(secret);
+    await normal.getByLabel('Confirm passphrase').fill(secret);
+    await normal.getByRole('button', { name: 'Download backup' }).click();
     const backup = await download;
     expect(await backup.failure()).toBeNull();
     await normal.locator('input[type=file]').setInputFiles(await backup.path());
+    await normal.getByLabel('Backup passphrase').fill(secret);
+    await normal.getByRole('button', { name: 'Unlock backup' }).click();
     await expect(normal.getByRole('button', { name: 'Merge backup' })).toBeEnabled();
     await page.mouse.click(5, 5);
     await expect(draft).toBeFocused();
@@ -229,8 +235,9 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('https://github.com/example/project/releases');
 
-    await worker.evaluate(() =>
-      chrome.storage.local.set({
+    await worker.evaluate(async () => {
+      await chrome.storage.local.clear();
+      await chrome.storage.local.set({
         amazonMarket: 'de',
         'shortcut:sab': {
           id: 'sab',
@@ -239,8 +246,8 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
           service: 'sabnzbd',
           url: 'https://nas.example/media/sabnzbd/',
         },
-      }),
-    );
+      });
+    });
     for (const action of ['escape', 'new tab', 'same tab', 'ama', 'sab']) {
       const url = action === 'escape' ? 'chrome://version/' : 'chrome://newtab/';
       await page.bringToFront();
