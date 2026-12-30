@@ -1,0 +1,17 @@
+id: disney
+name: Disney+
+origin: https://www.disneyplus.com
+aliases: [disney plus, disneyplus]
+destinations:
+  - id: account
+    name: Account
+    path: /account
+    aliases: [cancel, cancel subscription, subscription, unsubscribe, billing, settings, membership]
+  - id: watchlist
+    name: Watchlist
+    path: /browse/watchlist
+    aliases: [my list, saved]
+  - id: profiles
+    name: Edit profiles
+    path: /profiles/select/edit
+    aliases: [profiles, manage profiles]

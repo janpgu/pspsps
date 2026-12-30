@@ -1,0 +1,375 @@
+import { describe, expect, it } from 'vitest';
+import { compileCatalog } from '../scripts/registry';
+import { createSearch } from '../src/core/search';
+import { marketplaces } from '../src/core/amazon';
+import { serverIds, type ServerId, type Shortcut } from '../src/core/types';
+
+const catalog = compileCatalog();
+const repo = 'https://github.com/janpgu/kronk';
+const kronk: Shortcut = { id: 'a', kind: 'project', url: repo, name: 'kronk' };
+const page = new URL(repo + '/pull/43');
+const search = createSearch(catalog, page, []);
+
+describe('ranking', () => {
+  const examples: [string, string[]][] = [
+    [
+      repo + '/actions',
+      [
+        'ci',
+        'actions',
+        'github actions',
+        'workflows',
+        'builds',
+        'actios',
+        'continuous integration',
+      ],
+    ],
+    [
+      repo + '/releases',
+      ['releases', 'release', 'downloads', 'versions', 'releaess', 'github releases'],
+    ],
+    [
+      'https://mail.google.com/mail/u/0/#settings/filters',
+      [
+        'GMAIL RULES',
+        'gmail   filters',
+        'rules',
+        'blocked senders',
+        'email rules',
+        'gmial filters',
+      ],
+    ],
+    [
+      'https://mail.google.com/mail/u/0/#starred',
+      ['starred', 'favorites', 'gmail favourites', 'starred emails', 'gm star'],
+    ],
+    [
+      'https://www.youtube.com/feed/history/comment_history',
+      [
+        'my youtube comments',
+        'comments',
+        'comment history',
+        'youtube comments',
+        'my comments',
+        'youtube commnets',
+      ],
+    ],
+    [
+      'https://www.youtube.com/playlist?list=WL',
+      ['watch later', 'youtube saved', 'youtube watch later', 'saved videos', 'queue'],
+    ],
+    [
+      'https://www.spotify.com/account/recover-playlists/',
+      [
+        'restore playlist',
+        'spotify restore playlist',
+        'deleted playlists',
+        'spotify recover playlists',
+        'recover',
+        'playlist recovery',
+      ],
+    ],
+  ];
+  for (const [url, queries] of examples) {
+    it.each(queries)('resolves %s', (query) => {
+      const match = search(query);
+      expect(match.results[0]?.url).toBe(url);
+      expect(match.ambiguous).toBe(false);
+    });
+  }
+  it('orders contextual suggestions first without exposing private names', () => {
+    const match = createSearch(catalog, page, [kronk])('');
+    expect(match.results[0]?.service).toBe('GitHub');
+    expect(match.results).toHaveLength(7);
+    expect(match.results.every((item) => !item.private)).toBe(true);
+  });
+  it('does not open a random page for punctuation', () => {
+    expect(search('???').results).toEqual([]);
+  });
+  it('uses the mailbox slot only on the exact Gmail origin', () => {
+    for (const [origin, slot] of [
+      ['mail.google.com', '3'],
+      ['mail.google.com.example', '0'],
+    ]) {
+      const gmail = createSearch(catalog, new URL('https://' + origin + '/mail/u/3/#inbox'), []);
+      expect(gmail('gmail rules').results[0]?.url).toBe(
+        'https://mail.google.com/mail/u/' + slot + '/#settings/filters',
+      );
+    }
+  });
+  it('resolves a saved project before the current repository', () => {
+    const other = createSearch(catalog, new URL('https://github.com/owner/other/tree/main'), [
+      kronk,
+    ]);
+    expect(other('ci').results[0]?.url).toBe('https://github.com/owner/other/actions');
+    expect(other('kronk ci').results[0]?.url).toBe(repo + '/actions');
+    expect(other('kronk').results[0]?.url).toBe(repo);
+  });
+  it('requests a project outside a repository', () => {
+    expect(createSearch(catalog, undefined, [])('releases').missingProject).toBe(true);
+    const saved = createSearch(catalog, undefined, [kronk]);
+    expect(saved('releases').ambiguous).toBe(true);
+    expect(saved('kronk releases').ambiguous).toBe(false);
+  });
+  it('requires a choice for projects sharing an alias', () => {
+    const duplicate = { ...kronk, id: 'b', url: 'https://github.com/fork/kronk' };
+    const matches = createSearch(catalog, undefined, [kronk, duplicate])('kronk releases');
+    expect(matches.ambiguous).toBe(true);
+    expect(matches.results.map((r) => r.url)).toEqual([
+      repo + '/releases',
+      duplicate.url + '/releases',
+    ]);
+  });
+  it('does not silently shadow built-ins', () => {
+    const link: Shortcut = {
+      id: 'c',
+      name: 'gmail rules',
+      kind: 'link',
+      url: 'https://example.com/',
+    };
+    const matches = createSearch(catalog, undefined, [link])('gmail rules');
+    expect(matches.results).toHaveLength(2);
+    expect(matches.ambiguous).toBe(true);
+  });
+});
+
+describe('registry', () => {
+  it.each([
+    ['prs', repo + '/pulls'],
+    ['github issues', repo + '/issues'],
+    ['gmail forwarding', 'https://mail.google.com/mail/u/0/#settings/fwdandpop'],
+    ['spotify cancel', 'https://www.spotify.com/account/subscription/manage/'],
+    ['cancel youtube premium', 'https://www.youtube.com/paid_memberships'],
+    ['netflix cancel', 'https://www.netflix.com/cancelplan'],
+    ['disney plus cancel', 'https://www.disneyplus.com/account'],
+    ['twitter cancel', 'https://x.com/i/premium'],
+    ['x bookmarks', 'https://x.com/i/bookmarks'],
+    ['linkedin cancel', 'https://www.linkedin.com/premium/manage/'],
+    ['google one cancel', 'https://one.google.com/settings'],
+    ['google play cancel', 'https://play.google.com/store/account/subscriptions'],
+    ['google passwords', 'https://passwords.google.com/'],
+    ['ha cancel', 'https://account.nabucasa.com/'],
+    ['proxmox cancel', 'https://shop.proxmox.com/clientarea.php?action=services'],
+    ['portainer cancel', 'https://www.portainer.io/contact'],
+    ['github cancel', 'https://github.com/settings/billing/licensing'],
+    ['reddit cancel', 'https://www.reddit.com/settings/account'],
+    ['discord cancel', 'https://discord.com/settings/subscriptions'],
+    ['galaxus returns', 'https://www.galaxus.ch/en/after-sales/return-cases/register'],
+    ['digitec orders', 'https://www.digitec.ch/en/order'],
+    ['brack returns', 'https://www.brack.ch/auftrag-anlegen'],
+  ])('opens %s', (query, url) => {
+    const matches = search(query);
+    expect(matches.results[0]?.url).toBe(url);
+    expect(matches.ambiguous).toBe(false);
+  });
+  it('requires a choice for generic cancel and Google billing', () => {
+    expect(search('cancel').ambiguous).toBe(true);
+    expect(search('google cancel').ambiguous).toBe(true);
+  });
+  it('omits the current page and never substitutes another match on Enter', () => {
+    const active = createSearch(catalog, new URL(repo + '/actions/'), []);
+    expect(active('').results[0]?.url).toBe(repo + '/releases');
+    expect(active('ci')).toMatchObject({ alreadyHere: true, results: [] });
+    const spotify = createSearch(catalog, new URL('https://open.spotify.com/album/123'), []);
+    expect(spotify('').results[0]?.service).toBe('Spotify');
+  });
+});
+
+describe('service names', () => {
+  const sab: Shortcut = {
+    kind: 'server',
+    service: 'sabnzbd',
+    id: 'media',
+    name: 'Downloads box',
+    url: 'http://nas.example:8080/media/sabnzbd/',
+  };
+  const lookup = createSearch(catalog, undefined, [sab], 'de');
+
+  it.each([
+    ['ama', 'https://www.amazon.de/'],
+    ['amazon.it', 'https://www.amazon.it/'],
+    ['ama ord', 'https://www.amazon.de/gp/your-account/order-history'],
+    ['sab', sab.url],
+    ['downloads box', sab.url],
+    ['sab his', sab.url + '#history-tab'],
+    ['git', 'https://github.com/'],
+    ['yt', 'https://www.youtube.com/'],
+    ['twitter', 'https://x.com/'],
+    ['google', 'https://www.google.com/'],
+  ])('selects the best result for %s', (query, url) => {
+    const match = lookup(query);
+    expect(match.results[0]?.url).toBe(url);
+    expect(match.ambiguous).toBe(false);
+  });
+
+  it('keeps subpages available below the start page', () => {
+    expect(
+      lookup('sab')
+        .results.slice(0, 3)
+        .map((row) => row.url),
+    ).toEqual([sab.url, sab.url + '#queue-tab', sab.url + '#history-tab']);
+  });
+
+  it('uses the active marketplace or mailbox when available', () => {
+    const italy = createSearch(catalog, new URL('https://www.amazon.it/dp/123'), [], 'de');
+    expect(italy('ama').results[0]?.url).toBe('https://www.amazon.it/');
+    const gmail = createSearch(catalog, new URL('https://mail.google.com/mail/u/3/#starred'), []);
+    expect(gmail('gmail').results[0]?.url).toBe('https://mail.google.com/mail/u/3/');
+  });
+
+  it('keeps the country picker for an unresolved store', () => {
+    const match = search('ama');
+    expect(match.ambiguous).toBe(true);
+    expect(match.chooseMarket).toBe(true);
+    expect(match.results.map((row) => row.url)).toEqual(
+      marketplaces.map((store) => 'https://www.' + store.domain + '/'),
+    );
+  });
+
+  it('does not silently choose between servers or bypass setup', () => {
+    expect(search('sab').server?.id).toBe('sabnzbd');
+    const second = { ...sab, id: 'backup', name: 'Backup', url: 'https://backup.example/' };
+    const both = createSearch(catalog, undefined, [sab, second]);
+    expect(both('sab').ambiguous).toBe(true);
+    expect(both('backup').results[0]?.url).toBe(second.url);
+    expect(both('backup').ambiguous).toBe(false);
+  });
+
+  it('ranks private shortcuts by the same word prefixes as services', () => {
+    const links: Shortcut[] = ['Team board archive', 'Team board'].map((name, i) => ({
+      id: String(i),
+      name,
+      kind: 'link',
+      url: 'https://example.org/' + i,
+    }));
+    const custom = createSearch(catalog, undefined, links);
+    expect(custom('te bo').results[0]?.title).toBe('Team board');
+    expect(custom('te bo').ambiguous).toBe(false);
+    expect(custom('te bo ar').results[0]?.title).toBe('Team board archive');
+  });
+
+  it('respects exact shortcuts and flags exact collisions', () => {
+    const link: Shortcut = { id: 'custom', kind: 'link', name: 'ama', url: 'https://example.org/' };
+    const custom = createSearch(
+      catalog,
+      undefined,
+      [link, { ...link, id: 'other', name: 'sab' }, sab],
+      'de',
+    );
+    expect(custom('ama').results[0]?.url).toBe(link.url);
+    expect(custom('ama').ambiguous).toBe(false);
+    expect(custom('sab').ambiguous).toBe(true);
+  });
+});
+
+describe('Amazon', () => {
+  it('requires an explicit choice without a known marketplace', () => {
+    const options = search('amazon orders');
+    expect(options.ambiguous).toBe(true);
+    expect(options.results.map((item) => item.detail)).toEqual(
+      marketplaces.map((store) => store.name),
+    );
+    const fake = createSearch(catalog, new URL('https://www.amazon.de.example.com/'), []);
+    expect(fake('amazon orders').chooseMarket).toBe(true);
+  });
+  it.each(marketplaces)(
+    'recognizes $domain without deriving a host from user text',
+    ({ domain }) => {
+      const match = search(domain + ' orders');
+      expect(match.results[0]?.url).toBe(
+        'https://www.' + domain + '/gp/your-account/order-history',
+      );
+      expect(match.ambiguous).toBe(false);
+    },
+  );
+  it('uses the requested country before the current store and local preference', () => {
+    const amazon = createSearch(catalog, new URL('https://www.amazon.it/dp/123'), [], 'de');
+    for (const [query, suffix] of [
+      ['amazon orders', 'it'],
+      ['amazon uk orders', 'co.uk'],
+      ['amazon.de orders', 'de'],
+      ['amazon orders france', 'fr'],
+      ['amazon.com.au orders', 'com.au'],
+    ] as const) {
+      const matches = amazon(query);
+      expect(matches.results[0]?.url).toBe(
+        'https://www.amazon.' + suffix + '/gp/your-account/order-history',
+      );
+      expect(matches.ambiguous).toBe(false);
+    }
+    const saved = createSearch(catalog, undefined, [], 'de');
+    expect(saved('amazon cancel').results[0]?.url).toBe('https://www.amazon.de/gp/primecentral');
+  });
+});
+
+describe('private servers', () => {
+  const examples: [ServerId, string, string][] = [
+    ['sonarr', 'sonarr queue', 'activity/queue'],
+    ['radarr', 'radarr calendar', 'calendar'],
+    ['prowlarr', 'prowlarr search', 'search'],
+    ['seerr', 'seerr requests', 'requests'],
+    ['jellyfin', 'jellyfin users', 'web/index.html#/dashboard/users'],
+    ['sabnzbd', 'sab history', '#history-tab'],
+    ['homeassistant', 'ha automations', 'config/automation'],
+    ['nginx', 'nginx certs', 'certificates'],
+    ['proxmox', 'proxmox backups', '#v1:0:18:4:::::::21'],
+    ['portainer', 'portainer environments', '#!/endpoints'],
+    ['calibre', 'calibre web authors', 'author'],
+  ];
+  const saved: Shortcut[] = examples.map(([service]) => ({
+    id: service,
+    name: service,
+    kind: 'server',
+    service,
+    url: 'http://nas:8080/' + service + '/',
+  }));
+  const configured = createSearch(catalog, undefined, saved);
+  it.each(examples)('offers setup and preserves the %s prefix', (id, query, path) => {
+    expect(search(query).server?.id).toBe(id);
+    const matches = configured(query);
+    expect(matches.results[0]?.url).toBe('http://nas:8080/' + id + '/' + path);
+    expect(matches.ambiguous).toBe(false);
+  });
+  it('keeps instances separate and allows a custom name', () => {
+    const tv: Shortcut = {
+      id: 'other',
+      name: 'TV',
+      kind: 'server',
+      service: 'sonarr',
+      url: 'https://example.org/',
+    };
+    const lookup = createSearch(catalog, undefined, [...saved, tv]);
+    expect(lookup('sonarr queue').ambiguous).toBe(true);
+    expect(lookup('tv queue').results[0]?.url).toBe(tv.url + 'activity/queue');
+    expect(lookup('').results.every((row) => !row.private)).toBe(true);
+  });
+});
+
+it('finds every destination by service and title', () => {
+  const saved: Shortcut[] = serverIds.map((service) => ({
+    id: service,
+    name: service,
+    kind: 'server',
+    service,
+    url: 'https://nas.example/' + service + '/',
+  }));
+  const lookup = createSearch(catalog, page, saved, 'de');
+  for (const service of catalog.services) {
+    for (const destination of service.destinations) {
+      const query = service.name + ' ' + destination.name;
+      const result = lookup(query);
+      expect(result.results[0]?.title, query).toBe(destination.name);
+      expect(result.results[0]?.service, query).toBe(service.name);
+      expect(result.ambiguous, query).toBe(false);
+    }
+  }
+});
+
+it.each(['portainer', 'proxmox', 'home assistant'])(
+  'offers setup for %s before unrelated billing pages',
+  (query) => {
+    const match = search(query);
+    expect(match.server).toBeDefined();
+    expect(match.results).toHaveLength(0);
+  },
+);

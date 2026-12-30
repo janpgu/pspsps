@@ -1,0 +1,29 @@
+id: x
+name: X
+origin: https://x.com
+aliases: [twitter]
+destinations:
+  - id: bookmarks
+    name: Bookmarks
+    path: /i/bookmarks
+    aliases: [saved tweets, saved posts]
+  - id: messages
+    name: Messages
+    path: /messages
+    aliases: [dms, inbox]
+  - id: notifications
+    name: Notifications
+    path: /notifications
+    aliases: [mentions]
+  - id: security
+    name: Security
+    path: /settings/security
+    aliases: [2fa, password]
+  - id: settings
+    name: Settings
+    path: /settings/account
+    aliases: [account, preferences]
+  - id: premium
+    name: Manage Premium
+    path: /i/premium
+    aliases: [cancel, cancel premium, premium cancel, subscription, blue, billing]

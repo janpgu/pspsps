@@ -1,0 +1,34 @@
+id: prowlarr
+name: Prowlarr
+origin: server
+destinations:
+  - id: indexers
+    name: Indexers
+    path: /
+    aliases: [trackers]
+  - id: search
+    name: Search
+    path: /search
+  - id: stats
+    name: Indexer statistics
+    path: /indexers/stats
+    aliases: [stats]
+  - id: history
+    name: History
+    path: /history
+  - id: apps
+    name: Applications
+    path: /settings/applications
+    aliases: [apps, sync]
+  - id: clients
+    name: Download clients
+    path: /settings/downloadclients
+    aliases: [clients]
+  - id: status
+    name: System status
+    path: /system/status
+    aliases: [status, health]
+  - id: events
+    name: Events
+    path: /system/events
+    aliases: [logs]
