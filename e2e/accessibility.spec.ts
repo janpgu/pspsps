@@ -42,6 +42,16 @@ test('keyboard navigation and accessible controls in a narrow palette and Explor
     await expect(input).toBeFocused();
     await audit(page);
     await page.emulateMedia({ colorScheme: 'dark' });
+    await input.fill('amazon orders');
+    await expect(input).not.toHaveAttribute('aria-activedescendant');
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Choose an Amazon store' }),
+    ).toContainText('arrow keys');
+    await input.press('Enter');
+    await expect(input).toBeFocused();
+    await input.press('ArrowDown');
+    await expect(input).toHaveAttribute('aria-activedescendant', 'result-0');
+    await audit(page);
     await input.fill('gmail rules');
     await audit(page);
     await page.emulateMedia({ forcedColors: 'active' });

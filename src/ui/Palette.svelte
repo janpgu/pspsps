@@ -146,7 +146,7 @@
     };
   });
   function keydown(event: KeyboardEvent) {
-    if (event.isComposing) return;
+    if (event.isComposing || (event.repeat && event.key === 'Enter')) return;
     if (!matches.results.length) {
       if (event.key === 'Enter' && matches.missingProfile) {
         event.preventDefault();
@@ -236,6 +236,9 @@
 <div class="caption" role="status">
   {#if matches.chooseMarket && matches.results[0]?.service === 'Amazon'}
     <span>Choose an Amazon store</span>
+    <span class="sr-only">
+      Use the arrow keys to select one of {matches.results.length} results.
+    </span>
     <button onclick={manage}>Set default</button>
   {:else if matches.ambiguous}Choose a destination<span class="sr-only">
       Use the arrow keys to select one of {matches.results.length} results.

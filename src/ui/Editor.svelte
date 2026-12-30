@@ -107,11 +107,13 @@
       required
       placeholder={kind === 'project' ? 'kronk' : 'Expenses'}
       autocomplete="off"
+      spellcheck="false"
     />
   </label>
   <label>
     {kind === 'project' ? 'Repository URL' : kind === 'server' ? 'Server URL' : 'Page URL'}<textarea
       rows="3"
+      autocomplete="off"
       bind:value={url}
       required
       spellcheck="false"
