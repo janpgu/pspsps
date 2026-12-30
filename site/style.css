@@ -33,14 +33,16 @@ h2,
 p {
   margin: 0;
 }
-#app {
+.frame {
+  width: 100%;
   container-type: inline-size;
-  max-width: 1440px;
+  max-width: clamp(1440px, 60vw, 1800px);
   margin: auto;
 }
-header,
-main,
-footer {
+section,
+.hero,
+.privacy,
+.links {
   font:
     600 max(16px, 1.8cqw)/1.5 Nunito,
     sans-serif;
@@ -109,14 +111,25 @@ svg {
 header {
   position: relative;
   isolation: isolate;
+  min-height: 36vw;
+  overflow: clip;
+}
+header .frame {
+  /* Match the 16:10 illustration while keeping the controls above the fold. */
+  max-width: min(clamp(960px, 160svh, 2100px), max(1440px, 68vw));
+}
+.hero {
+  min-height: min(100svh, 62.55vw);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   text-align: center;
   padding: 3.25cqw 0 4cqw;
-  min-height: 62.55cqw;
 }
 nav,
 nav a,
 .install,
-footer,
+.links,
 .watch {
   display: flex;
   align-items: center;
@@ -328,9 +341,13 @@ video {
 aside {
   position: relative;
   isolation: isolate;
-  margin-top: 2cqw;
-  min-height: 40cqw;
-  padding: 7cqw 35% 12cqw 10%;
+  margin-top: min(2vw, 32px);
+  min-height: 40vw;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.privacy {
+  padding: 0 35% 7cqw 10%;
 }
 aside img {
   position: absolute;
@@ -342,10 +359,12 @@ aside img {
   mask-image: linear-gradient(transparent, #000 12%);
 }
 footer {
+  background: #180e24;
+}
+.links {
   justify-content: space-between;
   gap: 2cqw;
   padding: 2.3cqw 7.5cqw;
-  background: #180e24;
   font-size: max(14px, 1.48cqw);
   color: #ead8ef;
 }
@@ -354,8 +373,10 @@ footer {
   margin-right: auto;
 }
 @media (max-width: 800px) {
-  header {
+  .hero {
     padding: 22px 0 32cqw;
+  }
+  header {
     background: linear-gradient(#291540, transparent 65%);
   }
   header:before {
@@ -414,9 +435,11 @@ footer {
   }
   aside {
     margin-top: 42px;
+    overflow: clip;
+  }
+  .privacy {
     padding: 0 7% 38cqw;
     text-align: center;
-    overflow: hidden;
   }
   aside img {
     width: 125%;
@@ -426,7 +449,7 @@ footer {
     margin: 14px auto;
     max-width: 390px;
   }
-  footer {
+  .links {
     font-size: 13px;
     padding: 15px;
     gap: 12px;
@@ -468,7 +491,7 @@ a[href^='https']:not(.install)::after {
   clip-path: polygon(15% 0, 100% 0, 100% 85%, 84% 85%, 84% 28%, 12% 100%, 0 88%, 72% 16%, 15% 16%);
 }
 @media (min-width: 801px) and (max-width: 875px) {
-  header {
+  .hero {
     padding-bottom: 2cqw;
   }
 }

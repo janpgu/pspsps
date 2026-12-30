@@ -6,12 +6,12 @@
   const stars = [
     [25, 15],
     [72, 9],
-    [19, 41],
-    [81, 29],
-    [76, 47],
+    [22, 38],
+    [75, 24],
+    [71, 41],
     [27, 8],
-    [90, 39],
-    [11, 29],
+    [93, 18],
+    [15, 17],
   ];
   let art: HTMLDivElement;
   let angle = $state(-0.95);
@@ -46,6 +46,7 @@
     </svg>
   {/if}
 </div>
+<div class="sky" aria-hidden="true"></div>
 {#each stars as [x, y], i}
   <i
     class="spark"
@@ -73,6 +74,17 @@
     height: 100%;
     inset: 0;
   }
+  /* Anchor the stars to the top when a short viewport crops the landscape. */
+  @media (min-width: 801px) {
+    .sky {
+      position: absolute;
+      inset: 0 0 auto;
+      height: clamp(0px, 100% - 32vw, 22vw);
+      background: url('./assets/observatory.webp') center top / 100% auto no-repeat;
+      mask-image: linear-gradient(black 55%, transparent);
+      z-index: -1;
+    }
+  }
   .iris {
     animation: blink 7.7s ease infinite;
   }
@@ -92,7 +104,7 @@
     position: absolute;
     pointer-events: none;
     color: var(--gold);
-    font: normal max(11px, 1.35cqw)/1 Nunito;
+    font-size: clamp(11px, 1.25vw, 24px);
     animation: pulse 3.8s ease-in-out infinite alternate;
     z-index: -1;
   }
