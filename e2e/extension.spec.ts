@@ -91,6 +91,12 @@ test('load, save, resolve and navigate with the packaged extension', async () =>
     await first.evaluate((doc) =>
       doc.querySelector<HTMLButtonElement>('[aria-label="Save a shortcut"]')!.click(),
     );
+    expect(
+      await first.evaluate((doc) => doc.querySelector<HTMLInputElement>('form input')?.value),
+    ).toBe('Test page');
+    expect(await first.evaluate((doc) => doc.querySelector('textarea')?.value)).toBe(
+      repo + '/pull/42',
+    );
     await first.evaluate((doc) =>
       doc.querySelectorAll<HTMLButtonElement>('form button')[1]!.click(),
     );
@@ -137,6 +143,7 @@ test('load, save, resolve and navigate with the packaged extension', async () =>
     await url.fill('https://example.org/rules');
     await helper.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(helper.getByLabel('Edit gmail rules')).toBeVisible();
+    await expect(helper.getByText('Try typing “gmail rules” from any tab.')).toBeVisible();
     await helper.getByLabel('Edit kronk').click();
     await helper.getByLabel('Name', { exact: true }).fill('work');
     await helper.getByRole('button', { name: 'Save', exact: true }).click();
@@ -266,6 +273,8 @@ test('suggestions learn from opens, keep pins and respect the local privacy sett
     const pin = page.getByRole('button', { name: 'Pin Spotify Recover playlists' });
     await search.press('Tab');
     await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Explore shortcuts' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(pin).toBeFocused();
     await pin.press('Enter');

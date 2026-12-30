@@ -12,6 +12,7 @@ export interface Result {
 }
 
 export interface Candidate extends Result {
+  destination?: Destination;
   terms: string[];
   contextual: boolean;
   homepage?: boolean;
@@ -71,6 +72,7 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
           if (!onServer(url, instance.url)) throw new Error('Unexpected server path');
           candidates.push({
             ...server,
+            destination,
             key: key + ':' + destination.id,
             title: destination.name,
             detail: [detail, destination.hint].filter(Boolean).join(' · '),
@@ -105,6 +107,7 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
     for (const destination of service.destinations) {
       const { names, terms } = destinationTerms(sites, destination);
       const base = {
+        destination,
         key: service.id + ':' + destination.id,
         title: destination.name,
         service: service.name,

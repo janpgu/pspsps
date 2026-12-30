@@ -57,7 +57,7 @@ export default defineConfig({
   build: {
     target: 'chrome110',
     rolldownOptions: {
-      input: { popup: 'index.html', background: 'src/background.ts' },
+      input: { popup: 'index.html', explore: 'explore.html', background: 'src/background.ts' },
       output: {
         entryFileNames: (chunk) =>
           chunk.name === 'background' ? 'background.js' : 'assets/[name]-[hash].js',

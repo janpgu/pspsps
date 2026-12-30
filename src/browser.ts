@@ -24,8 +24,7 @@ async function sourceTab() {
   return chrome.tabs.get(id);
 }
 
-export async function loadPopup() {
-  const tab = await sourceTab();
+async function loadData(tab?: chrome.tabs.Tab) {
   sourceWindow = tab?.windowId;
   const [response, data, commands] = await Promise.all([
     fetch(chrome.runtime.getURL('catalog.json')),
@@ -40,11 +39,29 @@ export async function loadPopup() {
     catalog,
     settings: readSettings(data, incognito),
     binding,
-    page: currentPage(tab?.url),
-    tabId: tab?.id,
     incognito,
     welcome: !incognito && !data.welcomed,
   };
+}
+
+export async function loadPopup() {
+  const tab = await sourceTab();
+  const page = currentPage(tab?.url);
+  return {
+    ...(await loadData(tab)),
+    page,
+    tabId: tab?.id,
+    title: page?.protocol === 'https:' ? tab?.title : undefined,
+  };
+}
+
+export async function loadExplore() {
+  return loadData(await chrome.tabs.getCurrent());
+}
+
+export async function openExplore() {
+  await chrome.tabs.create({ windowId: sourceWindow, url: chrome.runtime.getURL('explore.html') });
+  dismiss();
 }
 
 export async function navigate(
@@ -64,7 +81,6 @@ export async function navigate(
     );
   if (newTab) await chrome.tabs.create({ windowId: sourceWindow, url: destination });
   else if (tabId !== undefined) await chrome.tabs.update(tabId, { url: destination });
-  dismiss();
 }
 
 export async function openShortcuts() {
