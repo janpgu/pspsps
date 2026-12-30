@@ -1,6 +1,6 @@
 {
   "name": "pspsps",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Summon your shortcuts. Open pages, repository tools and saved links by name from any tab.",
   "license": "MIT",
@@ -13,7 +13,9 @@
     "test": "vitest run tests",
     "test:e2e": "npm run build && playwright test",
     "format:check": "prettier --check .",
-    "lint": "oxlint --deny-warnings src scripts tests e2e *.ts"
+    "lint": "oxlint --deny-warnings src scripts tests e2e *.ts",
+    "check:links": "node scripts/check-links.ts",
+    "verify": "npm run format:check && npm run lint && npm run check && npm test && npm run zip && playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
