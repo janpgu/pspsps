@@ -32,9 +32,9 @@ async function start(ticket: string) {
   };
   requestAnimationFrame(restoreFocus);
   let composing = false;
-  let enter: KeyboardEvent | undefined;
+  const pending: KeyboardEventInit[] = [];
   field.oninput = () => {
-    enter = undefined;
+    pending.length = 0;
   };
   field.addEventListener('compositionstart', () => {
     composing = true;
@@ -43,12 +43,16 @@ async function start(ticket: string) {
     composing = false;
   });
   field.onkeydown = (event) => {
-    if (event.isComposing) return;
+    if (composing || event.isComposing) return;
     if (event.key === 'Escape') {
       if (embedded) window.parent.postMessage('pspsps:close', '*');
       else dismiss();
     }
-    if (event.key === 'Enter' && field.value.trim()) enter = event;
+    const { key, ctrlKey, metaKey } = event;
+    if (key === 'ArrowDown' || key === 'ArrowUp' || (key === 'Enter' && field.value.trim())) {
+      event.preventDefault();
+      if (pending.at(-1)?.key !== 'Enter') pending.push({ key, ctrlKey, metaKey, bubbles: true });
+    }
   };
   const [data, { show }] = await Promise.all([loadData(tab), import('./popup')]);
   if (composing)
@@ -57,14 +61,9 @@ async function start(ticket: string) {
     );
   header.remove();
   show(target, data, field.value);
-  if (enter) {
-    const { ctrlKey, metaKey } = enter;
-    target
-      .querySelector('[role=combobox]')
-      ?.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', ctrlKey, metaKey, bubbles: true }),
-      );
-  }
+  // A fast arrow followed by Enter must open the highlighted row, even on a cold launch.
+  const input = target.querySelector('[role=combobox]');
+  for (const key of pending) input?.dispatchEvent(new KeyboardEvent('keydown', key));
 }
 
 function failed(error: unknown) {

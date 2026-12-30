@@ -1,6 +1,15 @@
 import { resolve } from 'node:path';
 import { chromium, expect, test } from '@playwright/test';
 
+// Chrome can issue the initial request before Playwright attaches to the new tab.
+function isolateNewTabs() {
+  const create = chrome.tabs.create.bind(chrome.tabs);
+  Object.assign(chrome.tabs, {
+    create: (options: chrome.tabs.CreateProperties) =>
+      create({ ...options, url: 'about:blank#' + options.url }),
+  });
+}
+
 test('pspsps loads its local artwork and keeps search focused across launches', async () => {
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
@@ -28,6 +37,12 @@ test('pspsps loads its local artwork and keeps search focused across launches', 
     ).toBe(true);
     const manifest = await page.evaluate(() => chrome.runtime.getManifest());
     expect(manifest.name).toBe('pspsps');
+    expect(manifest.host_permissions ?? []).toEqual([]);
+    expect(manifest.optional_host_permissions ?? []).toEqual([]);
+    expect(manifest.content_scripts ?? []).toEqual([]);
+    expect(manifest.web_accessible_resources).toEqual([
+      { resources: ['index.html'], matches: ['http://*/*', 'https://*/*'] },
+    ]);
     expect(manifest.commands?.['open-jump']?.suggested_key).toMatchObject({
       default: 'Alt+J',
       mac: 'MacCtrl+J',
@@ -246,20 +261,13 @@ test('suggestions learn from opens, keep pins and respect the local privacy sett
     const visit = async () => {
       const helper = await context.newPage();
       await helper.goto(url);
-      // Chrome can issue the initial request before Playwright attaches to the new tab.
-      await helper.evaluate(() => {
-        const create = chrome.tabs.create.bind(chrome.tabs);
-        Object.assign(chrome.tabs, {
-          create: (options: chrome.tabs.CreateProperties) =>
-            create({ ...options, url: 'about:blank#' + options.url }),
-        });
-      });
+      await helper.evaluate(isolateNewTabs);
       const input = helper.getByRole('combobox');
       await input.fill('netflix activity');
       const opened = context.waitForEvent('page');
       await input.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true });
       const destination = await opened;
-      await expect(destination).toHaveURL('about:blank#https://www.netflix.com/viewingactivity');
+      await expect(destination).toHaveURL('about:blank#https://www.netflix.com/settings/viewed');
       await destination.close();
       await page.bringToFront();
       await page.reload();
@@ -314,6 +322,44 @@ test('suggestions learn from opens, keep pins and respect the local privacy sett
     await visit();
     await expect(selected).toContainText('Orders · Germany');
     expect(await page.evaluate(() => chrome.storage.local.get('usage'))).toEqual({ usage: null });
+  } finally {
+    await context.close();
+  }
+});
+
+test('cold launch keeps arrow selection and discards stale keystrokes when the query changes', async () => {
+  const context = await chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    headless: true,
+    args: ['--enable-unsafe-extension-debugging'],
+    ignoreDefaultArgs: ['--disable-extensions'],
+  });
+  try {
+    const cdp = await context.browser()!.newBrowserCDPSession();
+    const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve('dist') });
+    const page = context.pages()[0]!;
+    await page.addInitScript(() => {
+      const load = window.fetch;
+      window.fetch = async (...args) => {
+        await new Promise((resolve) =>
+          window.addEventListener('load-catalog', resolve, { once: true }),
+        );
+        return load(...args);
+      };
+    });
+    await page.goto('chrome-extension://' + id + '/index.html');
+    await page.evaluate(isolateNewTabs);
+    const early = page.locator('header input');
+    await expect(early).toBeFocused();
+    await early.fill('gmail');
+    await early.press('ArrowDown');
+    await early.press('Enter');
+    await early.fill('youtube');
+    await early.press('ArrowDown');
+    const created = context.waitForEvent('page');
+    await early.press('Control+Enter');
+    await page.evaluate(() => window.dispatchEvent(new Event('load-catalog')));
+    await expect(await created).toHaveURL('about:blank#https://www.youtube.com/feed/subscriptions');
   } finally {
     await context.close();
   }

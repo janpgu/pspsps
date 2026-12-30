@@ -1,5 +1,13 @@
 # Contributing to pspsps
 
+## Report a problem
+
+[Open an issue](https://github.com/janpgu/pspsps/issues/new/choose) for a broken destination, a bug or a missing shortcut. Use the [private reporting instructions](SECURITY.md) for security issues.
+
+## Send a change
+
+Start a branch from `main` and keep each pull request focused on one change. Use a Conventional Commit title such as `fix: open the current billing page`. Describe the behavior, include the checks you ran and add a regression test for a bug fix. Use fictional data in examples and screenshots.
+
 ## Add a destination
 
 Find the service in `registry/`. For example, this entry in `registry/github.yaml` makes `ci` open the current repository’s Actions page.
@@ -18,9 +26,9 @@ Find the service in `registry/`. For example, this entry in `registry/github.yam
 - Use `context: repository` for GitHub repository pages, `context: profile` with `/{username}` for the saved GitHub profile, or `context: mailbox` with `/mail/u/{account}/` for Gmail. Fixed links need no context.
 - Register public HTTPS origins in `scripts/registry.ts`. For a self-hosted app, use `origin: server` and add its ID to `serverIds` in `src/core/types.ts`. Users supply the base URL.
 - Assign each public service to a category in `src/core/explore.ts`. Add its icon in `src/ui/Icon.svelte`. Use a service prefix for commands that could otherwise overlap with common searches.
-- Add a query and expected URL in `tests/search.test.ts`. Update the catalog totals in `tests/registry.test.ts` when adding or removing entries.
+- Add a query and expected URL in `tests/search.test.ts`. Update the catalog totals in `tests/registry.test.ts` and the [README](README.md#explore-shortcuts) when adding or removing entries.
 
-Check the result in Chrome. Include the query, expected destination and any account, country or role requirements in the pull request. Use example data in tests and screenshots.
+Check the result in Chrome. Include the query, expected destination and any account, country or role requirements in the pull request.
 
 ## Run the checks
 
@@ -37,7 +45,7 @@ Run `npm run benchmark` after building to measure the packaged extension with 1,
 
 For an optional live check, run `npm run check:links -- github gmail` or omit the IDs to check all public services. The script contacts the listed sites without credentials. It skips private servers, role-restricted pages and optional repository features, uses a sample repository and mailbox, and checks each URL once without its fragment. It does not follow redirects.
 
-A 404 or 410, a connection error or a rate limit gives a nonzero exit status. The weekly workflow flags missing pages (404 or 410) separately from sign-in prompts and blocks. It logs temporary connection errors and rate limits for review without failing the scheduled run. Inspect redirects and blocked requests manually. A successful response alone can’t verify a signed-in view, a client-side route or a regional Amazon store.
+A 404 or 410, a connection error or a rate limit gives a nonzero exit status. The weekly workflow flags missing pages (404 or 410) separately from sign-in prompts and blocks. It logs temporary connection errors and rate limits for review without failing the scheduled run. The summary counts unique URLs per service and reports any skipped after a stop. Inspect redirects and blocked requests manually. A successful response alone can’t verify a signed-in view, a client-side route or a regional Amazon store.
 
 ## Code layout
 

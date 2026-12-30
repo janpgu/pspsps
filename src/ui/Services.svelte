@@ -69,6 +69,8 @@
     type="search"
     aria-label="Find a service"
     placeholder="Find a service…"
+    autocomplete="off"
+    spellcheck="false"
     bind:this={input}
     bind:value={filter}
     oninput={() => {
@@ -128,7 +130,7 @@
       </form>
     {/if}
   {:else}
-    <p class="empty">No services match your search.</p>
+    <p class="empty" role="status">No services match your search.</p>
   {/each}
 </section>
 <footer>Hidden services stay here. Your pins and server settings are kept.</footer>

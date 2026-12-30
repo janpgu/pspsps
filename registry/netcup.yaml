@@ -9,7 +9,7 @@ destinations:
     aliases: [ccp, billing, domains, cancel]
   - id: server-control-panel
     name: Server Control Panel
-    path: /
+    path: /scp-ui/
     origin: https://www.servercontrolpanel.de
     aliases: [scp, servers, vps]
   - id: status

@@ -5,23 +5,23 @@ aliases: [ovh]
 destinations:
   - id: control-panel
     name: Control panel
-    path: /manager/
-    origin: https://www.ovh.com
+    path: /
+    origin: https://manager.eu.ovhcloud.com
     aliases: [manager, console]
   - id: public-cloud
     name: Public cloud
-    path: /manager/public-cloud/
-    origin: https://www.ovh.com
+    path: /public-cloud/
+    origin: https://manager.eu.ovhcloud.com
     aliases: [projects]
   - id: web-hosting
     name: Web hosting
-    path: /manager/web/
-    origin: https://www.ovh.com
+    path: /web/
+    origin: https://manager.eu.ovhcloud.com
     aliases: [domains]
   - id: dedicated-servers
     name: Dedicated servers
-    path: /manager/dedicated/
-    origin: https://www.ovh.com
+    path: /dedicated/
+    origin: https://manager.eu.ovhcloud.com
     aliases: [bare metal]
   - id: status
     name: Status
@@ -35,6 +35,6 @@ destinations:
     aliases: [help]
   - id: renewals
     name: Renewals
-    path: '/manager/#/dedicated/billing/autorenew'
-    origin: https://www.ovh.com
+    path: '/#/dedicated/billing/autorenew'
+    origin: https://manager.eu.ovhcloud.com
     aliases: [billing, cancel]

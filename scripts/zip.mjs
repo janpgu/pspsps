@@ -9,6 +9,9 @@ for (const name of readdirSync('dist', { recursive: true, withFileTypes: true })
   const path = join(name.parentPath, name.name);
   files[relative('dist', path).replaceAll('\\', '/')] = readFileSync(path);
 }
+for (const name of ['LICENSE', 'fonts/OFL.txt', 'THIRD-PARTY-NOTICES.md']) {
+  if (!files[name]?.length) throw new Error('Missing license notice: ' + name);
+}
 const sorted = Object.fromEntries(
   Object.keys(files)
     .sort()

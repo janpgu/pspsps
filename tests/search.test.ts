@@ -106,7 +106,9 @@ describe('ranking', () => {
     expect(other('kronk').results[0]?.url).toBe(repo);
   });
   it('requests a project outside a repository', () => {
-    expect(createSearch(catalog, undefined, [])('releases').missingProject).toBe(true);
+    const outside = createSearch(catalog, undefined, []);
+    expect(outside('releases')).toMatchObject({ missingProject: true, results: [] });
+    expect(outside('release calendar').results[0]?.key).toBe('crunchyroll:release-calendar');
     const saved = createSearch(catalog, undefined, [kronk]);
     expect(saved('releases').ambiguous).toBe(true);
     expect(saved('kronk releases').ambiguous).toBe(false);
@@ -345,7 +347,7 @@ describe('private servers', () => {
   });
 });
 
-it('finds every destination by service and title', () => {
+it('finds every destination by service and title or alias', () => {
   const saved: Shortcut[] = serverIds.map((service) => ({
     id: service,
     name: service,
@@ -356,11 +358,24 @@ it('finds every destination by service and title', () => {
   const lookup = createSearch(catalog, page, saved, 'de', undefined, 'octocat');
   for (const service of catalog.services) {
     for (const destination of service.destinations) {
-      const query = service.name + ' ' + destination.name;
-      const result = lookup(query);
-      expect(result.results[0]?.title, query).toBe(destination.name);
-      expect(result.results[0]?.service, query).toBe(service.name);
-      expect(result.ambiguous, query).toBe(false);
+      for (const term of [destination.name, ...destination.aliases]) {
+        const query = service.name + ' ' + term;
+        const result = lookup(query);
+        // Both Google subscription pages and the two meanings of npm are intentional.
+        if (query === 'Google cancel' || query === 'npm settings') {
+          expect(result.ambiguous, query).toBe(true);
+          expect(
+            result.results.some(
+              (row) => row.title === destination.name && row.service === service.name,
+            ),
+            query,
+          ).toBe(true);
+          continue;
+        }
+        expect(result.results[0]?.title, query).toBe(destination.name);
+        expect(result.results[0]?.service, query).toBe(service.name);
+        expect(result.ambiguous, query).toBe(false);
+      }
     }
   }
 });
@@ -394,6 +409,15 @@ describe('expanded registry', () => {
   it.each([
     ['do droplets', 'https://cloud.digitalocean.com/droplets'],
     ['digital ocean api keys', 'https://cloud.digitalocean.com/account/api/tokens'],
+    ['hetzner cloud', 'https://console.hetzner.com/'],
+    ['hetzner cloud projects', 'https://console.hetzner.com/projects'],
+    ['ovh projects', 'https://manager.eu.ovhcloud.com/public-cloud/'],
+    ['ovh cancel', 'https://manager.eu.ovhcloud.com/#/dedicated/billing/autorenew'],
+    ['netcup scp', 'https://www.servercontrolpanel.de/scp-ui/'],
+    ['netflix history', 'https://www.netflix.com/settings/viewed'],
+    ['crunchyroll simulcast calendar', 'https://www.crunchyroll.com/releasecalendar'],
+    ['notion integrations', 'https://app.notion.com/developers/connections'],
+    ['nabu casa docs', 'https://support.nabucasa.com/hc/en-us/categories/24734619902749'],
     ['hetzner invoices', 'https://accounts.hetzner.com/invoice'],
     ['hetzner robot', 'https://robot.hetzner.com/'],
     ['aruba hosting', 'https://customerarea.aruba.it/start/login'],
@@ -467,6 +491,17 @@ describe('expanded registry', () => {
       { id: 'custom', kind: 'link', name: 'issues', url: 'https://example.org/issues' },
     ]);
     expect(lookup('issues').ambiguous).toBe(true);
+  });
+
+  it('prefers exact server commands to partial matches for public subscriptions', () => {
+    expect(search('ha home')).toMatchObject({ server: { id: 'homeassistant' }, results: [] });
+    expect(search('home assistant home').server?.id).toBe('homeassistant');
+    expect(search('ha cancel').results[0]?.key).toBe('nabucasa:subscription');
+    expect(search('npm settings').results[0]?.key).toBe('npm:account');
+    const custom = createSearch(catalog, undefined, [
+      { kind: 'link', id: 'home', name: 'ha home', url: 'https://example.org/' },
+    ]);
+    expect(custom('ha home').results[0]?.key).toBe('saved:home');
   });
 
   it('offers setup for every server and keeps path prefixes for every shortcut', () => {

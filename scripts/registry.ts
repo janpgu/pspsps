@@ -87,10 +87,7 @@ const origins = new Map<string, string[]>([
   ['instagram', ['https://www.instagram.com', 'https://accountscenter.instagram.com']],
   ['linkedin', ['https://www.linkedin.com']],
   ['linode', ['https://cloud.linode.com', 'https://techdocs.akamai.com']],
-  [
-    'nabucasa',
-    ['https://account.nabucasa.com', 'https://support.nabucasa.com', 'https://www.nabucasa.com'],
-  ],
+  ['nabucasa', ['https://account.nabucasa.com', 'https://support.nabucasa.com']],
   [
     'netcup',
     [
@@ -102,14 +99,14 @@ const origins = new Map<string, string[]>([
     ],
   ],
   ['netflix', ['https://www.netflix.com']],
-  ['notion', ['https://www.notion.com', 'https://calendar.notion.so']],
+  ['notion', ['https://www.notion.com', 'https://app.notion.com', 'https://calendar.notion.so']],
   ['npm', ['https://www.npmjs.com', 'https://docs.npmjs.com', 'https://status.npmjs.org']],
   ['outlook', ['https://outlook.live.com', 'https://account.microsoft.com']],
   [
     'ovh',
     [
       'https://www.ovhcloud.com',
-      'https://www.ovh.com',
+      'https://manager.eu.ovhcloud.com',
       'https://www.status-ovhcloud.com',
       'https://help.ovhcloud.com',
     ],

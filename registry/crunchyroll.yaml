@@ -19,6 +19,6 @@ destinations:
     path: /account
     aliases: [settings]
   - id: release-calendar
-    name: Simulcast calendar
-    path: /simulcastcalendar
-    aliases: [schedule]
+    name: Release calendar
+    path: /releasecalendar
+    aliases: [schedule, simulcast calendar]

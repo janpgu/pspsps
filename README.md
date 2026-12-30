@@ -155,7 +155,7 @@ See [Contributing](CONTRIBUTING.md) to add a destination or run the checks. Repo
 
 ## Credits
 
-The interface uses [Nunito](public/fonts/OFL.txt). The lettering in the tagline uses Caveat.
+The extension includes third-party license notices in `THIRD-PARTY-NOTICES.md`. The interface uses [Nunito](public/fonts/OFL.txt). The lettering in the tagline uses Caveat.
 
 Service icons include artwork from [Simple Icons](https://simpleicons.org/) (CC0 1.0). Brand names and logos belong to their respective owners.
 

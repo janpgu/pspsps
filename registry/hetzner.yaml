@@ -6,7 +6,7 @@ destinations:
   - id: projects
     name: Projects
     path: /projects
-    aliases: [cloud, servers]
+    aliases: [cloud projects, servers]
   - id: robot
     name: Robot
     path: /
