@@ -4,13 +4,13 @@
   <strong>Open pages by name in Chrome.</strong> Try <kbd>Alt</kbd> + <kbd>J</kbd> → <code>gmail rules</code> → <kbd>Enter</kbd> for Gmail’s filters.
 </p>
 
-https://github.com/user-attachments/assets/9e9eb991-a3a7-46c4-ac00-757b5f88edaa
+https://github.com/user-attachments/assets/e38d2565-266d-413a-955f-368186e47168
 
 <p align="center">
   <a href="#install-in-chrome">Install in Chrome</a> ·
   <a href="#explore-shortcuts">Explore shortcuts</a> ·
   <a href="#privacy">Privacy</a> ·
-  <a href="docs/pspsps.mp4?raw=true">Download demo (30s)</a>
+  <a href="docs/pspsps.mp4?raw=true">Download demo (39s)</a>
 </p>
 
 ## Install in Chrome
