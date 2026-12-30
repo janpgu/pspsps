@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { siGithub, siGooglechrome } from 'simple-icons';
+  import { siGithub } from 'simple-icons';
   import { tick } from 'svelte';
   import type { Result } from '../src/core/resolve';
   import Directory from './Directory.svelte';
@@ -55,10 +55,10 @@
       <Palette bind:this={palette} />
       <a class="install" href={repo + '#install-in-chrome'}>
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d={siGooglechrome.path} />
-        </svg> Add to Chrome
+          <path d={siGithub.path} />
+        </svg> Install from GitHub
       </a>
-      <p class="benefits">Free <span>·</span> Open source <span>·</span> Private by design</p>
+      <p class="benefits">Free and open source for Chrome</p>
     </div>
   </div>
 </header>
@@ -109,10 +109,10 @@
     <div class="landscape" aria-hidden="true"></div>
     <div class="frame">
       <div class="privacy">
-        <h2>Your shortcuts stay <em>yours.</em></h2>
+        <h2>Where does my <em>search go?</em></h2>
         <p>
-          Search runs on your device. pspsps encrypts your saved shortcuts in your browser and never
-          reads your browsing history.
+          When you type “gmail rules”, pspsps looks it up in Chrome. Gmail only sees a visit when
+          you open Filters.
         </p>
         <a href={repo + '/blob/main/PRIVACY.md'}>Read the privacy policy</a>
       </div>

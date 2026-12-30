@@ -14,6 +14,35 @@ test.beforeEach(async ({ page }) => {
   await page.goto(base);
 });
 
+test('publish a full-size link preview in the static page metadata', async ({ page }) => {
+  const canonical = 'https://janpgu.github.io/pspsps/';
+  const preview = await page.evaluate(async () => {
+    const source = await (await fetch(location.href)).text();
+    const doc = new DOMParser().parseFromString(source, 'text/html');
+    const meta = (name: string) =>
+      doc.querySelector<HTMLMetaElement>(`meta[property="${name}"], meta[name="${name}"]`)?.content;
+    const image = new Image();
+    image.src = new URL(meta('og:image')!).pathname;
+    await image.decode();
+    return {
+      canonical: doc.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href,
+      url: meta('og:url'),
+      image: meta('og:image'),
+      twitter: meta('twitter:image'),
+      card: meta('twitter:card'),
+      size: [image.naturalWidth, image.naturalHeight],
+    };
+  });
+  expect(preview).toEqual({
+    canonical,
+    url: canonical,
+    image: canonical + 'share.png',
+    twitter: canonical + 'share.png',
+    card: 'summary_large_image',
+    size: [1200, 630],
+  });
+});
+
 test('preview commands without navigating or sending queries', async ({ page }) => {
   const input = page.getByRole('textbox', { name: 'Try a shortcut' });
   const result = page.locator('.result');
@@ -89,7 +118,7 @@ test('respect reduced motion and keep the preview readable across screen sizes',
 test('load the demo on demand and keep the directory accessible on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 720 });
   await expect(page.locator('video')).toHaveAttribute('preload', 'none');
-  await expect(page.getByRole('link', { name: 'Add to Chrome' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Install from GitHub' })).toHaveAttribute(
     'href',
     'https://github.com/janpgu/pspsps#install-in-chrome',
   );

@@ -1,6 +1,6 @@
 # pspsps privacy policy
 
-pspsps searches shortcuts on your device. It has no account system, analytics, advertising, remote search or sync service. The extension sends no data to its maintainer.
+You can use pspsps without creating an account. The extension searches on your device and keeps your shortcuts in your Chrome profile. It doesn’t sync your library, show ads, collect analytics or send data to the maintainer.
 
 pspsps uses data from Chrome APIs only to find, save and open shortcuts and personalize suggestions. Its use and transfer of this information comply with the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies#protecting_user_privacy), including the [Limited Use requirements](https://developer.chrome.com/docs/webstore/program-policies/limited-use). pspsps does not sell your data or use it for advertising.
 

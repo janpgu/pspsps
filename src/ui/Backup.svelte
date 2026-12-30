@@ -328,7 +328,7 @@
       {#if pins.length !== settings.prefs.pins.length}
         <p class="warning">Pins for unavailable destinations will be left out.</p>
       {/if}
-      <p>Protect your shortcuts and preferences with a passphrase you choose.</p>
+      <p>You’ll need your passphrase to open the backup.</p>
       {#if settings.prefs.usage && Object.keys(settings.prefs.usage).length}
         <label><input type="checkbox" bind:checked={withScores} /> Include usage scores</label>
         <p>Learned search choices always stay on this device.</p>

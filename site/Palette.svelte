@@ -95,7 +95,7 @@
   <p class="address">
     {#each result?.url.split(/(?<=[/?&])/) ?? [] as part}{part}<wbr />{/each}
   </p>
-  <p>This preview uses example settings. With the extension installed, Enter opens the page.</p>
+  <p>This demo shows the address. In the extension, Enter takes you there.</p>
   <form method="dialog"><button>Close preview</button></form>
 </dialog>
 

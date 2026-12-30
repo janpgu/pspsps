@@ -7,6 +7,7 @@
 https://github.com/user-attachments/assets/e38d2565-266d-413a-955f-368186e47168
 
 <p align="center">
+  <a href="https://janpgu.github.io/pspsps/">Try it in your browser</a> ·
   <a href="#install-in-chrome">Install in Chrome</a> ·
   <a href="#explore-shortcuts">Explore shortcuts</a> ·
   <a href="#privacy">Privacy</a> ·
@@ -15,18 +16,18 @@ https://github.com/user-attachments/assets/e38d2565-266d-413a-955f-368186e47168
 
 ## Install in Chrome
 
-pspsps is a free, open-source Chrome extension. Search runs on your device. You don’t need an account.
+The [demo](https://janpgu.github.io/pspsps/) shows you where each shortcut leads. To open those pages from any tab, install the free, open-source extension.
 
-1. Download **pspsps-chrome.zip** from [Releases](https://github.com/janpgu/pspsps/releases) and extract it into a folder you can leave in place. If there’s no published build, [build from source](#development) and use the `dist/` folder.
+1. Download **pspsps-chrome.zip** from [the latest release](https://github.com/janpgu/pspsps/releases/latest) and extract it into a folder you can leave in place.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Choose **Load unpacked** and select the folder containing `manifest.json`.
 
 Press **Alt+J** (**Control+J** on macOS). On first launch, click an example to preview the destination before opening it.
 
-<details>
-<summary>Updating pspsps or fixing the keyboard shortcut</summary>
+**Updating an unpacked copy?** Extract the ZIP into the same folder, then click **Reload** on the pspsps card at `chrome://extensions`. Chrome can keep running the previous version until you reload it. Removing the extension deletes your saved shortcuts.
 
-**To update**, replace the contents of the same folder and click **Reload** on the pspsps extension card. Removing the extension deletes your saved shortcuts.
+<details>
+<summary>Fixing the keyboard shortcut</summary>
 
 If your keys do nothing or open the toolbar popup, go to `chrome://extensions/shortcuts`. Under pspsps, assign them to **Open pspsps in the center of the page**. Clear the same keys from **Activate the extension** if needed.
 
@@ -79,7 +80,7 @@ Use **↑** and **↓** to select a result. **Enter** opens it in the current ta
 
 </details>
 
-### Make it yours
+### Save your own shortcuts
 
 **Save a page.** Select **+** on an HTTPS page. The title and URL are filled in for you. Give it a short name and press **Save**. You can also save a GitHub repository or server. The bookmark button opens **Saved shortcuts** to edit or delete them.
 
@@ -127,7 +128,7 @@ If you might have a working copy of the original Chrome profile, keep it. The sa
 
 ## Privacy
 
-Search runs locally against the bundled catalog and your saved shortcuts. See the [privacy policy](PRIVACY.md) for details. pspsps has no browsing history access, analytics or sync.
+If you save a repository as `kronk`, typing `kronk releases` looks up the address in your saved shortcuts. pspsps contacts GitHub only when you open the result. The extension never reads your browsing history or sends searches to a server. See the [privacy policy](PRIVACY.md).
 
 Opening the palette lets pspsps read the active tab’s URL and title to find relevant shortcuts and suggest a name when saving a page. The keyboard shortcut uses Chrome’s scripting permission to display the palette in an isolated extension frame. pspsps has no persistent access to websites.
 

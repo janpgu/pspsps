@@ -164,7 +164,7 @@
   </div>
   <footer>
     <span>{standalone ? 'Opens in a new tab' : 'Esc to go back'}</span><span>
-      Type a phrase in pspsps to jump there
+      Type the shortcut in the search box
     </span>
   </footer>
 </section>
