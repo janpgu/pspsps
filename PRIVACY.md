@@ -2,6 +2,8 @@
 
 pspsps searches shortcuts on your device. It has no account system, analytics, advertising, remote search or sync service. The extension sends no data to its maintainer.
 
+pspsps uses data from Chrome APIs only to find, save and open shortcuts and personalize suggestions. Its use and transfer of this information comply with the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies#protecting_user_privacy), including the [Limited Use requirements](https://developer.chrome.com/docs/webstore/program-policies/limited-use). pspsps does not sell your data or use it for advertising.
+
 ## When you open pspsps
 
 Chrome gives pspsps temporary access to the active tab. The extension uses the tab URL to resolve shortcuts such as the current repository’s Actions page, and the URL and title to fill in the form for saving a link. It doesn’t read your browsing history.
@@ -14,6 +16,8 @@ Searches run against the catalog included with the extension and your saved shor
 
 Chrome’s local extension storage holds your saved shortcut names and addresses, server settings, GitHub username, Amazon store, pins, aliases, hidden services and preferences. It also stores the data format version and whether you’ve seen the introductory examples.
 
+Starting with version 0.9.2, pspsps encrypts these records and suggestion scores with AES-256-GCM. It replaces older plaintext records on update or when you next open the extension. The storage format version stays readable. A separate, non-exportable key in the extension’s IndexedDB lets pspsps unlock the data in your browser profile. Someone with access to your profile could still use the extension to view your shortcuts. Losing the key can make saved data inaccessible.
+
 **Suggest frequent pages** uses local scores to remember destinations and repeated choices between matching public shortcuts. Scores contain destination IDs and may include a catalog term number and prefix length. Someone with access to the scores and catalog could infer a prefix. pspsps does not store raw queries, timestamps or a browsing log.
 
 If you enable the extension in incognito, saved settings and shortcuts are shared with regular windows. Incognito searches neither use nor update the scores.
@@ -22,7 +26,8 @@ If you enable the extension in incognito, saved settings and shortcuts are share
 
 - Edit or delete shortcuts, clear aliases and show hidden services in **Saved shortcuts**.
 - **Reset usage** clears both kinds of scores. Turning off **Suggest frequent pages** clears them and stops learning.
-- Exporting a backup creates an unencrypted file on your device. It can contain private addresses and usernames. Frequent page scores are optional. Learned prefix choices are excluded. Imports are reviewed locally.
+- Backups can contain private addresses and usernames. Frequent page scores are optional. Learned prefix choices are excluded. Imports are reviewed locally.
+- Since version 0.9.2, exports use a separate AES-256-GCM key derived from your passphrase with PBKDF2. pspsps does not save the passphrase and cannot recover it. Older JSON backups remain unencrypted until you replace them. Importing a file leaves the original unchanged.
 - Uninstalling the extension removes its local storage. Delete any exported files separately.
 
 Keep sensitive data out of shortcuts and backups. Only save HTTP servers if you accept that traffic to them is unencrypted.

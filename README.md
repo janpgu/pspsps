@@ -110,11 +110,11 @@ Give each instance a distinct name if you use more than one. If you have Nginx P
 
 ## Back up and restore
 
-In a regular window, open **Saved shortcuts → Back up & restore**. Choose **Export JSON** to download your shortcuts, servers, pins, GitHub username, Amazon store, service aliases, hidden services and suggestion preference. Usage scores are optional and off by default. Learned search choices stay on this device.
+In a regular window, open **Saved shortcuts → Back up & restore**. Choose **Export backup** to save your shortcuts, servers, pins, GitHub username, Amazon store, service aliases, hidden services and suggestion preference. Usage scores are optional and off by default. Learned search choices stay on this device.
 
-**Keep the file private.** It’s unencrypted and may contain private links and server addresses.
+In version 0.9.2 and later, choose and confirm a passphrase of at least 12 characters to download an encrypted `.pspsps` file. Store the passphrase separately. **A forgotten passphrase cannot be recovered.** If the original installation still works, you can export again with a new passphrase.
 
-To restore, select **Choose backup** (up to 5 MB) and review the addresses, pins and preferences before importing. pspsps checks the file locally and never visits the imported pages during review.
+Select **Choose backup**, unlock the file and review the addresses, pins and preferences before importing. Older JSON backups (up to 5 MB) still work. Those files remain unencrypted, so keep them private. pspsps checks the file locally and never visits the imported pages during review.
 
 - **Merge** keeps local choices and adds new shortcuts and pins. Matching shortcuts share a single entry. If a name or ID points somewhere else, pspsps keeps the local shortcut and skips the conflicting entry and its pins.
 - **Replace** overwrites saved data after confirmation. It clears old usage scores. To restore scores from the file, select **Import usage scores**.
@@ -134,7 +134,7 @@ Scores fade as you make new choices. pspsps remembers destination IDs and, for t
 
 If you allow pspsps in incognito, those tabs share saved shortcuts, pins, GitHub username and the Amazon default with your regular profile. They neither use nor update the scores.
 
-Chrome’s local extension storage holds saved names and URLs, aliases, hidden services, pins, scores, the GitHub username, the Amazon default, a storage version and a flag for the first-run examples. pspsps doesn’t encrypt these records. Delete shortcuts in **Saved shortcuts**. If a record can’t be read, it stays on the device and the list shows a warning.
+Chrome’s local extension storage holds saved names and URLs, aliases, hidden services, pins, scores, the GitHub username, the Amazon default, a storage version and a flag for the first-run examples. Starting with 0.9.2, pspsps encrypts the data automatically with a key stored separately in the same browser profile. Keep a backup before moving profiles, uninstalling or switching from an unpacked installation to the Chrome Web Store version. Delete shortcuts in **Saved shortcuts**. If a record can’t be read, it stays on the device and the list shows a warning.
 
 </details>
 
