@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
-  import { dismiss, loadPopup, navigate, openExplore, openShortcuts } from '../browser';
+  import { dismiss } from '../launch';
+  import { type popupData, navigate, openExplore, openShortcuts } from '../browser';
   import { useLibrary } from './library.svelte';
   import ServiceView from './ServiceView.svelte';
   import Midnight from './Midnight.svelte';
@@ -9,13 +10,15 @@
   import type { Service, Shortcut } from '../core/types';
   import { repository } from '../core/urls';
   import Backup from './Backup.svelte';
+  import Services from './Services.svelte';
   import Profile from './Profile.svelte';
   import type { Restore } from '../storage';
   import Palette from './Palette.svelte';
   import Editor from './Editor.svelte';
   import Icon from './Icon.svelte';
 
-  let { data }: { data: Awaited<ReturnType<typeof loadPopup>> } = $props();
+  let { data, initialQuery }: { data: ReturnType<typeof popupData>; initialQuery: string } =
+    $props();
   const library = useLibrary(untrack(() => data));
   const { run, change, togglePin } = library;
   const busy = $derived(library.busy);
@@ -26,12 +29,13 @@
   const { saved, defaultMarket, prefs, unavailable, username } = $derived(library.settings);
   const apps = $derived(data.catalog.services.filter((service) => service.origin === 'server'));
   let setup = $state.raw<Service>();
-  let query = $state('');
-  let mode = $state<'search' | 'manage' | 'edit' | 'backup' | 'profile'>('search');
+  let query = $state(untrack(() => initialQuery));
+  let mode = $state<'search' | 'manage' | 'edit' | 'backup' | 'profile' | 'services'>('search');
   let from = $state<'search' | 'manage'>('search');
   let draft = $state.raw<Shortcut>();
   let deleting = $state('');
   const titles = $derived({
+    services: 'Aliases & hidden services',
     backup: 'Back up & restore',
     profile: 'GitHub profile',
     manage: 'Saved shortcuts',
@@ -49,7 +53,7 @@
     });
   }
 
-  function show(next: 'manage' | 'search', focusId?: string) {
+  function show(next: 'manage' | 'search' | 'services', focusId?: string) {
     deleting = '';
     library.clearError();
     notice = '';
@@ -97,7 +101,7 @@
       service = undefined;
       library.clearError();
     } else if (mode === 'search') dismiss();
-    else if (mode === 'backup') show('manage', 'backup');
+    else if (mode === 'backup' || mode === 'services') show('manage', mode);
     else if (mode === 'profile') show(from, 'profile');
     else if (mode === 'edit') show(from, draft ? 'edit-' + draft.id : 'add');
     else show('search');
@@ -201,6 +205,17 @@
   </header>
   {#if mode === 'backup'}
     <Backup settings={library.settings} catalog={data.catalog} {busy} {restore} bind:blink />
+  {:else if mode === 'services'}
+    <Services
+      services={data.catalog.services}
+      preferences={prefs.services}
+      {busy}
+      clearError={library.clearError}
+      save={async (preference) => {
+        await run(() => change({ kind: 'service', preference }));
+      }}
+      error={library.error}
+    />
   {:else if mode === 'profile'}
     <Profile {username} {busy} save={saveProfile} />
   {:else if mode === 'edit'}
@@ -247,6 +262,10 @@
       {/each}
     </section>
     <div class="market">
+      <button id="services" onclick={() => show('services')}>Aliases &amp; hidden services</button>
+      <span>{prefs.services?.filter((entry) => entry.hidden).length ?? 0} hidden</span>
+    </div>
+    <div class="market">
       GitHub profile<button
         id="profile"
         aria-label={username ? 'Edit GitHub profile @' + username : 'Set up GitHub profile'}
@@ -281,7 +300,9 @@
     </label>
     {#if !data.incognito}
       <div class="learning">
-        <label title="Turning this off clears usage scores and keeps your pins.">
+        <label
+          title="Learn frequent pages and repeated search choices. Turning this off clears both scores and keeps your pins."
+        >
           <input
             bind:this={learning}
             type="checkbox"

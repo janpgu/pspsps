@@ -49,6 +49,7 @@
   const modifier = navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl';
   let input: HTMLInputElement;
   let list: HTMLDivElement;
+  let scrolled = false;
   const search = $derived(createSearch(catalog, page, saved, defaultMarket, prefs, username));
   let tried = $state(false);
   const intro = $derived(welcome && !tried && !query.trim());
@@ -76,6 +77,7 @@
     document.getElementById('result-' + next)?.scrollIntoView({ block: 'nearest' });
   }
   async function scrollResults() {
+    scrolled = list.scrollTop > 0;
     if (
       list.scrollTop + list.clientHeight >= list.scrollHeight - 80 &&
       end < matches.results.length
@@ -94,7 +96,15 @@
   const pinShortcut = navigator.platform.startsWith('Mac') ? '⌥P' : 'Alt+P';
   const total = $derived(catalog.services.reduce((sum, site) => sum + site.destinations.length, 0));
   const context = $derived(matches.context);
-  const examples = ['yt subscriptions', 'spotify cancel', 'amazon orders'];
+  const examples = $derived(
+    Object.entries({
+      youtube: 'yt subscriptions',
+      spotify: 'spotify cancel',
+      amazon: 'amazon orders',
+    })
+      .filter(([id]) => !prefs.services?.some((entry) => entry.hidden && entry.id === id))
+      .map(([, example]) => example),
+  );
   const sleeping = $derived(
     !matches.results.length &&
       !server &&
@@ -173,7 +183,7 @@
     bind:value={query}
     oninput={() => {
       tried = true;
-      list.scrollTop = 0;
+      if (scrolled) list.scrollTop = 0;
     }}
     onkeydown={keydown}
     placeholder="Jump to a page…"
@@ -198,7 +208,7 @@
     <Icon name="explore" size={20} />
   </button>
 </header>
-{#if intro}
+{#if intro && examples.length}
   <section class="examples" aria-label="Try a shortcut">
     <div>
       <strong>Try a shortcut</strong><button onclick={explore}>Explore all {total} →</button>
@@ -251,7 +261,7 @@
   id="results"
   aria-label="Destinations"
 >
-  {#each visible as { result, i } (result.url)}
+  {#each visible as { result, i }}
     {#if !query.trim() && i && group(result) !== group(matches.results[i - 1])}
       <div class="caption" role="presentation">{group(result)}</div>
     {/if}

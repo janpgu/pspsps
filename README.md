@@ -83,6 +83,8 @@ Use **↑** and **↓** to select a result. **Enter** opens it in the current ta
 
 **Save a page.** Select **+** on an HTTPS page. The title and URL are filled in for you. Give it a short name and press **Save**. You can also save a GitHub repository or server. The bookmark button opens **Saved shortcuts** to edit or delete them.
 
+**Name or hide a service.** Open **Saved shortcuts → Aliases & hidden services**. Choose Hetzner, enter `cloud`, then try `cloud invoices`. You can also give Jellyfin the alias `tv`. Select **Hide** to remove a service from suggestions, search and Explore. **Show** brings it back with its pins and server settings intact.
+
 **Open your GitHub profile.** Type `gh profile`, press **Enter** and save your username. The next time you type `gh profile` or `gh me`, pspsps shows your public profile URL, even inside someone else’s repository. You can change or forget the username in **Saved shortcuts**.
 
 **Pin a favorite.** Click the pin beside a result or press **Alt+P** (**Option+P** on macOS). Pinning `ci` follows the current repository. Pinning `kronk ci` always opens Actions for that project. Amazon pins keep the selected store.
@@ -108,7 +110,7 @@ Give each instance a distinct name if you use more than one. If you have Nginx P
 
 ## Back up and restore
 
-In a regular window, open **Saved shortcuts → Back up & restore**. Choose **Export JSON** to download your shortcuts, servers, pins, GitHub username, Amazon store and suggestion preference. Usage scores are optional and off by default.
+In a regular window, open **Saved shortcuts → Back up & restore**. Choose **Export JSON** to download your shortcuts, servers, pins, GitHub username, Amazon store, service aliases, hidden services and suggestion preference. Usage scores are optional and off by default. Learned search choices stay on this device.
 
 **Keep the file private.** It’s unencrypted and may contain private links and server addresses.
 
@@ -119,20 +121,20 @@ To restore, select **Choose backup** (up to 5 MB) and review the addresses, pins
 
 ## Privacy
 
-Search runs locally against the bundled catalog and your saved shortcuts. pspsps has no browsing history access, analytics or sync.
+Search runs locally against the bundled catalog and your saved shortcuts. See the [privacy policy](PRIVACY.md) for details. pspsps has no browsing history access, analytics or sync.
 
 Opening the palette lets pspsps read the active tab’s URL and title to find relevant shortcuts and suggest a name when saving a page. The keyboard shortcut uses Chrome’s scripting permission to display the palette in an isolated extension frame. pspsps has no persistent access to websites.
 
 <details>
 <summary>Local storage, suggestions and incognito tabs</summary>
 
-With the search field empty, pspsps shows pins first, then pages for the current site and pages you use often. As soon as you type, only your query and current context affect ranking. Private shortcuts appear on unrelated tabs only when pinned or searched for.
+With the search field empty, pspsps shows pins first, then pages for the current site and pages you use often. When two public destinations match the same prefix equally well, repeated choices can break the tie. For example, choose Netflix twice for `net` and it can become the first choice next time. Exact matches, private links, repository context and Amazon store choices take precedence. Private shortcuts appear on unrelated tabs only when pinned or searched for.
 
-Usage scores use destination IDs and fade as you choose other pages. pspsps doesn’t save search text, timestamps or a list of visited URLs. In **Saved shortcuts**, use **Reset usage** to start fresh. Turning off **Suggest frequent pages** clears the scores and stops learning. Both actions keep your pins.
+Scores fade as you make new choices. pspsps remembers destination IDs and, for tied prefixes, the matching term number and prefix length. It doesn’t store raw queries, timestamps or a list of visited URLs. In **Saved shortcuts**, use **Reset usage** to start fresh. Turning off **Suggest frequent pages** clears the scores and stops learning. Both actions keep your pins.
 
 If you allow pspsps in incognito, those tabs share saved shortcuts, pins, GitHub username and the Amazon default with your regular profile. They neither use nor update the scores.
 
-Chrome’s local extension storage holds saved names and URLs, pins, scores, the GitHub username, the Amazon default, a storage version and a flag for the first-run examples. pspsps doesn’t encrypt these records. Delete shortcuts in **Saved shortcuts**. If a record can’t be read, it stays on the device and the list shows a warning.
+Chrome’s local extension storage holds saved names and URLs, aliases, hidden services, pins, scores, the GitHub username, the Amazon default, a storage version and a flag for the first-run examples. pspsps doesn’t encrypt these records. Delete shortcuts in **Saved shortcuts**. If a record can’t be read, it stays on the device and the list shows a warning.
 
 </details>
 
@@ -147,7 +149,7 @@ npm ci
 npm run build
 ```
 
-Load `dist/` as an unpacked extension. Use `npm run dev` to rebuild on changes, then reload the extension in Chrome. Run `npm run zip` to create `pspsps-chrome.zip`.
+Load `dist/` as an unpacked extension. Use `npm run dev` to rebuild on changes, then reload the extension in Chrome. Run `npm run zip` to create `pspsps-chrome.zip` and an identical versioned ZIP.
 
 See [Contributing](CONTRIBUTING.md) to add a destination or run the checks. Report security issues [privately](SECURITY.md).
 

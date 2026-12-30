@@ -1,23 +1,35 @@
 import { marketplaces } from './amazon';
+import type { ServicePreference } from './personalization';
 import type { Candidate, Result } from './resolve';
 
 export type Usage = Record<string, number>;
 export interface Preferences {
   pins: string[];
   usage: Usage | null;
+  choices?: Usage;
+  services?: ServicePreference[];
 }
 
 export function preferences(data: Record<string, unknown>): Preferences {
   const pins = Array.isArray(data.pins)
     ? data.pins.filter((key): key is string => typeof key === 'string')
     : [];
-  const usage: Usage = {};
-  if (data.usage && typeof data.usage === 'object') {
-    for (const [key, count] of Object.entries(data.usage)) {
-      if (typeof count === 'number' && Number.isFinite(count) && count > 0) usage[key] = count;
+  const prefs: Preferences = {
+    pins: [...new Set(pins)],
+    usage: data.usage === null ? null : scores(data.usage),
+  };
+  if (prefs.usage && data.choices) prefs.choices = scores(data.choices);
+  return prefs;
+}
+
+function scores(value: unknown) {
+  const valid: Usage = {};
+  if (value && typeof value === 'object') {
+    for (const [key, count] of Object.entries(value)) {
+      if (typeof count === 'number' && Number.isFinite(count) && count > 0) valid[key] = count;
     }
   }
-  return { pins: [...new Set(pins)], usage: data.usage === null ? null : usage };
+  return valid;
 }
 
 // Fade older choices as new ones are made, without recording times or a navigation log.
