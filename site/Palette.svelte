@@ -64,7 +64,12 @@
     Use the up and down arrows to change the result. Enter previews the address using example
     settings.
   </span>
-  <button class="result" disabled={!result} onclick={() => preview.showModal()}>
+  <button
+    class="result"
+    disabled={!result}
+    aria-haspopup="dialog"
+    onclick={() => preview.showModal()}
+  >
     <span class="logo"><Icon name={result?.service ?? 'search'} /></span>
     <span class="match" aria-live="polite">
       <span>{result?.title ?? 'No shortcut found'} <small>{result?.service ?? ''}</small></span>
@@ -73,7 +78,7 @@
           'Try “yt subscriptions” or browse shortcuts below.'}
       </span>
     </span>
-    <Icon name="enter" />
+    {#if result}<Icon name="enter" />{/if}
   </button>
 </div>
 <div class="examples">
@@ -83,9 +88,14 @@
   {/each}
 </div>
 <dialog bind:this={preview} aria-labelledby="destination">
-  <h2 id="destination">{result?.service} · {result?.title}</h2>
-  <p>{result?.url}</p>
-  <p>This demo uses example settings. In Chrome, pressing Enter opens the page.</p>
+  <div class="destination">
+    <span class="logo"><Icon name={result?.service ?? 'search'} /></span>
+    <h2 id="destination"><small>{result?.service}</small>{result?.title}</h2>
+  </div>
+  <p class="address">
+    {#each result?.url.split(/(?<=[/?&])/) ?? [] as part}{part}<wbr />{/each}
+  </p>
+  <p>This preview uses example settings. With the extension installed, Enter opens the page.</p>
   <form method="dialog"><button>Close preview</button></form>
 </dialog>
 
@@ -132,8 +142,12 @@
     background: #4b365f;
     font-size: max(14px, 1.65cqw);
   }
-  .result:hover {
+  .result:enabled:hover {
     background: #59406e;
+  }
+  .result:disabled {
+    background: #342b44;
+    color: #e8d8f6;
   }
   .match {
     flex: 1;
@@ -176,25 +190,60 @@
     background: #241834;
     color: #fff4ec;
     border: 1px solid #9978af;
-    border-radius: 18px;
-    padding: 24px;
-    width: min(90%, 30rem);
+    border-radius: 1.1em;
+    padding: 1.35em;
+    width: min(92%, 29em);
     text-align: left;
-    font-size: 1rem;
+    font-size: max(1rem, 1.65cqw);
+    box-shadow: 0 1em 4em #10062599;
   }
   dialog::backdrop {
     background: #100625aa;
   }
+  .destination {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+  }
+  .destination .logo {
+    font-size: 1.85em;
+  }
   h2 {
-    font-size: 1.25rem;
+    font-size: 1.28em;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  h2 small {
+    display: block;
+    font-size: 0.65em;
+    color: var(--pale);
+    letter-spacing: normal;
+    margin-bottom: 0.25em;
   }
   p {
     margin: 1em 0;
+    text-wrap: pretty;
     overflow-wrap: anywhere;
   }
-  p:first-of-type,
+  .address {
+    margin-top: 1.35em;
+    background: #190f27;
+    padding: 0.7em 0.85em;
+    border-radius: 0.65em;
+    font-size: 0.93em;
+    color: var(--pale);
+    user-select: all;
+  }
   form button {
-    color: var(--gold);
+    color: #321b3e;
+    background: var(--gold);
+    padding: 0.62em 1.2em;
+    border-radius: 2em;
+    font-size: 0.94em;
+  }
+  form button:hover {
+    background: #ffeba8;
   }
   @media (max-width: 800px) {
     .palette {

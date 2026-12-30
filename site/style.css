@@ -18,7 +18,6 @@
 }
 :root {
   color-scheme: dark;
-  scroll-behavior: smooth;
   --gold: #ffdf8e;
   --pale: #eac8ff;
   color: #fff4ec;
@@ -33,10 +32,14 @@ h2,
 p {
   margin: 0;
 }
+#app {
+  /* Scale the subjects with the controls. The valley continues past both sides. */
+  --stage: min(100vw, clamp(960px, 190svh, 3800px));
+}
 .frame {
   width: 100%;
   container-type: inline-size;
-  max-width: clamp(1440px, 60vw, 1800px);
+  max-width: clamp(1440px, min(76vw, 148svh), 2880px);
   margin: auto;
 }
 section,
@@ -108,18 +111,43 @@ svg {
   background: #1b1427;
   color: white;
 }
-header {
+header,
+aside {
   position: relative;
   isolation: isolate;
-  min-height: 36vw;
   overflow: clip;
 }
+header {
+  background:
+    url('./assets/orbit.svg') center top / calc(3 * var(--stage)) auto no-repeat,
+    radial-gradient(ellipse 52% 72% at 50% 48%, #2c1443aa, transparent),
+    radial-gradient(ellipse 28% 42% at 16% 74%, #b2489647, transparent),
+    radial-gradient(ellipse 30% 44% at 82% 82%, #ee786541, transparent),
+    linear-gradient(#24123b, #381750 52%, #713577 79%, #241032);
+}
 header .frame {
-  /* Match the 16:10 illustration while keeping the controls above the fold. */
-  max-width: min(clamp(960px, 160svh, 2100px), max(1440px, 68vw));
+  max-width: clamp(960px, 160svh, 3200px);
+}
+.landscape {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--stage) * 0.625);
+  pointer-events: none;
+  z-index: -1;
+  background:
+    url('./assets/observatory.svg') center bottom / auto 100% no-repeat,
+    url('./assets/valley.svg') center bottom / auto 100% repeat-x;
+}
+header::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--stage) * 0.08);
+  background: linear-gradient(transparent, #1f1031);
+  z-index: -1;
 }
 .hero {
-  min-height: min(100svh, 62.55vw);
+  min-height: min(100svh, calc(var(--stage) * 0.625));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -226,15 +254,19 @@ header::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: -3;
   pointer-events: none;
-  background:
-    radial-gradient(circle, #ffe4ce70 0.8px, transparent 1.5px) 0 0/131px 107px,
-    radial-gradient(circle, #e3c2ff66 0.5px, transparent 1px) 33px 17px/81px 89px;
-  mask-image: linear-gradient(transparent, #000 6%, #000 85%, transparent);
+  background: url('./assets/stars.svg') center top / clamp(480px, 44vw, 1320px) auto;
 }
 header::before {
-  display: none;
+  mask-image: radial-gradient(
+    ellipse calc(var(--stage) * 0.32) 86% at center,
+    transparent 40%,
+    black 97%
+  );
+}
+main::before {
+  opacity: 0.46;
 }
 main section {
   width: 84%;
@@ -339,24 +371,23 @@ video {
   transform: scaleX(-1);
 }
 aside {
-  position: relative;
-  isolation: isolate;
   margin-top: min(2vw, 32px);
-  min-height: 40vw;
+  min-height: calc(var(--stage) * 0.4);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  background: linear-gradient(transparent, #2d13486b 42%, #602463);
+}
+aside .frame {
+  width: min(100%, var(--stage));
+  margin-bottom: 0;
 }
 .privacy {
-  padding: 0 35% 7cqw 10%;
+  padding: 0 35% calc(var(--stage) * 0.19) 10%;
 }
-aside img {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: auto;
-  z-index: -1;
-  mask-image: linear-gradient(transparent, #000 12%);
+aside .landscape {
+  background:
+    url('./assets/rooftops.svg') center bottom / auto 64% no-repeat,
+    url('./assets/valley.svg') center bottom / auto 84% repeat-x;
 }
 footer {
   background: #180e24;
@@ -373,15 +404,13 @@ footer {
   margin-right: auto;
 }
 @media (max-width: 800px) {
-  .hero {
-    padding: 22px 0 32cqw;
-  }
   header {
-    background: linear-gradient(#291540, transparent 65%);
+    background: linear-gradient(#24123b, #381750 60%, #61286b 87%, #241032);
   }
-  header:before {
-    display: block;
+  .hero {
+    padding: 22px 0 36cqw;
   }
+
   nav {
     gap: clamp(12px, 4.2cqw, 26px);
     font-size: 14px;
@@ -426,6 +455,10 @@ footer {
   h2 {
     font-size: clamp(28px, 6cqw, 34px);
   }
+  #demo p,
+  .privacy p {
+    text-wrap: balance;
+  }
   #demo br {
     display: none;
   }
@@ -435,15 +468,14 @@ footer {
   }
   aside {
     margin-top: 42px;
-    overflow: clip;
   }
   .privacy {
-    padding: 0 7% 38cqw;
+    padding: 0 7% 46cqw;
     text-align: center;
   }
-  aside img {
-    width: 125%;
-    left: -23%;
+  aside .landscape {
+    --stage: 115vw;
+    background-position: calc(50% - 6vw) bottom;
   }
   aside p {
     margin: 14px auto;
@@ -452,13 +484,22 @@ footer {
   .links {
     font-size: 13px;
     padding: 15px;
-    gap: 12px;
+    gap: clamp(6px, 2.5cqw, 12px);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 350px) {
+  .links {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    scroll-behavior: smooth;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {

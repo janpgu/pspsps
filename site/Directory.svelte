@@ -22,6 +22,7 @@
   let returnPage = 0;
   let back = $state<HTMLButtonElement>();
   let grid: HTMLDivElement;
+  let search: HTMLInputElement;
 
   const matches = $derived(
     ordered
@@ -71,6 +72,7 @@
   <div class="filters">
     <label>
       <Icon name="search" /><input
+        bind:this={search}
         type="search"
         placeholder="Search by service or task…"
         aria-label="Search services or tasks"
@@ -78,10 +80,12 @@
         oninput={reset}
       />
     </label>
-    <select aria-label="Category" bind:value={category} onchange={reset}>
-      <option value="">All categories</option>
-      {#each filters as name}<option>{name}</option>{/each}
-    </select>
+    <div class="category">
+      <select aria-label="Category" bind:value={category} onchange={reset}>
+        <option value="">All categories</option>
+        {#each filters as name}<option>{name}</option>{/each}
+      </select>
+    </div>
   </div>
   {#if selected}
     <button class="back" bind:this={back} onclick={close}>← All services / {selected.name}</button>
@@ -110,6 +114,7 @@
             query = '';
             category = '';
             reset();
+            search.focus();
           }}
         >
           Clear filters
@@ -178,7 +183,29 @@
   label:focus-within {
     outline: 2px solid var(--gold);
   }
+  .category {
+    position: relative;
+  }
+  .category::after,
+  .grid > button::after {
+    content: '';
+    width: 0.42em;
+    height: 0.42em;
+    border: solid #cfb3e8;
+    border-width: 0.1em 0.1em 0 0;
+  }
+  .category::after {
+    position: absolute;
+    right: 1em;
+    top: 50%;
+    transform: translateY(-70%) rotate(135deg);
+    pointer-events: none;
+  }
   select {
+    appearance: none;
+    width: 100%;
+    height: 100%;
+    padding-right: 2.8em;
     color: inherit;
     font: inherit;
     cursor: pointer;
@@ -205,18 +232,17 @@
     border-bottom: 1px solid #b38dcc30;
     overflow-wrap: anywhere;
   }
-  .grid > button:after {
-    content: '';
+  .grid > button::after {
     margin-left: auto;
-    width: 0.44em;
-    height: 0.44em;
-    border: solid #cfb3e8;
-    border-width: 1.5px 1.5px 0 0;
     transform: rotate(45deg);
     flex: none;
   }
-  .grid > button:hover {
-    background: #f6cbff0a;
+  .grid > button:is(:hover, :focus-visible) {
+    background: linear-gradient(90deg, transparent, #f6cbff0d, transparent);
+    border-color: #eac8ff73;
+  }
+  .grid > button:is(:hover, :focus-visible)::after {
+    border-color: var(--gold);
   }
   .logo {
     font-size: max(22px, 2.83cqw);
@@ -259,6 +285,10 @@
   .pager button:disabled {
     opacity: 0.42;
   }
+  .pager button:enabled:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
   .contribute {
     margin: 2.8cqw auto 0;
     font-size: max(14px, 1.64cqw);
@@ -271,7 +301,7 @@
     label {
       flex-basis: 100%;
     }
-    select {
+    .category {
       width: 100%;
     }
     .grid {

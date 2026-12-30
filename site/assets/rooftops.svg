@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1440 0 4320 576" fill="#130c19">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#ffb466" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ffbd66" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="slate" x2=".22" y2="1">
+      <stop stop-color="#8f3566"/>
+      <stop offset=".44" stop-color="#752b62"/>
+      <stop offset="1" stop-color="#602058"/>
+    </linearGradient>
+    <linearGradient id="house" x2="0" y2="1">
+      <stop stop-color="#86456a"/>
+      <stop offset="1" stop-color="#351741"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffbf68" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffad5c" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" d="M0-15Q2-2 15 0Q2 2 0 15Q-2 2-15 0Q-2-2 0-15"/>
+    <g id="cottage">
+      <path fill="#341738" d="M-160-2H46V190H-160Z"/>
+      <path fill="url(#house)" d="M-71 0V-97L-15-147 47-90V0Z"/>
+      <path fill="#44204c" d="M-160 0V-97H-58V0Z"/>
+      <path fill="#2b113b" d="M-178-87L-114-166H-13L64-87H44L-15-139-65-87Z"/>
+      <path fill="#622855" d="M-178-96L-114-166H-12L63-94 57-90-12-153-69-96Z"/>
+      <path fill="url(#house)" d="M-110-132V-188H-86V-151Z"/>
+      <path fill="#45204b" d="M-115-192H-81V-183H-115Z"/>
+      <circle cx="-13" cy="-87" r="44" fill="url(#light)"/>
+      <circle cx="-13" cy="-87" r="16" stroke="#351139" stroke-width="3" fill="#ffce72"/>
+      <path d="M-30-87H4M-13-104V-70" stroke="#6b304a" stroke-width="2"/>
+      <path fill="#ffb76a" d="M-13 0V-33a12 12 0 0 1 24 0V0M-108-69H-93V-49H-108Z"/>
+    </g>
+    <g id="bush">
+      <circle r="44"/><circle cx="45" cy="-16" r="40"/><circle cx="90" r="29"/>
+      <path d="M-24 0H107V110H-24Z"/>
+    </g>
+    <path id="tile" d="M0 0V74Q0 89 61 89T122 74V0" fill="url(#slate)" stroke="#341237" stroke-width="3"/>
+    <g id="row">
+      <use href="#tile"/><use href="#tile" x="122"/><use href="#tile" x="244"/><use href="#tile" x="366"/>
+      <use href="#tile" x="488"/><use href="#tile" x="610"/><use href="#tile" x="732"/><use href="#tile" x="854"/>
+    </g>
+  </defs>
+
+  <circle cx="1270" cy="108" r="106" fill="url(#halo)"/>
+  <g fill="#ffda82">
+    <path d="M1262 50A60 60 0 1 1 1216 135A47 47 0 1 0 1262 50"/>
+    <use href="#star" x="1120" y="71"/>
+    <use href="#star" x="1375" y="231"/>
+    <use href="#star" transform="translate(1170 183) scale(.7)"/>
+    <use href="#star" x="84" y="61"/>
+    <use href="#star" transform="translate(-384 262) scale(.7)"/>
+    <use href="#star" transform="translate(1873 214) scale(.88)"/>
+  </g>
+
+  <g opacity=".69">
+    <use href="#cottage" transform="translate(-187 553) scale(.47)"/>
+    <use href="#cottage" transform="translate(-283 532) scale(.38)"/>
+    <use href="#cottage" transform="translate(250 459) scale(.39)"/>
+    <use href="#cottage" transform="translate(330 514) scale(.56)"/>
+    <use href="#cottage" transform="translate(451 493) scale(.41)"/>
+    <use href="#cottage" transform="translate(577 540) scale(.59)"/>
+    <use href="#cottage" transform="translate(902 534) scale(.44)"/>
+    <use href="#cottage" transform="translate(1974 499) scale(.53)"/>
+  </g>
+  <g fill="#37133f">
+    <use href="#bush" x="-233" y="537"/>
+    <use href="#bush" x="96" y="514"/>
+    <use href="#bush" x="222" y="518"/>
+    <use href="#bush" x="375" y="532"/>
+    <use href="#bush" x="513" y="550"/>
+    <use href="#bush" x="663" y="521"/>
+  </g>
+  <use href="#cottage" transform="translate(-68 590) scale(.77)"/>
+  <use href="#cottage" transform="translate(186 594)"/>
+  <use href="#cottage" transform="translate(361 589) scale(.56)"/>
+  <use href="#cottage" transform="translate(470 602) scale(.64)"/>
+  <use href="#cottage" transform="translate(718 602) scale(.78)"/>
+  <g fill="#230d32">
+    <use href="#bush" x="-14" y="505"/>
+    <use href="#bush" x="25" y="568"/>
+    <use href="#bush" x="243" y="570"/>
+    <use href="#bush" transform="translate(380 587) scale(.7)"/>
+    <use href="#bush" x="538" y="571"/>
+    <use href="#bush" x="1770" y="534"/>
+  </g>
+  <path fill="#321432" d="M960 576L1905 280 2188 576Z"/>
+  <path fill="#51214e" d="M1470 576L1905 280 2167 576Z"/>
+  <path fill="#260f31" d="M1510 576L1894 274 1920 274 2213 576H2170L1905 309 1560 576Z"/>
+  <use href="#bush" transform="translate(-305 586) scale(1.46)"/>
+  <use href="#bush" transform="translate(-421 552) scale(1.12)"/>
+  <use href="#bush" transform="translate(1864 546) scale(2.2)"/>
+  <use href="#bush" transform="translate(1738 570) scale(1.44)"/>
+  <g transform="translate(991 438) matrix(1 -.17 -.81 .94 0 0)">
+    <path fill="#361234" d="M-61 0H914V397H-61Z"/>
+    <use href="#row" x="-61" y="300"/>
+    <use href="#row" y="225"/>
+    <use href="#row" x="-61" y="150"/>
+    <use href="#row" y="75"/>
+    <use href="#row" x="-61"/>
+    <path stroke="#b65c81" stroke-width="8" d="M-60 0H914"/>
+  </g>
+
+  <path fill="#702253" d="M1568 589Q1567 431 1733 316Q1624 395 1584 589"/>
+  <path fill="#9e3f73" d="M1671 370Q1631 275 1676 245Q1715 299 1671 370M1683 361Q1728 290 1791 326Q1773 364 1683 361"/>
+  <path fill="#793166" d="M1618 459Q1519 404 1533 341Q1610 350 1618 459M1595 514Q1684 413 1733 452Q1702 516 1595 514"/>
+  <path fill="#592151" d="M1593 537Q1518 577 1445 493Q1526 475 1593 537M1593 575Q1653 519 1696 567L1685 576"/>
+  <!-- Sleeping cat -->
+  <ellipse cx="1164" cy="427" rx="162" ry="33" fill="#311035" opacity=".8" transform="rotate(-8 1164 427)"/>
+  <path fill="#863777" d="M1037 455C956 411 1007 258 1147 294Q1153 271 1196 298Q1216 290 1228 290Q1260 232 1276 258L1283 307 1130 422Z"/>
+  <path d="M1027 449C968 383 1056 270 1150 301L1239 324 1223 427Z"/>
+  <path d="M1149 355C1142 317 1145 288 1160 289Q1174 289 1201 305Q1216 298 1237 296Q1260 241 1276 257Q1293 280 1298 311C1350 362 1305 416 1292 411L1167 431Q1136 406 1149 355Z"/>
+  <path fill="none" stroke="#813572" stroke-width="4" d="M1155 288Q1140 292 1148 352Q1145 363 1147 383"/>
+  <g stroke="#ffe0ad" stroke-width="4.3" stroke-linecap="round" fill="none">
+    <path d="M1192 377C1201 386 1221 384 1227 370M1264 361C1275 370 1291 364 1295 352M1239 384Q1246 392 1250 380Q1258 388 1262 378"/>
+    <path d="M1168 373Q1151 369 1135 376M1170 384Q1150 385 1140 397M1174 394Q1161 401 1153 413M1310 344Q1321 332 1335 329M1314 353Q1327 347 1345 349M1314 364Q1328 364 1341 370"/>
+  </g>
+  <g transform="rotate(-10 1268 423)">
+    <path fill="#48204e" d="M1219 408Q1247 388 1267 409C1284 380 1325 398 1319 424L1230 429Z"/>
+    <path d="M1219 415C1236 394 1272 406 1266 426Q1245 433 1219 426ZM1270 426C1267 400 1319 390 1319 417Q1317 430 1270 426Z"/>
+    <path fill="#39183e" d="M1243 429Q1241 410 1247 429ZM1253 428Q1250 411 1257 427ZM1285 428Q1283 411 1289 428ZM1298 427Q1295 411 1302 427Z"/>
+  </g>
+  <path fill="#592353" d="M1052 421C1116 452 1178 400 1209 408Q1231 411 1228 433L1155 457Z"/>
+  <path d="M1027 449Q1018 435 1020 412L1052 421C1116 458 1179 407 1209 414C1285 431 1158 521 1027 449Z"/>
+  <g fill="#813670">
+    <path d="M1317 600Q1369 504 1464 473Q1375 510 1321 600"/>
+    <path d="M1320 585Q1286 558 1263 572Q1287 580 1320 585M1331 571Q1321 530 1296 527Q1296 554 1331 571M1369 528Q1403 488 1432 511Q1403 535 1369 528M1419 490Q1376 458 1396 433Q1427 451 1419 490M1410 475Q1450 428 1477 454Q1456 479 1410 475"/>
+  </g>
+</svg>

@@ -1,89 +1,108 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
-  import scene from './assets/observatory.webp';
 
   const reduced = new MediaQuery('(prefers-reduced-motion: reduce)');
   const stars = [
-    [25, 15],
-    [72, 9],
-    [22, 38],
+    [23, 21],
+    [73, 9],
+    [20, 34],
     [75, 24],
-    [71, 41],
-    [27, 8],
+    [70, 37],
+    [25, 10],
     [93, 18],
     [15, 17],
   ];
-  let art: HTMLDivElement;
-  let angle = $state(-0.95);
+  let face: SVGGElement;
+  let angle = $state(-2.2);
 
   function follow(event: PointerEvent) {
     if (reduced.current || event.pointerType === 'touch') return;
-    const rect = art.getBoundingClientRect();
-    if (rect.bottom < 0 || event.clientY > rect.bottom) return;
-    const x = event.clientX - rect.left - rect.width * 0.873;
-    const y = event.clientY - rect.top - rect.height * 0.63;
-    // The eyes in the illustration are tilted 22 degrees.
+    const rect = face.getBoundingClientRect();
+    if (rect.bottom < 0) return;
+    const x = event.clientX - (rect.left + rect.width / 2);
+    const y = event.clientY - (rect.top + rect.height / 2);
     angle = Math.atan2(y, x) + (22 * Math.PI) / 180;
   }
 </script>
 
 <svelte:window onpointermove={follow} />
-<div class="art" bind:this={art} aria-hidden="true">
-  <img src={scene} alt="" width="1586" height="992" fetchpriority="high" />
-  {#if !reduced.current}
-    <svg viewBox="0 0 1586 992">
-      <g transform="rotate(-22 1385 625)">
-        {#each [1353, 1416] as x, i}
-          <g transform={'translate(' + x + ' 627) scale(' + (i ? 0.87 : 1) + ')'}>
-            <ellipse rx="31" ry="27" fill="#130e19" />
+<div class="sky" aria-hidden="true">
+  {#each stars as [x, y], i}
+    <i class="spark" style:--x={x + '%'} style:top={y + '%'} style:animation-delay={-i * 0.83 + 's'}
+    ></i>
+  {/each}
+</div>
+<div class="landscape" aria-hidden="true">
+  <svg class="cat" viewBox="0 0 1440 900" fill="#110c19">
+    <defs>
+      <linearGradient id="rim" x2="1" y2="0">
+        <stop stop-color="#99448f" />
+        <stop offset="1" stop-color="#512264" />
+      </linearGradient>
+    </defs>
+    <!-- Tail and back share the same silhouette at the ledge. -->
+    <path
+      d="M1150 718C1090 692 1086 631 1118 585C1136 555 1161 530 1149 515C1138 503 1120 517 1111 530C1096 547 1080 529 1090 512C1113 476 1161 469 1175 501C1197 561 1104 589 1129 672Z"
+    />
+    <path
+      d="M1176 622C1142 638 1119 682 1150 719Q1163 731 1206 732Q1254 735 1294 729C1327 718 1329 666 1301 618Z"
+      fill="url(#rim)"
+    />
+    <path
+      d="M1179 621C1151 649 1136 682 1150 719Q1165 733 1206 733Q1254 735 1294 729C1327 718 1329 666 1301 618Z"
+    />
+    <path
+      d="M1218 670Q1216 664 1221 669Q1239 688 1241 729L1237 728Q1234 704 1218 670ZM1273 670Q1275 664 1277 670Q1279 690 1266 729H1262Q1271 698 1273 670Z"
+      fill="#56245f"
+    />
+    <g fill="#30193c">
+      <path d="M1200 734C1201 715 1236 718 1242 732Q1227 738 1200 734" />
+      <path d="M1265 731C1269 717 1302 714 1302 731Q1285 737 1265 731" fill="#23132e" />
+    </g>
+    <path
+      d="M1214 735Q1210 721 1218 736ZM1224 736Q1222 721 1230 736ZM1280 734Q1279 721 1285 734ZM1291 733Q1291 720 1296 732Z"
+    />
+    <path
+      fill="url(#rim)"
+      d="M1173 623C1165 590 1163 534 1181 523Q1186 518 1214 540Q1228 530 1245 528Q1260 491 1272 494L1298 546L1185 621Z"
+    />
+    <path
+      d="M1176 626C1171 592 1173 527 1184 524Q1187 520 1220 545Q1238 534 1252 533Q1266 491 1273 494Q1281 496 1299 535C1329 561 1336 597 1299 627Q1245 670 1176 626Z"
+    />
+    <g transform="translate(1256 569) rotate(-22)">
+      <g bind:this={face}>
+        {#each [-29, 29] as x, i}
+          <g transform={'translate(' + x + ' 0) scale(' + (i ? 0.89 : 1) + ')'}>
             <g class="iris">
-              <ellipse rx="27" ry="23" fill="#f9ca63" />
-              <circle cx={12 * Math.cos(angle)} cy={9 * Math.sin(angle)} r="13" fill="#100c15" />
+              <ellipse rx="24" ry="21" fill="#ffce64" />
+              <circle cx={10 * Math.cos(angle)} cy={8 * Math.sin(angle)} r="12" />
             </g>
           </g>
         {/each}
       </g>
-    </svg>
-  {/if}
+      <g stroke="#ffe1b4" stroke-width="3.4" fill="none" stroke-linecap="round">
+        <path d="M-8 22Q-7 29 0 24Q7 29 8 22" />
+        <path
+          d="M-66 3Q-79-4-93-2M-65 12Q-80 10-94 15M-64 20Q-78 24-89 33M64 1Q82-4 93-3M64 11Q84 11 94 16M63 20Q81 26 87 34"
+        />
+      </g>
+    </g>
+  </svg>
 </div>
-<div class="sky" aria-hidden="true"></div>
-{#each stars as [x, y], i}
-  <i
-    class="spark"
-    aria-hidden="true"
-    style:--x={x + '%'}
-    style:top={y + '%'}
-    style:animation-delay={-i * 0.83 + 's'}
-  >
-  </i>
-{/each}
 
 <style>
-  .art {
+  .sky {
     position: absolute;
-    inset: auto 0 0;
-    aspect-ratio: 1586/992;
-    pointer-events: none;
-    z-index: -1;
-    mask-image: linear-gradient(black 90%, transparent);
-  }
-  .art svg,
-  .art img {
-    position: absolute;
-    width: 100%;
-    height: 100%;
     inset: 0;
+    width: var(--stage);
+    margin-inline: auto;
+    z-index: -2;
+    pointer-events: none;
   }
-  /* Anchor the stars to the top when a short viewport crops the landscape. */
-  @media (min-width: 801px) {
-    .sky {
-      position: absolute;
-      inset: 0 0 auto;
-      height: clamp(0px, 100% - 32vw, 22vw);
-      background: url('./assets/observatory.webp') center top / 100% auto no-repeat;
-      mask-image: linear-gradient(black 55%, transparent);
-      z-index: -1;
-    }
+  .cat {
+    width: var(--stage);
+    height: 100%;
+    margin-inline: auto;
   }
   .iris {
     animation: blink 7.7s ease infinite;
@@ -93,20 +112,17 @@
     53%,
     56%,
     100% {
-      transform: scaleY(1);
+      clip-path: inset(0) fill-box;
     }
     54.5% {
-      transform: scaleY(0.04);
+      clip-path: inset(48% 0) fill-box;
     }
   }
   i {
-    left: var(--x);
     position: absolute;
-    pointer-events: none;
-    color: var(--gold);
-    font-size: clamp(11px, 1.25vw, 24px);
+    left: var(--x);
+    font-size: clamp(11px, calc(var(--stage) * 0.011), 36px);
     animation: pulse 3.8s ease-in-out infinite alternate;
-    z-index: -1;
   }
   @keyframes pulse {
     0%,
@@ -121,14 +137,14 @@
     }
   }
   @media (max-width: 800px) {
-    .art {
-      mask-image: linear-gradient(transparent, black 38%, black 90%, transparent);
+    i:nth-of-type(n + 5) {
+      display: none;
     }
     i:nth-of-type(even) {
       left: 94%;
     }
     i:nth-of-type(odd) {
-      left: 5%;
+      left: 4%;
     }
   }
 </style>

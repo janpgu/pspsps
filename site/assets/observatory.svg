@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1440 0 4320 900">
+  <defs>
+    <linearGradient id="stone" x2="1" y2=".3">
+      <stop stop-color="#351c4e"/>
+      <stop offset=".5" stop-color="#512959"/>
+      <stop offset="1" stop-color="#74406c"/>
+    </linearGradient>
+    <linearGradient id="dome" x2=".95" y2=".2">
+      <stop stop-color="#291443"/>
+      <stop offset=".64" stop-color="#321853"/>
+      <stop offset="1" stop-color="#422060"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#2a1344"/>
+      <stop offset=".52" stop-color="#4a2463"/>
+      <stop offset="1" stop-color="#955b88"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#dfa69b"/>
+      <stop offset=".32" stop-color="#bd8583"/>
+      <stop offset=".83" stop-color="#a36c7c"/>
+      <stop offset="1" stop-color="#cb9089"/>
+    </linearGradient>
+    <linearGradient id="window" x2="0" y2="1">
+      <stop stop-color="#f8b776"/>
+      <stop offset="1" stop-color="#ffdb8d"/>
+    </linearGradient>
+    <g id="round">
+      <ellipse cx="1" rx="23" ry="25" fill="#532850"/>
+      <ellipse rx="20.5" ry="23" fill="url(#window)"/>
+      <path d="M0-23V23M-21-1L21 1" stroke="#8e4a56" stroke-width="2.25"/>
+    </g>
+    <linearGradient id="cliff" x2=".2" y2="1">
+      <stop stop-color="#522964"/>
+      <stop offset="1" stop-color="#241031"/>
+    </linearGradient>
+    <path id="pine" d="M0 0Q-8 22-18 33L-10 31Q-16 44-27 53L-16 51Q-23 64-34 75L-21 72Q-28 88-40 98Q0 102 40 98Q28 88 21 72L34 75Q23 64 16 51L27 53Q16 44 10 31L18 33Q8 22 0 0"/>
+    <g id="flower" fill="#ffc88e">
+      <ellipse cy="-9" rx="6" ry="8"/>
+      <ellipse cy="-9" rx="6.5" ry="8" transform="rotate(72)"/>
+      <ellipse cy="-9" rx="6" ry="8" transform="rotate(144)"/>
+      <ellipse cy="-9" rx="6" ry="8.5" transform="rotate(216)"/>
+      <ellipse cy="-9" rx="6.5" ry="8" transform="rotate(288)"/>
+      <circle r="4" fill="#582650"/>
+    </g>
+    <g id="fern" fill="#8e537e">
+      <path d="M0 0Q10-68 57-114Q15-66 3 0"/>
+      <path d="M12-39Q-9-53-1-76Q20-63 12-39M20-59Q44-86 63-76Q55-57 20-59M32-79Q20-104 34-117Q46-95 32-79M45-98Q46-123 68-135Q72-112 45-98"/>
+    </g>
+  </defs>
+
+  <g fill="#291139">
+    <use href="#pine" transform="translate(-152 465) scale(2.6)"/>
+    <use href="#pine" transform="translate(-73 513) scale(2)"/>
+    <use href="#pine" transform="translate(16 520) scale(1.75)"/>
+    <use href="#pine" transform="translate(262 641) scale(.83)"/>
+    <use href="#pine" transform="translate(304 644) scale(.91)"/>
+    <use href="#pine" transform="translate(344 672) scale(.73)"/>
+  </g>
+
+  <path fill="url(#stone)" d="M57 558H244L246 705H57Z"/>
+  <path fill="#cb8a9f" opacity=".27" d="M148 578Q195 557 244 574L246 704H148Z"/>
+  <path fill="#27143c" d="M60 551C64 493 92 450 145 450C206 450 242 492 240 554Z"/>
+  <path fill="#522964" d="M145 450C210 450 242 504 240 554H222C228 500 194 455 145 450Z"/>
+  <path fill="none" stroke="#764176" stroke-width="3" d="M134 451C204 453 232 502 229 550"/>
+  <path fill="url(#window)" d="M162 486C194 486 211 522 199 548H155Z"/>
+
+  <!-- The telescope sits inside the opening, behind the front shell. -->
+  <g transform="translate(246 462) rotate(-37)">
+    <path fill="url(#brass)" d="M-89-8H-47V9H-89Z"/>
+    <path fill="url(#brass)" d="M-55-11L-8-13V13L-55 11Q-62 0-55-11Z"/>
+    <path fill="#623660" d="M-55-12Q-60 0-55 12L-50 11Q-56 0-50-11Z"/>
+    <path fill="#462253" d="M-10-15Q-18 0-10 15L0 18V-18Z"/>
+    <ellipse rx="9.5" ry="18.5" fill="#77436e"/>
+    <ellipse rx="8.5" ry="17" fill="#3c1a4a"/>
+    <ellipse cx="1" rx="6.1" ry="14.3" fill="url(#window)"/>
+  </g>
+  <path fill="url(#dome)" d="M60 551C59 497 95 460 132 456C176 452 193 501 189 548Z"/>
+  <path fill="#27123e" d="M89 546Q94 484 131 458Q103 466 91 509ZM151 546Q151 485 134 458Q154 476 151 546Z"/>
+  <path fill="url(#rim)" d="M87 546C88 509 102 469 130 458C101 475 91 517 91 546Z"/>
+  <path fill="#5b2e68" d="M115 458C120 440 165 447 181 485Q193 509 190 548H179C183 506 164 457 116 458Z"/>
+  <path fill="#975680" d="M118 454C135 440 171 460 182 488Q155 446 118 454Z"/>
+  <path fill="#291440" d="M48 559Q144 539 253 561L247 574Q142 560 57 572L48 567Z"/>
+  <path fill="url(#rim)" d="M48 557Q48 552 55 551C102 541 194 541 247 553Q254 554 253 559V568C203 554 109 555 49 565Z"/>
+  <path fill="#c5869c" opacity=".3" d="M62 551Q143 535 244 553Q151 541 62 551Z"/>
+
+  <use href="#round" x="194" y="607"/>
+  <path fill="#59305c" d="M194 704V669C194 640 232 638 232 669V704Z"/>
+  <path fill="url(#window)" d="M203 704V669C203 646 227 644 227 669V704Z"/>
+  <path fill="url(#stone)" d="M16 619H143V705H16Z"/>
+  <path fill="#2b143f" d="M9 617L30 595H113L147 622V629L39 625 9 628Z"/>
+  <path fill="#3b1a55" d="M9 616L30 593 111 595Q117 595 123 600L147 620V624L40 618 9 621Z"/>
+  <path fill="#51245f" d="M9 616L30 593 40 618 9 621Z"/>
+  <use href="#round" transform="translate(64 653) scale(.67 .64)"/>
+  <use href="#round" transform="translate(111 655) scale(.65 .63)"/>
+  <path fill="#291439" d="M0 656Q12 648 18 660Q23 633 38 672V694H0ZM106 699Q114 678 131 691C125 665 154 661 154 690Q169 679 170 699L194 726Z"/>
+
+  <!-- Ledges -->
+  <path fill="url(#cliff)" d="M-318 900L-169 737-90 659 90 691 176 702 246 699 330 711 409 810 552 900Z"/>
+  <path fill="#80446f" d="M-90 659L90 691 176 702 246 699 330 711 272 722 205 701 105 705Z"/>
+  <path fill="#633166" d="M273 722L330 711 409 810 358 778Z"/>
+  <path fill="#341842" d="M106 704L203 701 265 787 345 850 197 802Z"/>
+  <path fill="#2a1239" d="M-93 657L4 680 57 770-183 743Z"/>
+  <path fill="url(#cliff)" d="M888 900L1002 797 1069 788 1105 727 1260 720 1480 687 1700 824 1756 900Z"/>
+  <path fill="#804472" d="M1105 727L1260 720 1480 687 1449 707 1338 736 1190 745 1083 767Z"/>
+  <path fill="#623563" d="M1083 767L1190 745 1146 786 1060 820 969 835 1002 797 1069 788Z"/>
+  <path fill="#341844" d="M1338 736L1449 707 1417 768 1304 841 1228 850Z"/>
+  <path fill="#2b123b" d="M1177 794L1261 760 1189 842 1077 868Z"/>
+  <ellipse cx="1243" cy="730" rx="117" ry="9" fill="#241030" opacity=".55"/>
+  <g fill="#1e0e30">
+    <use href="#pine" transform="translate(-65 570) scale(3.4)"/>
+    <use href="#pine" transform="translate(7 699) scale(2.1)"/>
+    <use href="#pine" transform="translate(69 677) scale(2.35)"/>
+    <use href="#pine" transform="translate(156 744) scale(1.64)"/>
+    <use href="#pine" transform="translate(208 773) scale(1.48)"/>
+    <use href="#pine" transform="translate(296 805) scale(1.2)"/>
+    <use href="#pine" transform="translate(1577 571) scale(3.4)"/>
+    <use href="#pine" transform="translate(1498 688) scale(2.38)"/>
+    <use href="#pine" transform="translate(1448 750) scale(1.55)"/>
+  </g>
+  <use href="#fern" transform="translate(1373 769) scale(1.1)"/>
+  <use href="#fern" transform="translate(1394 843) scale(-.68 .68) rotate(-20)"/>
+  <use href="#fern" transform="translate(1310 876) scale(.82) rotate(-12)"/>
+  <use href="#fern" transform="translate(1191 895) scale(-.64 .64)"/>
+  <use href="#fern" transform="translate(981 870) scale(.78)"/>
+  <path d="M1372 790Q1380 742 1356 708M978 899Q982 850 958 825M1220 900Q1230 842 1252 831M1297 900Q1305 824 1333 786" fill="none" stroke="#92507b" stroke-width="3"/>
+  <use href="#flower" x="1356" y="708"/>
+  <use href="#flower" transform="translate(1333 786) rotate(25) scale(1.1)"/>
+  <use href="#flower" transform="translate(1031 757) rotate(18) scale(.87)"/>
+  <use href="#flower" transform="translate(958 825) rotate(-24)"/>
+  <use href="#flower" transform="translate(1252 831) scale(.65)"/>
+</svg>
