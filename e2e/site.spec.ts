@@ -164,6 +164,25 @@ test('keep the hero in view and the landscape in proportion on desktop', async (
   }
 });
 
+test('scale back the ultrawide foreground and cap its size on tall displays', async ({ page }) => {
+  const measure = async (width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    return page.evaluate(() => ({
+      palette: document.querySelector('.palette')!.getBoundingClientRect().width,
+      cat: document.querySelector('header .cat')!.getBoundingClientRect().width,
+    }));
+  };
+
+  const desktop = await measure(2600, 1300);
+  const wide = await measure(5120, 1300);
+  expect(wide.palette / desktop.palette).toBeCloseTo(0.8, 2);
+  expect(wide.cat / desktop.cat).toBeCloseTo(0.86, 2);
+
+  const capped = await measure(7680, 2000);
+  expect(await measure(7680, 2160)).toEqual(capped);
+  await expect(page.locator('header')).toHaveCSS('height', '2160px');
+});
+
 test('keep the mobile controls above the scenery without overflowing', async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
   for (const width of [320, 390, 600, 800]) {

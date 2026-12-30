@@ -33,8 +33,10 @@ p {
   margin: 0;
 }
 #app {
-  /* Scale the subjects with the controls. The valley continues past both sides. */
-  --stage: min(100vw, clamp(960px, 190svh, 3800px));
+  /* Ease the foreground back as the viewport widens from 2.1:1 to 2.6:1. */
+  --scale-height: min(100svh, 2000px);
+  --panorama: clamp(0px, (100vw - 210svh) * 2, var(--scale-height));
+  --stage: min(100vw, max(960px, var(--scale-height) * 1.9 - var(--panorama) * 0.26));
 }
 .frame {
   width: 100%;
@@ -126,7 +128,7 @@ header {
     linear-gradient(#24123b, #381750 52%, #713577 79%, #241032);
 }
 header .frame {
-  max-width: clamp(960px, 160svh, 3200px);
+  max-width: max(960px, var(--scale-height) * 1.6 - var(--panorama) * 0.32);
 }
 .landscape {
   position: absolute;
@@ -147,7 +149,7 @@ header::after {
   z-index: -1;
 }
 .hero {
-  min-height: min(100svh, calc(var(--stage) * 0.625));
+  min-height: min(100svh, 62.5vw, 2375px);
   display: flex;
   flex-direction: column;
   justify-content: center;
