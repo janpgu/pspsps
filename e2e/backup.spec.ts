@@ -278,27 +278,27 @@ test('only an explicitly confirmed reset can erase the same unreadable snapshot'
     const { recovery: revision } = await page.evaluate(() =>
       chrome.runtime.sendMessage({ type: 'pspsps:read' }),
     );
-    const reset = () =>
+    const reset = (confirmed = true) =>
       page.evaluate(
-        (revision) =>
+        (request) =>
           chrome.runtime.sendMessage({
             type: 'pspsps:recover',
-            request: { action: 'erase', revision, confirmed: true },
+            request,
           }),
-        revision,
+        { action: 'erase', revision, confirmed },
       );
     expect((await reset()).error).toContain('regular pspsps tab');
     await page.goto(root + 'explore.html#recover');
     const stored = () => page.evaluate(() => chrome.storage.local.get(null));
     const start = page.getByRole('button', { name: 'Reset saved data' });
     const erase = page.getByRole('button', { name: 'Erase saved data' });
-    await page
-      .locator('input[type=file]')
-      .setInputFiles({
-        name: 'invalid.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from('{}'),
-      });
+    expect((await reset(false)).error).toContain('confirm');
+    expect(await stored()).toEqual(damaged);
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'invalid.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{}'),
+    });
     await expect(page.getByRole('alert')).toBeVisible();
     await start.click();
     await expect(erase).toBeDisabled();
