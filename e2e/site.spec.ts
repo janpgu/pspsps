@@ -109,7 +109,8 @@ test('respect reduced motion and keep the preview readable across screen sizes',
     }));
     expect(dimensions.contentWidth).toBe(dimensions.width);
     expect(dimensions.height).toBeLessThan(height);
-    expect(dimensions.width).toBeGreaterThan(Math.min(width, height) * 0.5);
+    expect(dimensions.width).toBeGreaterThanOrEqual(Math.min(width * 0.88, 500));
+    expect(dimensions.width).toBeLessThanOrEqual(540);
   }
   await page.getByRole('button', { name: 'Close preview' }).click();
   await expect(input).toBeFocused();
@@ -193,23 +194,66 @@ test('keep the hero in view and the landscape in proportion on desktop', async (
   }
 });
 
-test('scale back the ultrawide foreground and cap its size on tall displays', async ({ page }) => {
+test('cap the desktop artwork and controls on large screens', async ({ page }) => {
+  await page.evaluate(() => document.fonts.ready);
   const measure = async (width: number, height: number) => {
     await page.setViewportSize({ width, height });
     return page.evaluate(() => ({
       palette: document.querySelector('.palette')!.getBoundingClientRect().width,
       cat: document.querySelector('header .cat')!.getBoundingClientRect().width,
+      hero: document.querySelector('header')!.getBoundingClientRect().height,
+      directory: document.querySelector('#shortcuts')!.getBoundingClientRect().width,
     }));
   };
 
-  const desktop = await measure(2600, 1300);
-  const wide = await measure(5120, 1300);
-  expect(wide.palette / desktop.palette).toBeCloseTo(0.8, 2);
-  expect(wide.cat / desktop.cat).toBeCloseTo(0.86, 2);
+  const desktop = await measure(1920, 975);
+  expect(desktop.palette).toBeGreaterThanOrEqual(480);
+  expect(desktop.palette).toBeLessThanOrEqual(520);
+  expect(desktop.hero).toBeLessThanOrEqual(900);
+  expect(await measure(2560, 1300)).toEqual(desktop);
+  expect(await measure(5120, 1300)).toEqual(desktop);
+  expect(await measure(7680, 2160)).toEqual(desktop);
+});
 
-  const capped = await measure(7680, 2000);
-  expect(await measure(7680, 2160)).toEqual(capped);
-  await expect(page.locator('header')).toHaveCSS('height', '2160px');
+test('keep desktop text sizes stable as browser zoom reduces the CSS viewport', async ({
+  page,
+}) => {
+  const fontSizes = () =>
+    page.evaluate(() =>
+      [
+        'nav',
+        'h1',
+        '.intro',
+        '.palette input',
+        '.result',
+        '.install',
+        '#demo p',
+        '.grid button',
+        '.privacy p',
+      ].map((selector) => getComputedStyle(document.querySelector(selector)!).fontSize),
+    );
+  await page.setViewportSize({ width: 1920, height: 975 });
+  const initial = await fontSizes();
+  for (const zoom of [1.1, 1.25, 1.5, 1.75, 2]) {
+    const width = Math.floor(1920 / zoom);
+    await page.setViewportSize({ width, height: Math.floor(975 / zoom) });
+    expect(await fontSizes(), `${zoom * 100}%`).toEqual(initial);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('bring the whole palette into view on short windows', async ({ page }) => {
+  await page.setViewportSize({ width: 384, height: 195 });
+  const palette = page.locator('.palette');
+  await page.getByRole('button', { name: 'Try it' }).click();
+  await expect(palette).toBeInViewport({ ratio: 1 });
+  await page.locator('.grid').getByRole('button', { name: /Gmail/ }).click();
+  await page
+    .locator('.grid')
+    .getByRole('button', { name: /Filters/ })
+    .click();
+  await expect(page.getByRole('textbox')).toBeFocused();
+  await expect(palette).toBeInViewport({ ratio: 1 });
 });
 
 test('keep the mobile controls above the scenery without overflowing', async ({ page }) => {

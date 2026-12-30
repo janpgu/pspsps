@@ -33,15 +33,12 @@ p {
   margin: 0;
 }
 #app {
-  /* Ease the foreground back as the viewport widens from 2.1:1 to 2.6:1. */
-  --scale-height: min(100svh, 2000px);
-  --panorama: clamp(0px, (100vw - 210svh) * 2, var(--scale-height));
-  --stage: min(100vw, max(960px, var(--scale-height) * 1.9 - var(--panorama) * 0.26));
+  --stage: min(100vw, max(72rem, 175svh), 96rem);
 }
 .frame {
   width: 100%;
   container-type: inline-size;
-  max-width: clamp(1440px, min(76vw, 148svh), 2880px);
+  max-width: 72rem;
   margin: auto;
 }
 section,
@@ -49,7 +46,7 @@ section,
 .privacy,
 .links {
   font:
-    600 max(16px, 1.8cqw)/1.5 Nunito,
+    600 1.125rem/1.5 Nunito,
     sans-serif;
 }
 a,
@@ -127,9 +124,6 @@ header {
     radial-gradient(ellipse 30% 44% at 82% 82%, #ee786541, transparent),
     linear-gradient(#24123b, #381750 52%, #713577 79%, #241032);
 }
-header .frame {
-  max-width: max(960px, var(--scale-height) * 1.6 - var(--panorama) * 0.32);
-}
 .landscape {
   position: absolute;
   inset: auto 0 0;
@@ -149,12 +143,12 @@ header::after {
   z-index: -1;
 }
 .hero {
-  min-height: min(100svh, 62.5vw, 2375px);
+  min-height: min(100svh, 62.5vw, 54rem);
   display: flex;
   flex-direction: column;
   justify-content: center;
   text-align: center;
-  padding: 3.25cqw 0 4cqw;
+  padding: 2.5cqw 0 3cqw;
 }
 nav,
 nav a,
@@ -167,7 +161,7 @@ nav a,
 nav {
   justify-content: center;
   gap: 3.4cqw;
-  font-size: max(14px, 1.55cqw);
+  font-size: 1rem;
   color: #f6e8fa;
 }
 nav a {
@@ -176,7 +170,7 @@ nav a {
 h1,
 .brand {
   font:
-    700 10.1cqw/0.96 Fredoka,
+    700 7.25rem/0.96 Fredoka,
     sans-serif;
   transform: skew(-6deg);
   color: var(--pale);
@@ -189,7 +183,7 @@ h1 {
 .motto,
 h2 em {
   font:
-    700 4.2cqw/1 Caveat,
+    700 2.875rem/1 Caveat,
     cursive;
   color: #ffe397;
   transform: rotate(-1.5deg);
@@ -198,7 +192,7 @@ h2 em {
   margin-top: 1.75cqw;
 }
 .intro {
-  font-size: max(16px, 1.86cqw);
+  font-size: 1.25rem;
   margin-top: 1.7cqw;
   line-height: 1.38;
 }
@@ -225,8 +219,8 @@ h2 em {
   font-size: 1.23em;
 }
 .benefits {
-  margin-top: 1.25cqw;
-  font-size: max(13px, 1.5cqw);
+  margin-top: 1.15cqw;
+  font-size: 0.9375rem;
   font-weight: 700;
   text-shadow: 0 1px 5px #1e0a2e;
 }
@@ -271,7 +265,7 @@ main section {
   margin: auto;
 }
 h2 {
-  font-size: 3.85cqw;
+  font-size: 2.625rem;
   font-weight: 950;
   line-height: 1.13;
   letter-spacing: -0.045em;
@@ -304,7 +298,7 @@ p kbd {
 main a,
 .watch {
   color: var(--gold);
-  font-size: max(14px, 1.7cqw);
+  font-size: 1.0625rem;
 }
 main a:hover,
 .watch:hover {
@@ -369,7 +363,7 @@ video {
   transform: scaleX(-1);
 }
 aside {
-  margin-top: min(2vw, 32px);
+  margin-top: 4rem;
   min-height: calc(var(--stage) * 0.4);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -394,11 +388,11 @@ footer {
   justify-content: space-between;
   gap: 2cqw;
   padding: 2.3cqw 7.5cqw;
-  font-size: max(14px, 1.48cqw);
+  font-size: 1rem;
   color: #ead8ef;
 }
 .brand {
-  font-size: max(21px, 2.9cqw);
+  font-size: 2rem;
   margin-right: auto;
 }
 @media (max-width: 800px) {
@@ -411,18 +405,19 @@ footer {
 
   nav {
     gap: clamp(12px, 4.2cqw, 26px);
-    font-size: 14px;
+    flex-wrap: wrap;
   }
   h1 {
-    font-size: clamp(68px, 18cqw, 95px);
+    font-size: min(20cqw, 7.25rem);
     margin-top: 18px;
   }
   .motto {
-    font-size: clamp(30px, 7cqw, 39px);
+    font-size: min(8.5cqw, 2.875rem);
     margin-top: 13px;
   }
   .intro {
-    font-size: clamp(14px, 3.8cqw, 17px);
+    padding-inline: 7%;
+    text-wrap: balance;
     margin-top: 17px;
   }
   .install {
@@ -430,7 +425,6 @@ footer {
   }
   .benefits {
     margin-top: 14px;
-    font-size: clamp(11px, 2.95cqw, 14px);
   }
   main section {
     width: 88%;
@@ -444,14 +438,13 @@ footer {
   }
   #demo p,
   aside p {
-    font-size: 15px;
     margin: 14px 0 10px;
   }
   .watch {
     margin: auto;
   }
   h2 {
-    font-size: clamp(28px, 6cqw, 34px);
+    font-size: 2.25rem;
   }
   #demo p,
   .privacy p {
@@ -480,16 +473,29 @@ footer {
     max-width: 390px;
   }
   .links {
-    font-size: 13px;
-    padding: 15px;
+    flex-wrap: wrap;
+    font-size: 0.8125rem;
+    padding: 15px 8px;
     gap: clamp(6px, 2.5cqw, 12px);
     white-space: nowrap;
   }
+  .brand {
+    font-size: 1.375rem;
+  }
 }
-@media (max-width: 350px) {
-  .links {
-    padding-inline: 8px;
-    font-size: 12px;
+@media (max-width: 480px) {
+  nav {
+    font-size: 0.875rem;
+  }
+  .intro {
+    font-size: 1.0625rem;
+  }
+  h2 {
+    font-size: 2rem;
+  }
+  section,
+  .privacy {
+    font-size: 1rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -528,9 +534,4 @@ a[href^='https']:not(.install)::after {
   height: 0.68em;
   margin-left: 0.3em;
   clip-path: polygon(15% 0, 100% 0, 100% 85%, 84% 85%, 84% 28%, 12% 100%, 0 88%, 72% 16%, 15% 16%);
-}
-@media (min-width: 801px) and (max-width: 875px) {
-  .hero {
-    padding-bottom: 2cqw;
-  }
 }
