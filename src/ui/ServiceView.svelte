@@ -10,6 +10,8 @@
     page,
     saved,
     defaultMarket,
+    username,
+    profile,
     pins,
     togglePin,
     setup,
@@ -22,6 +24,8 @@
     page?: URL;
     saved: Shortcut[];
     defaultMarket: string;
+    username: string;
+    profile: () => void;
     pins: string[];
     togglePin: (key: string) => Promise<void>;
     setup: () => void;
@@ -47,7 +51,7 @@
     (buttons[next] ?? input).focus();
   }
   let input: HTMLInputElement;
-  const details = $derived(serviceDetails(service, saved, defaultMarket, page, choice));
+  const details = $derived(serviceDetails(service, saved, defaultMarket, page, choice, username));
   const filtered = $derived(shortcuts(service, filter));
   const rows = $derived(
     details.rows
@@ -139,7 +143,9 @@
           <span class="phrase">{command}</span>
           {#if result}<Icon name="enter" size={14} />{/if}
         </button>
-        {#if result}
+        {#if !result && destination.context === 'profile'}
+          <button class="primary" onclick={profile}>Set up profile</button>
+        {:else if result}
           <button
             class={{ icon: true, pinned }}
             aria-label={(pinned ? 'Unpin ' : 'Pin ') + destination.name}

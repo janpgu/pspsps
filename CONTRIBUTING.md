@@ -14,7 +14,7 @@ Find the service in `registry/`. For example, this entry in `registry/github.yam
 
 - Keep IDs stable. Pins and usage scores refer to them.
 - Use the shortest direct path that works in a fresh tab. Omit tracking parameters, private hostnames, tokens and account identifiers. Link to a management page for account changes.
-- Use `context: repository` for GitHub or `context: mailbox` with `/mail/u/{account}/` for Gmail. Fixed links need no context.
+- Use `context: repository` for GitHub repository pages, `context: profile` with `/{username}` for the saved GitHub profile, or `context: mailbox` with `/mail/u/{account}/` for Gmail. Fixed links need no context.
 - Register public HTTPS origins in `scripts/registry.ts`. For a self-hosted app, use `origin: server` and add its ID to `serverIds` in `src/core/types.ts`. Users supply the base URL.
 - Add a query and expected URL in `tests/search.test.ts`. Update the catalog totals in `tests/registry.test.ts` when adding or removing entries.
 

@@ -20,7 +20,7 @@ test('examples preview a search, Explore filters the local catalog and shares pi
     const root = 'chrome-extension://' + id + '/';
     await popup.goto(root + 'index.html');
     const field = popup.getByRole('combobox');
-    await expect(popup.getByText('Explore all 191', { exact: false })).toBeVisible();
+    await expect(popup.getByText('Explore all 192', { exact: false })).toBeVisible();
     await popup.getByRole('button', { name: 'yt subscriptions' }).click();
     await expect(field).toBeFocused();
     await expect(field).toHaveValue('yt subscriptions');

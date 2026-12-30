@@ -353,7 +353,7 @@ it('finds every destination by service and title', () => {
     service,
     url: 'https://nas.example/' + service + '/',
   }));
-  const lookup = createSearch(catalog, page, saved, 'de');
+  const lookup = createSearch(catalog, page, saved, 'de', undefined, 'octocat');
   for (const service of catalog.services) {
     for (const destination of service.destinations) {
       const query = service.name + ' ' + destination.name;
@@ -371,5 +371,21 @@ it.each(['portainer', 'proxmox', 'home assistant'])(
     const match = search(query);
     expect(match.server).toBeDefined();
     expect(match.results).toHaveLength(0);
+  },
+);
+
+it.each(['gh profile', 'github profile', 'gh me', 'my github profile'])(
+  'resolves %s to the saved handle, independent of the current owner',
+  (query) => {
+    const missing = createSearch(catalog, page, [])(query);
+    expect(missing.missingProfile).toBe(true);
+    expect(missing.results).toEqual([]);
+    const search = createSearch(catalog, page, [], undefined, undefined, 'octocat');
+    expect(search(query).results[0]).toMatchObject({
+      key: 'github:profile',
+      url: 'https://github.com/octocat',
+      private: true,
+    });
+    expect(search(query).ambiguous).toBe(false);
   },
 );

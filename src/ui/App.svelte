@@ -8,6 +8,9 @@
   import { marketplaces } from '../core/amazon';
   import type { Service, Shortcut } from '../core/types';
   import { repository } from '../core/urls';
+  import Backup from './Backup.svelte';
+  import Profile from './Profile.svelte';
+  import type { Restore } from '../storage';
   import Palette from './Palette.svelte';
   import Editor from './Editor.svelte';
   import Icon from './Icon.svelte';
@@ -18,16 +21,22 @@
   const busy = $derived(library.busy);
   const error = $derived(library.error);
   let service = $state.raw<Service>();
-  let taught = $state('');
+  let notice = $state('');
   let blink = $state(false);
-  const { saved, defaultMarket, prefs, unavailable } = $derived(library.settings);
+  const { saved, defaultMarket, prefs, unavailable, username } = $derived(library.settings);
   const apps = $derived(data.catalog.services.filter((service) => service.origin === 'server'));
   let setup = $state.raw<Service>();
   let query = $state('');
-  let mode = $state<'search' | 'manage' | 'edit'>('search');
+  let mode = $state<'search' | 'manage' | 'edit' | 'backup' | 'profile'>('search');
   let from = $state<'search' | 'manage'>('search');
   let draft = $state.raw<Shortcut>();
   let deleting = $state('');
+  const titles = $derived({
+    backup: 'Back up & restore',
+    profile: 'GitHub profile',
+    manage: 'Saved shortcuts',
+    edit: draft ? 'Edit shortcut' : 'Teach pspsps',
+  });
 
   let learning: HTMLInputElement | undefined = $state();
   let backButton = $state<HTMLButtonElement>();
@@ -43,10 +52,31 @@
   function show(next: 'manage' | 'search') {
     deleting = '';
     library.clearError();
-    taught = '';
+    notice = '';
     blink = false;
     mode = next;
     if (next === 'manage') void tick().then(() => backButton?.focus());
+  }
+  function profile() {
+    from = mode === 'manage' ? 'manage' : 'search';
+    deleting = '';
+    library.clearError();
+    mode = 'profile';
+  }
+  function saveProfile(value: string) {
+    void run(async () => {
+      await change({ kind: 'profile', username: value });
+      show(from);
+      blink = true;
+    });
+  }
+  function restore(request: Restore) {
+    void run(async () => {
+      await change(request);
+      show('manage');
+      blink = true;
+      notice = 'Backup restored.';
+    });
   }
   function edit(item?: Shortcut, site?: Service) {
     deleting = '';
@@ -54,7 +84,7 @@
     from = mode === 'manage' ? 'manage' : 'search';
     draft = item;
     library.clearError();
-    taught = '';
+    notice = '';
     blink = false;
     mode = 'edit';
   }
@@ -64,7 +94,8 @@
       service = undefined;
       library.clearError();
     } else if (mode === 'search') dismiss();
-    else show(mode === 'edit' ? from : 'search');
+    else if (mode === 'backup') show('manage');
+    else show(mode === 'edit' || mode === 'profile' ? from : 'search');
   }
   function keydown(event: KeyboardEvent) {
     if (event.key === 'Escape' && !event.isComposing) {
@@ -82,7 +113,8 @@
       await change({ kind: 'save', item });
       show(service || (setup && item.kind === 'server') ? 'search' : 'manage');
       blink = true;
-      if (!draft && item.kind === 'link') taught = item.name.trim().replace(/\s+/g, ' ');
+      if (!draft && item.kind === 'link')
+        notice = 'Try typing “' + item.name.trim().replace(/\s+/g, ' ') + '” from any tab.';
     });
   }
   function cancelDelete() {
@@ -106,6 +138,8 @@
 <svelte:window onkeydown={keydown} />
 {#if mode === 'manage'}
   <Midnight full {blink} />
+{:else if mode === 'backup'}
+  <Midnight {blink} />
 {/if}
 {#if mode === 'search' && service}
   <Midnight {blink} />
@@ -114,6 +148,8 @@
     page={data.page}
     {saved}
     {defaultMarket}
+    {username}
+    {profile}
     pins={prefs.pins}
     {togglePin}
     {open}
@@ -131,6 +167,8 @@
     page={data.page}
     {saved}
     {defaultMarket}
+    {username}
+    {profile}
     {prefs}
     {togglePin}
     bind:query
@@ -148,14 +186,18 @@
     <button class="icon" bind:this={backButton} aria-label="Back" onclick={back}>
       <Icon name="back" />
     </button>
-    <h1>{mode === 'manage' ? 'Saved shortcuts' : draft ? 'Edit shortcut' : 'Teach pspsps'}</h1>
+    <h1>{titles[mode]}</h1>
     {#if mode === 'manage'}<button class="primary" onclick={() => edit()}>Add shortcut</button>{/if}
   </header>
-  {#if mode === 'edit'}
+  {#if mode === 'backup'}
+    <Backup settings={library.settings} catalog={data.catalog} {busy} {restore} bind:blink />
+  {:else if mode === 'profile'}
+    <Profile {username} {busy} save={saveProfile} />
+  {:else if mode === 'edit'}
     <Editor title={data.title} {apps} {setup} {draft} {project} page={data.page} {save} {busy} />
   {:else}
     <section class="saved" aria-label="Saved shortcuts">
-      {#if taught}<p class="taught" role="status">Try typing “{taught}” from any tab.</p>{/if}
+      {#if notice}<p class="confirmation" role="status">{notice}</p>{/if}
       {#if unavailable}
         <p class="warning" role="status">
           {unavailable}
@@ -189,6 +231,11 @@
         <p class="empty">Save a page, GitHub repository or server to open it by name.</p>
       {/each}
     </section>
+    <div class="market">
+      GitHub profile<button title="Edit GitHub profile" onclick={profile}>
+        {username ? '@' + username : 'Set up'}
+      </button>
+    </div>
     <label class="market">
       Amazon default
       <select
@@ -239,7 +286,19 @@
       </div>
     {/if}
     <footer>
-      <span>Saved on this device</span><button onclick={() => run(openShortcuts)}>
+      {#if !data.incognito}<button
+          onclick={() => {
+            blink = false;
+            deleting = '';
+            library.clearError();
+            mode = 'backup';
+            void tick().then(() => backButton?.focus());
+          }}
+        >
+          Back up &amp; restore
+        </button>{:else}<span>Saved on this device</span>{/if}<button
+        onclick={() => run(openShortcuts)}
+      >
         {data.binding || 'Assign shortcut'}
       </button>
     </footer>

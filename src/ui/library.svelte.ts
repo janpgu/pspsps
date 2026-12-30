@@ -1,5 +1,5 @@
 import { onMount } from 'svelte';
-import { readSettings, updateSettings, type Change } from '../storage';
+import { readSettings, updateSettings, type Change, type Restore } from '../storage';
 
 export function useLibrary({
   settings: initial,
@@ -44,7 +44,7 @@ export function useLibrary({
     }
   }
 
-  async function change(action: Change) {
+  async function change(action: Change | Restore) {
     await updateSettings(action);
     await refresh();
   }

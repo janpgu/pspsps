@@ -12,6 +12,8 @@
     page,
     saved,
     defaultMarket,
+    username,
+    profile,
     prefs,
     togglePin,
     setup,
@@ -28,6 +30,8 @@
     page?: URL;
     saved: Shortcut[];
     defaultMarket: string;
+    username: string;
+    profile: () => void;
     prefs: Preferences;
     togglePin: (key: string) => Promise<void>;
     setup: (service: Service) => void;
@@ -44,7 +48,7 @@
   const modifier = navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl';
   let input: HTMLInputElement;
   let list: HTMLDivElement;
-  const search = $derived(createSearch(catalog, page, saved, defaultMarket, prefs));
+  const search = $derived(createSearch(catalog, page, saved, defaultMarket, prefs, username));
   let tried = $state(false);
   const intro = $derived(welcome && !tried && !query.trim());
   const matches = $derived.by(() => {
@@ -62,7 +66,11 @@
   const context = $derived(matches.context);
   const examples = ['yt subscriptions', 'spotify cancel', 'amazon orders'];
   const sleeping = $derived(
-    !matches.results.length && !server && !matches.alreadyHere && !matches.missingProject,
+    !matches.results.length &&
+      !server &&
+      !matches.alreadyHere &&
+      !matches.missingProject &&
+      !matches.missingProfile,
   );
   function group(result?: Result) {
     if (result && pinned.has(result.key)) return 'Pinned';
@@ -102,7 +110,10 @@
   function keydown(event: KeyboardEvent) {
     if (event.isComposing) return;
     if (!matches.results.length) {
-      if (event.key === 'Enter' && matches.server) {
+      if (event.key === 'Enter' && matches.missingProfile) {
+        event.preventDefault();
+        profile();
+      } else if (event.key === 'Enter' && matches.server) {
         event.preventDefault();
         setup(matches.server);
       }
@@ -252,7 +263,11 @@
 </div>
 {#if !matches.results.length}
   <div class="empty" role="status">
-    {#if server}
+    {#if matches.missingProfile}
+      <strong>What’s your GitHub username?</strong>
+      <p>Save it once to open your profile from any tab.</p>
+      <button class="primary" onclick={profile}>Set up GitHub profile</button>
+    {:else if server}
       <strong>Where is {server.name} running?</strong>
       <p>Save its address once to use it from any tab.</p>
       <button class="primary" onclick={() => server && setup(server)}>Set up {server.name}</button>
@@ -265,7 +280,10 @@
       <strong>No matching pages</strong>
       <p>Try “gmail rules” or “watch later”.</p>
     {/if}
-    {#if !matches.server && !matches.alreadyHere}<button class="primary" onclick={add}>
+    {#if !matches.server && !matches.alreadyHere && !matches.missingProfile}<button
+        class="primary"
+        onclick={add}
+      >
         Save a shortcut
       </button>{/if}
   </div>
