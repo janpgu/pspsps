@@ -55,6 +55,9 @@ Choose **See all** for the current site or click the **compass** to browse [the 
 | Type                                                     | Open                                                             |
 | -------------------------------------------------------- | ---------------------------------------------------------------- |
 | `chrome extensions`, `chrome settings`, `chrome history` | Chrome’s built-in pages                                          |
+| `claude usage`, `chatgpt images`                         | Claude limits or your ChatGPT images                             |
+| `teams join`, `figma templates`                          | Join a Teams meeting by ID or browse Figma templates             |
+| `jira dashboards`, `jira issues`                         | Dashboards or issue search on your saved Jira site               |
 | `gh profile`                                             | Your GitHub profile after a one-time setup                       |
 | `gh stars`, `gh ssh`, `gh tokens`                        | GitHub stars, SSH keys or access tokens                          |
 | `hetzner invoices`, `do droplets`, `aruba pec`           | Hetzner invoices, DigitalOcean Droplets or Aruba certified email |
@@ -92,6 +95,8 @@ Use **↑** and **↓** to select a result. **Enter** opens it in the current ta
 **Open your GitHub profile.** Type `gh profile`, press **Enter** and save your username. The next time you type `gh profile` or `gh me`, pspsps shows your public profile URL, even inside someone else’s repository. You can change or forget the username in **Saved shortcuts**.
 
 **Pin a favorite.** Click the pin beside a result or press **Alt+P** (**Option+P** on macOS). Pinning `ci` follows the current repository. Pinning `kronk ci` always opens Actions for that project. Amazon pins keep the selected store.
+
+**Connect Jira.** Type `jira issues` and press **Enter**. Save your Jira site address, for example `https://your-team.atlassian.net/`. You can then type `jira filters` or `jira dashboards` from any tab.
 
 **Connect a server.** Type `sonarr queue`, press **Enter** and save the app’s base URL, including its port or path prefix. For example, use `https://nas.example.net/sonarr/`. pspsps returns to your search with the full destination.
 

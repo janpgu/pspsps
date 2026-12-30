@@ -327,7 +327,11 @@
       <p>Enter your username to use “gh profile”.</p>
       <button class="primary" onclick={profile}>Set up GitHub profile</button>
     {:else if server}
-      <strong>Where is {server.name} running?</strong>
+      <strong>
+        {server.id === 'jira'
+          ? 'Which Jira site do you use?'
+          : 'Where is ' + server.name + ' running?'}
+      </strong>
       <p>Enter the address you use to open {server.name}.</p>
       <button class="primary" onclick={() => server && setup(server)}>Set up {server.name}</button>
     {:else if matches.alreadyHere}

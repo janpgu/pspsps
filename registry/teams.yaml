@@ -1,0 +1,32 @@
+id: teams
+name: Teams
+aliases: [microsoft teams, ms teams]
+origin: https://teams.microsoft.com
+destinations:
+  - id: join
+    name: Join a meeting
+    path: /en-us/microsoft-teams/join-a-meeting
+    origin: https://www.microsoft.com
+    aliases: [join, meeting id, join meeting]
+  - id: schedule
+    name: Schedule a meeting
+    path: /l/meeting/new
+    aliases: [new meeting, schedule, create meeting]
+    hint: Opens the meeting form
+  - id: personal
+    name: Personal account
+    path: /
+    origin: https://teams.live.com
+    aliases: [personal, free]
+  - id: admin
+    name: Admin center
+    path: /
+    origin: https://admin.teams.microsoft.com
+    aliases: [admin]
+    hint: Admin
+  - id: billing-guide
+    name: Cancel a personal subscription
+    path: /en-us/accounts-billing/subscriptions/cancel-your-microsoft-subscription
+    origin: https://support.microsoft.com
+    aliases: [cancel, billing, subscription, unsubscribe]
+    hint: Instructions

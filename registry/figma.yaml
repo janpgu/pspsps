@@ -1,0 +1,25 @@
+id: figma
+name: Figma
+origin: https://www.figma.com
+destinations:
+  - id: files
+    name: Files
+    path: /files
+    aliases: [my files, file browser]
+  - id: community
+    name: Community
+    path: /community
+    aliases: [resources]
+  - id: plugins
+    name: Plugins
+    path: /community/plugins
+    aliases: [plugin directory]
+  - id: templates
+    name: Templates
+    path: /templates/
+  - id: billing-guide
+    name: Change or cancel a plan
+    path: /hc/en-us/articles/360046216313-Upgrade-or-downgrade-your-plan
+    origin: https://help.figma.com
+    aliases: [cancel, downgrade, billing, subscription]
+    hint: Instructions

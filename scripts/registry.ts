@@ -37,6 +37,8 @@ const origins = new Map<string, string[]>([
   ['bluesky', ['https://bsky.app']],
   ['brack', ['https://www.brack.ch']],
   ['calendar', ['https://calendar.google.com']],
+  ['chatgpt', ['https://chatgpt.com', 'https://help.openai.com']],
+  ['claude', ['https://claude.ai']],
   ['cloudflare', ['https://dash.cloudflare.com', 'https://www.cloudflarestatus.com']],
   ['crunchyroll', ['https://www.crunchyroll.com']],
   [
@@ -55,6 +57,7 @@ const origins = new Map<string, string[]>([
   ['dropbox', ['https://www.dropbox.com']],
   ['ebay', ['https://www.ebay.com', 'https://cart.ebay.com']],
   ['epic', ['https://www.epicgames.com', 'https://store.epicgames.com']],
+  ['figma', ['https://www.figma.com', 'https://help.figma.com']],
   ['facebook', ['https://www.facebook.com', 'https://accountscenter.facebook.com']],
   ['galaxus', ['https://www.galaxus.ch', 'https://cockpit.galaxus.ch']],
   ['github', ['https://github.com']],
@@ -131,6 +134,16 @@ const origins = new Map<string, string[]>([
     ],
   ],
   ['tailscale', ['https://login.tailscale.com']],
+  [
+    'teams',
+    [
+      'https://teams.microsoft.com',
+      'https://www.microsoft.com',
+      'https://teams.live.com',
+      'https://admin.teams.microsoft.com',
+      'https://support.microsoft.com',
+    ],
+  ],
   ['tiktok', ['https://www.tiktok.com']],
   ['todoist', ['https://app.todoist.com', 'https://www.todoist.com']],
   ['toggl', ['https://track.toggl.com', 'https://support.toggl.com']],

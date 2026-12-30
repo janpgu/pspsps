@@ -1,5 +1,6 @@
 import { compileCatalog } from '../scripts/registry';
-import { shortcutCount, serverIds } from '../src/core/types';
+import { inCategory } from '../src/core/explore';
+import { shortcutCount } from '../src/core/types';
 import { resolve } from 'node:path';
 import { chromium, expect, test } from '@playwright/test';
 
@@ -73,8 +74,20 @@ test('examples preview a search, Explore filters the local catalog and shares pi
     await page.getByRole('button', { name: 'Pin Orders' }).click();
     await expect(page.getByRole('button', { name: 'Unpin Orders' })).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
+    await search.fill('jira dashboards');
+    await search.press('Enter');
+    await page.getByRole('button', { name: 'Set up Jira' }).click();
+    await page.getByLabel('Server URL').fill('https://team.example.org/');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('button', { name: /^Dashboards/ })).toContainText(
+      'https://team.example.org/jira/dashboards',
+    );
+    await page.getByRole('button', { name: 'Back' }).click();
+    await search.fill('');
     await page.getByRole('button', { name: 'Self-hosted' }).click();
-    await expect(cards).toHaveCount(serverIds.length);
+    await expect(cards).toHaveCount(
+      services.filter((site) => inCategory(site, 'Self-hosted')).length,
+    );
     await page.getByRole('link', { name: /Sonarr/ }).click();
     await page.getByRole('button', { name: 'Set up Sonarr' }).click();
     await page.getByLabel('Server URL').fill('http://nas.example:8989/tv/');

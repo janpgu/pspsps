@@ -124,7 +124,7 @@
     <div class="setup">
       <span>
         {server
-          ? 'Save your server address to open these pages.'
+          ? 'Save your ' + service.name + ' address to open these pages.'
           : 'Save a repository to use its shortcuts from any tab.'}
       </span>
       <button class="primary" onclick={setup}>

@@ -1,0 +1,24 @@
+id: claude
+name: Claude
+origin: https://claude.ai
+destinations:
+  - id: usage
+    name: Usage
+    path: /settings/usage
+    aliases: [limits, credits, quota]
+  - id: projects
+    name: Projects
+    path: /projects
+    aliases: [my projects]
+  - id: recents
+    name: Recent chats
+    path: /recents
+    aliases: [chats, history, conversations, recents]
+  - id: billing
+    name: Billing
+    path: /settings/billing
+    aliases: [plan, subscription, cancel, cancel pro, unsubscribe]
+  - id: settings
+    name: Settings
+    path: /settings/profile
+    aliases: [profile, preferences]

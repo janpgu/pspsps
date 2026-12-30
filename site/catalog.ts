@@ -20,7 +20,7 @@ const saved: Shortcut[] = serverIds.map((service) => ({
   service,
   id: service,
   name: service,
-  url: 'https://' + service + '.example.org/',
+  url: service === 'jira' ? 'https://team.example.org/' : 'https://' + service + '.example.org/',
 }));
 saved.push({ kind: 'project', id: 'kronk', name: 'kronk', url: 'https://github.com/janpgu/kronk' });
 const market = 'de';

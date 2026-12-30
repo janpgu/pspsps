@@ -26,6 +26,13 @@
   function selectApp(id: string) {
     const next = apps.find((app) => app.id === id);
     if (!name || name === apps.find((app) => app.id === service)?.name) name = next?.name ?? '';
+    if (
+      id === 'jira' &&
+      !url &&
+      page?.protocol === 'https:' &&
+      page.hostname.endsWith('.atlassian.net')
+    )
+      url = page.origin + '/';
     service = id;
   }
   let nameInput: HTMLInputElement;
@@ -117,7 +124,11 @@
       bind:value={url}
       required
       spellcheck="false"
-      placeholder={kind === 'server' ? 'https://nas.example.net/sonarr/' : 'https://'}></textarea>
+      placeholder={kind === 'server' && service === 'jira'
+        ? 'https://your-team.atlassian.net/'
+        : kind === 'server'
+          ? 'https://nas.example.net/sonarr/'
+          : 'https://'}></textarea>
   </label>
   {#if kind === 'project'}
     <p>
@@ -126,8 +137,13 @@
     </p>
   {:else if kind === 'server'}
     <p>
-      Enter the app’s base URL, including its port or path prefix. Leave out page names and API
-      keys.
+      {#if service === 'jira'}
+        Enter your Jira site, for example https://your-team.atlassian.net/. Leave out the project or
+        issue.
+      {:else}
+        Enter the app’s base URL, including its port or path prefix. Leave out page names and API
+        keys.
+      {/if}
     </p>
     {#if /^http:/i.test(url.trim())}
       <p class="warning" role="status">HTTP is unencrypted. Only use it on a network you trust.</p>

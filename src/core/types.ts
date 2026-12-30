@@ -24,6 +24,7 @@ export interface Catalog {
 }
 
 export const serverIds = [
+  'jira',
   'sonarr',
   'radarr',
   'prowlarr',
