@@ -54,7 +54,36 @@ test('browse a category, filter tasks and try a destination', async ({ page }) =
   await expect(grid.getByRole('button', { name: /Sonarr/ })).toBeFocused();
   await search.fill('nothinghere');
   await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(search).toBeFocused();
   await expect(grid.getByRole('button', { name: /Gmail/ })).toBeVisible();
+});
+
+test('respect reduced motion and keep the preview readable across screen sizes', async ({
+  page,
+}) => {
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+  const input = page.getByRole('textbox');
+  await input.fill('spotify cancel');
+  await input.press('Enter');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toHaveAccessibleName(/Spotify.*Manage Premium/);
+  for (const [width, height] of [
+    [320, 680],
+    [1440, 900],
+    [6144, 1560],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const dimensions = await dialog.evaluate((el) => ({
+      width: el.clientWidth,
+      contentWidth: el.scrollWidth,
+      height: el.scrollHeight,
+    }));
+    expect(dimensions.contentWidth).toBe(dimensions.width);
+    expect(dimensions.height).toBeLessThan(height);
+    expect(dimensions.width).toBeGreaterThan(Math.min(width, height) * 0.5);
+  }
+  await page.getByRole('button', { name: 'Close preview' }).click();
+  await expect(input).toBeFocused();
 });
 
 test('load the demo on demand and keep the directory accessible on mobile', async ({ page }) => {

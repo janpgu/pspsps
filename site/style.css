@@ -18,7 +18,6 @@
 }
 :root {
   color-scheme: dark;
-  scroll-behavior: smooth;
   --gold: #ffdf8e;
   --pale: #eac8ff;
   color: #fff4ec;
@@ -456,6 +455,10 @@ footer {
   h2 {
     font-size: clamp(28px, 6cqw, 34px);
   }
+  #demo p,
+  .privacy p {
+    text-wrap: balance;
+  }
   #demo br {
     display: none;
   }
@@ -491,10 +494,12 @@ footer {
     font-size: 12px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    scroll-behavior: smooth;
   }
+}
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
