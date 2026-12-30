@@ -23,6 +23,6 @@ destinations:
     aliases: [help]
   - id: documentation
     name: Documentation
-    path: /config/
-    origin: https://www.nabucasa.com
+    path: /hc/en-us/categories/24734619902749
+    origin: https://support.nabucasa.com
     aliases: [setup, docs]

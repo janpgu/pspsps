@@ -8,7 +8,7 @@ destinations:
     aliases: [settings, membership, plan]
   - id: activity
     name: Viewing activity
-    path: /viewingactivity
+    path: /settings/viewed
     aliases: [watch history, history, watched]
   - id: list
     name: My List

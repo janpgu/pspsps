@@ -37,8 +37,8 @@ export async function probe(url: string, request = fetch) {
     const location = response.headers.get('location');
     const login =
       location &&
-      /(?:^|[/.])(?:login|signin|sign-in|servicelogin|oauth|auth-redirect)(?:[/?#.]|$)/i.test(
-        location,
+      /(?:^|[/.])(?:login|sign[_-]?in|servicelogin|oauth|auth-redirect)(?:[/?#.]|$)/i.test(
+        location.split(/[?#]/, 1)[0]!,
       );
     const label =
       status === 404 || status === 410
@@ -50,20 +50,31 @@ export async function probe(url: string, request = fetch) {
             : response.ok
               ? 'reachable'
               : 'review';
-    return { status, label };
+    return { status, label } as const;
   } catch {
-    return { status: 0, label: 'review' };
+    return { status: 0, label: 'review' } as const;
   }
 }
 
-async function check(service: Service, scheduled: boolean) {
+type Label = Awaited<ReturnType<typeof probe>>['label'];
+type Counts = Record<Label | 'skipped', number>;
+
+async function check(service: Service, scheduled: boolean, counts: Counts) {
   const links = publicLinks(service);
-  for (const url of links) {
+  for (const [index, url] of links.entries()) {
     const { status, label } = await probe(url);
+    counts[label]++;
     if (label === 'missing') process.exitCode = 1;
     console.log(label, status || 'network', url);
     if (!status || status === 429) {
-      console.warn('Stopped checking', service.id, 'after a connection error or rate limit.');
+      const skipped = links.length - index - 1;
+      counts.skipped += skipped;
+      console.warn(
+        'Stopped checking',
+        service.id,
+        'after a connection error or rate limit. Skipped',
+        skipped,
+      );
       if (!scheduled) process.exitCode = 1;
       break;
     }
@@ -80,9 +91,23 @@ if (import.meta.main) {
       throw new Error('Unknown public service: ' + id);
   }
   const queue = services.filter((service) => !ids.length || ids.includes(service.id));
+  const counts: Counts = {
+    reachable: 0,
+    'sign-in': 0,
+    blocked: 0,
+    missing: 0,
+    review: 0,
+    skipped: 0,
+  };
   async function worker() {
     for (let service = queue.shift(); service; service = queue.shift())
-      await check(service, scheduled);
+      await check(service, scheduled, counts);
   }
   await Promise.all([worker(), worker(), worker()]);
+  console.log(
+    'Public URLs:',
+    Object.entries(counts)
+      .map(([label, count]) => count + ' ' + label)
+      .join(', '),
+  );
 }

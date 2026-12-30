@@ -129,13 +129,25 @@ export function createSearch(
         Number(b.item.contextual) - Number(a.item.contextual) ||
         Number(!!a.item.amazon) - Number(!!b.item.amazon),
     );
+    // A typo match like "release calendar" must not capture an exact "releases" request.
+    if (matches[0]?.rank === 1 && missing.some((terms) => terms.includes(query)))
+      matches.length = 0;
     preferLearned(matches, query, prefs);
 
     // A vendor's public billing page must not displace setup for the app itself.
     const setupMatch = setup.find(({ sites }) =>
       sites.some((name) => query === name || query.startsWith(name + ' ')),
     );
-    const offerSetup = setupMatch?.sites.includes(query) && !matches[0]?.item.terms.includes(query);
+    const offerSetup =
+      matches[0]?.rank !== 5 &&
+      setupMatch?.sites.some((site) => {
+        if (query === site) return true;
+        if (!query.startsWith(site + ' ')) return false;
+        const action = query.slice(site.length + 1);
+        return setupMatch.service.destinations.some(({ name, aliases }) =>
+          [name, ...aliases].some((term) => normalize(term) === action),
+        );
+      });
     const missingProfile = profileTerms.includes(query) && !matches[0]?.item.terms.includes(query);
     const results: Result[] = [];
     const seen = new Set<string>();

@@ -44,3 +44,12 @@ it('reports a login redirect without following it', async () => {
   expect(await probe('https://example.org/', request)).toEqual({ status: 302, label: 'sign-in' });
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+it.each([
+  ['/users/sign_in?next=/projects', 'sign-in'],
+  ['/moved?return=/login', 'review'],
+  ['/go#/signin', 'review'],
+])('classifies only the redirect target for %s', async (location, label) => {
+  const request = async () => new Response(null, { status: 302, headers: { location } });
+  expect(await probe('https://example.org/', request)).toEqual({ status: 302, label });
+});

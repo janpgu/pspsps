@@ -5,6 +5,7 @@ destinations:
   - id: integrations
     name: Integrations
     path: /developers/connections
+    origin: https://app.notion.com
     aliases: [api, developers]
   - id: templates
     name: Templates
