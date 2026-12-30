@@ -1,10 +1,18 @@
+import { readdirSync } from 'node:fs';
+import { shortcutCount } from '../src/core/types';
 import { it, expect } from 'vitest';
 import { compileCatalog, validateService } from '../scripts/registry';
 const github = compileCatalog().services.find((s) => s.id === 'github')!;
 it('validates every shipped service', () => {
   const { services } = compileCatalog();
-  expect(services).toHaveLength(78);
-  expect(services.flatMap((service) => service.destinations)).toHaveLength(621);
+  const files = readdirSync('registry').filter((file) => file.endsWith('.yaml'));
+  expect(services.map((site) => site.id).sort()).toEqual(
+    [...files.map((file) => file.slice(0, -5)), 'chrome'].sort(),
+  );
+  const keys = services.flatMap((service) =>
+    service.destinations.map((page) => service.id + ':' + page.id),
+  );
+  expect(shortcutCount(services)).toBe(new Set(keys).size);
 });
 it.each([
   '//example.org',

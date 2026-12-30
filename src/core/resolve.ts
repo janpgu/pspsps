@@ -115,6 +115,7 @@ export function resolve(catalog: Catalog, page: URL | undefined, saved: Shortcut
       };
       const origin = destination.origin ?? service.origin;
       function link(path: string) {
+        if (service.id === 'chrome') return path;
         const url = new URL(path, origin);
         if (url.origin !== origin) throw new Error('Unexpected destination origin');
         return url.href;

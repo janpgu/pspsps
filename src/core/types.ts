@@ -63,3 +63,7 @@ export interface Settings {
   defaultMarket: string;
   learningConfigured: boolean;
 }
+
+export function shortcutCount(services: Service[]) {
+  return services.reduce((count, site) => count + site.destinations.length, 0);
+}

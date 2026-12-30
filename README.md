@@ -44,27 +44,28 @@ On YouTube, **Alt+J** brings up Subscriptions and Watch Later. In a GitHub repos
   <img src="docs/project.webp" width="48%" alt="Light palette showing Releases, Actions and other destinations for a repository saved as kronk.">
 </p>
 
-Choose **See all** for the current site or click the **compass** to browse **621 shortcuts across 78 services**. In Explore, search by task or filter by category. Pick a service to see what to type, pin a favorite or open a page in a new tab.
+Choose **See all** for the current site or click the **compass** to browse [the shortcut directory](https://janpgu.github.io/pspsps/#shortcuts). In Explore, search by task or filter by category. Pick a service to see what to type, pin a favorite or open a page in a new tab.
 
 ![Explore with a search field, category filters and popular services including YouTube, Spotify, GitHub, Gmail, Amazon and Netflix.](docs/explore.webp)
 
 ### Try these from any tab
 
-| Type                                           | Open                                                             |
-| ---------------------------------------------- | ---------------------------------------------------------------- |
-| `gh profile`                                   | Your GitHub profile after a one-time setup                       |
-| `gh stars`, `gh ssh`, `gh tokens`              | GitHub stars, SSH keys or access tokens                          |
-| `hetzner invoices`, `do droplets`, `aruba pec` | Hetzner invoices, DigitalOcean Droplets or Aruba certified email |
-| `cf workers`, `aws s3`, `gcp billing`          | Cloudflare Workers, S3 buckets or Google Cloud billing           |
-| `drive shared`, `gcal week`, `todoist today`   | Shared files, this week’s calendar or today’s tasks              |
-| `steam orders`, `twitch drops`                 | Steam purchases or Twitch Drops                                  |
-| `gmail rules`                                  | Gmail filters and blocked addresses                              |
-| `yt subscriptions`, `watch later`              | YouTube subscriptions or Watch Later                             |
-| `spotify cancel`, `youtube cancel`             | Subscription management                                          |
-| `amazon de orders`, `amazon.it returns`        | Orders in Germany or returns in Italy                            |
-| `google devices`, `linkedin messages`          | Google devices or your LinkedIn inbox                            |
-| `galaxus returns`, `digitec orders`            | Returns or order history                                         |
-| `twitter bookmarks`, `reddit saved`            | Bookmarked posts or saved Reddit posts                           |
+| Type                                                     | Open                                                             |
+| -------------------------------------------------------- | ---------------------------------------------------------------- |
+| `chrome extensions`, `chrome settings`, `chrome history` | Chrome’s built-in pages                                          |
+| `gh profile`                                             | Your GitHub profile after a one-time setup                       |
+| `gh stars`, `gh ssh`, `gh tokens`                        | GitHub stars, SSH keys or access tokens                          |
+| `hetzner invoices`, `do droplets`, `aruba pec`           | Hetzner invoices, DigitalOcean Droplets or Aruba certified email |
+| `cf workers`, `aws s3`, `gcp billing`                    | Cloudflare Workers, S3 buckets or Google Cloud billing           |
+| `drive shared`, `gcal week`, `todoist today`             | Shared files, this week’s calendar or today’s tasks              |
+| `steam orders`, `twitch drops`                           | Steam purchases or Twitch Drops                                  |
+| `gmail rules`                                            | Gmail filters and blocked addresses                              |
+| `yt subscriptions`, `watch later`                        | YouTube subscriptions or Watch Later                             |
+| `spotify cancel`, `youtube cancel`                       | Subscription management                                          |
+| `amazon de orders`, `amazon.it returns`                  | Orders in Germany or returns in Italy                            |
+| `google devices`, `linkedin messages`                    | Google devices or your LinkedIn inbox                            |
+| `galaxus returns`, `digitec orders`                      | Returns or order history                                         |
+| `twitter bookmarks`, `reddit saved`                      | Bookmarked posts or saved Reddit posts                           |
 
 **Inside a GitHub repository**, try `issues`, `webhooks`, `secrets`, `deployments` or `dependabot`. Add a saved project name to use the same commands anywhere. For example, `kronk wiki` targets Kronk’s wiki. Some pages depend on repository settings or your role.
 

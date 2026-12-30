@@ -4,7 +4,7 @@
   import { createSearch } from '../core/search';
   import type { Result } from '../core/resolve';
   import type { Preferences } from '../core/suggestions';
-  import type { Catalog, Service, Shortcut } from '../core/types';
+  import { shortcutCount, type Catalog, type Service, type Shortcut } from '../core/types';
   import Midnight from './Midnight.svelte';
   import Icon from './Icon.svelte';
 
@@ -96,7 +96,7 @@
   const pinned = $derived(new Set(prefs.pins));
   const action = $derived(selected && pinned.has(selected.key) ? 'Unpin' : 'Pin');
   const pinShortcut = navigator.platform.startsWith('Mac') ? '⌥P' : 'Alt+P';
-  const total = $derived(catalog.services.reduce((sum, site) => sum + site.destinations.length, 0));
+  const total = $derived(shortcutCount(catalog.services));
   const context = $derived(matches.context);
   const examples = $derived(
     Object.entries({

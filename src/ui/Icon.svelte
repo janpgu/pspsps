@@ -2,6 +2,7 @@
   import {
     siGithub,
     siGoogle,
+    siGooglechrome,
     siGmail,
     siYoutube,
     siSpotify,
@@ -102,6 +103,7 @@
     ['eBay', siEbay],
     ['AliExpress', siAliexpress],
     ['Google', siGoogle],
+    ['Chrome', siGooglechrome],
     ['Gmail', siGmail],
     ['YouTube', siYoutube],
     ['Spotify', siSpotify],

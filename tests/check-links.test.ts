@@ -9,6 +9,7 @@ it('checks only public pages, using sample context and deduplicating fragments',
   for (const service of services.filter((service) => service.origin === 'server')) {
     expect(publicLinks(service)).toEqual([]);
   }
+  expect(links('chrome')).toEqual([]);
   expect(links('github')).toContain('https://github.com/microsoft/vscode/actions');
   expect(links('github')).not.toContain('https://github.com/microsoft/vscode/settings');
   expect(links('gmail')).toEqual(['https://mail.google.com/', 'https://mail.google.com/mail/u/0/']);

@@ -24,9 +24,9 @@ Find the service in `registry/`. For example, this entry in `registry/github.yam
 - Keep service names and aliases unique across services. Within a service, each search phrase should identify one destination. Case, spaces and punctuation are normalized.
 - Use the shortest direct path that works in a fresh tab. Omit tracking parameters, private hostnames, tokens and account identifiers. Link to a management page for account changes.
 - Use `context: repository` for GitHub repository pages, `context: profile` with `/{username}` for the saved GitHub profile, or `context: mailbox` with `/mail/u/{account}/` for Gmail. Fixed links need no context.
-- Register public HTTPS origins in `scripts/registry.ts`. For a self-hosted app, use `origin: server` and add its ID to `serverIds` in `src/core/types.ts`. Users supply the base URL.
+- Keep Chrome’s internal addresses in `src/core/chrome.ts`. Register public HTTPS origins in `scripts/registry.ts`. For a self-hosted app, use `origin: server` and add its ID to `serverIds` in `src/core/types.ts`. Users supply the base URL.
 - Assign each public service to a category in `src/core/explore.ts`. Add its icon in `src/ui/Icon.svelte`. Use a service prefix for commands that could otherwise overlap with common searches.
-- Add a query and expected URL in `tests/search.test.ts`. Update the catalog totals in `tests/registry.test.ts` and the [README](README.md#explore-shortcuts) when adding or removing entries.
+- Add a query and expected URL in `tests/search.test.ts`. The website and extension count shortcuts from the compiled catalog.
 
 Check the result in Chrome. Include the query, expected destination and any account, country or role requirements in the pull request.
 

@@ -33,6 +33,7 @@ export const categories = {
   ],
   Shopping: ['paypal', 'ebay', 'aliexpress', 'amazon', 'brack', 'galaxus', 'digitec'],
   'Work & accounts': [
+    'chrome',
     'drive',
     'calendar',
     'outlook',

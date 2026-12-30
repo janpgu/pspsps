@@ -2,7 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { normalize } from '../src/core/matching.ts';
 import { parse } from 'yaml';
 import { z } from 'zod';
-import { isServerId, type Catalog, type Service } from '../src/core/types.ts';
+import { chromeService } from '../src/core/chrome.ts';
+import { isServerId, serverIds, type Catalog, type Service } from '../src/core/types.ts';
 
 const origins = new Map<string, string[]>([
   ['aliexpress', ['https://www.aliexpress.com', 'https://account.aliexpress.com']],
@@ -265,6 +266,10 @@ export function compileCatalog(): Catalog {
       if (file !== service.id + '.yaml') throw new Error(`Service ID must match ${file}`);
       return service;
     });
+  for (const id of [...origins.keys(), ...serverIds]) {
+    if (!services.some((service) => service.id === id)) throw new Error('Missing service: ' + id);
+  }
+  services.push(chromeService);
   checkNames(services, 'services');
   return { version: 1, services };
 }

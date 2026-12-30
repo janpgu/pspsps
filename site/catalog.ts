@@ -1,11 +1,17 @@
 import { createSearch } from '../src/core/search';
 import { serviceDetails } from '../src/core/explore';
-import { serverIds, type Catalog, type Service, type Shortcut } from '../src/core/types';
+import {
+  shortcutCount,
+  serverIds,
+  type Catalog,
+  type Service,
+  type Shortcut,
+} from '../src/core/types';
 
 declare const __CATALOG__: Catalog;
 const catalog = __CATALOG__;
 export const services = catalog.services;
-export const total = services.reduce((count, site) => count + site.destinations.length, 0);
+export const total = shortcutCount(services);
 
 // Both demos use the same example tab and local shortcuts, independent of the visitor's browser.
 const page = new URL('https://github.com/janpgu/pspsps');
