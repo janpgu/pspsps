@@ -56,6 +56,7 @@ export default defineConfig({
   ],
   build: {
     target: 'chrome110',
+    license: { fileName: 'THIRD-PARTY-NOTICES.md' },
     rolldownOptions: {
       input: { popup: 'index.html', explore: 'explore.html', background: 'src/background.ts' },
       output: {
