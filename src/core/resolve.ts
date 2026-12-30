@@ -10,6 +10,7 @@ export interface Result {
   detail: string;
   url: string;
   private: boolean;
+  choice?: string;
 }
 
 export interface Candidate extends Result {

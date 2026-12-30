@@ -168,6 +168,17 @@
       GitHub · {plan.username ? '@' + plan.username : 'No profile'}<br />
       Frequent suggestions · {plan.usage === null ? 'Off' : 'On'}
     </p>
+    {#if plan.services.length}
+      <details>
+        <summary>Service preferences after import ({plan.services.length})</summary>
+        {#each plan.services as entry (entry.id)}
+          <div class="title">
+            {catalog.services.find((site) => site.id === entry.id)?.name}
+            <span class="meta">{entry.alias} {entry.hidden ? '· Hidden' : ''}</span>
+          </div>
+        {/each}
+      </details>
+    {/if}
     {#if plan.pinRows.length}
       <details>
         <summary>Pins in this backup ({plan.pinRows.length})</summary>
@@ -227,6 +238,7 @@
     </p>
     {#if settings.prefs.usage && Object.keys(settings.prefs.usage).length}
       <label><input type="checkbox" bind:checked={withScores} /> Include usage scores</label>
+      <p>Learned search choices always stay on this device.</p>
     {/if}
     {#if settings.unavailable}
       <p class="warning">

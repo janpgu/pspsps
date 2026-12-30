@@ -1,30 +1,77 @@
 import { amazonQuery, currentMarket, marketplaces } from './amazon';
 import { normalize, matchWords } from './matching';
-import { resolve, type Result } from './resolve';
+import { personalize } from './personalization';
+import { resolve, type Candidate, type Result } from './resolve';
 import { forMarket, suggestions, type Preferences } from './suggestions';
 import type { Catalog, Shortcut } from './types';
 
 function indexTerms(terms: string[]) {
   const phrases = terms.map((term) => term.split(' '));
-  return { terms, phrases, words: [...new Set(phrases.flat())] };
+  const words = new Set<string>();
+  for (const phrase of phrases) for (const word of phrase) words.add(word);
+  return { terms, phrases, words: [...words] };
 }
 
-function score(
-  query: string,
-  tokens: string[],
-  { terms, phrases, words }: ReturnType<typeof indexTerms>,
-) {
-  if (terms.includes(query)) return 5;
-  // Prefer a prefix for every word over a partial match with words left over.
-  if (
-    phrases.some(
-      (phrase) =>
-        phrase.length === tokens.length && phrase.every((word, i) => word.startsWith(tokens[i]!)),
-    )
-  )
+function score(query: string, tokens: string[], entry: ReturnType<typeof indexTerms>) {
+  if (entry.terms.includes(query)) return 5;
+  if (tokens.length === 1) {
+    let rank = 0;
+    for (const term of entry.terms) {
+      if (!term.startsWith(query)) continue;
+      if (!term.includes(' ')) return 4;
+      rank = 3;
+    }
+    return rank || matchWords(tokens, entry.words);
+  }
+  // Prefer one prefix per word to a prefix with words left over.
+  outer: for (const phrase of entry.phrases) {
+    if (phrase.length !== tokens.length) continue;
+    for (let i = 0; i < phrase.length; i++) {
+      if (!phrase[i]!.startsWith(tokens[i]!)) continue outer;
+    }
     return 4;
-  if (terms.some((term) => term.startsWith(query))) return 3;
-  return matchWords(tokens, words);
+  }
+  for (const term of entry.terms) if (term.startsWith(query)) return 3;
+  return matchWords(tokens, entry.words);
+}
+
+interface Match {
+  item: Candidate;
+  rank: number;
+  choice?: string;
+}
+
+// Learn only ties between public prefixes. A catalog term position and prefix
+// length identify the choice without persisting user-supplied search text.
+function preferLearned(matches: Match[], query: string, prefs: Preferences) {
+  const first = matches[0];
+  if (!prefs.usage || query.length < 2 || !first || first.rank !== 4 || matches[1]?.rank !== 4)
+    return;
+  for (const { rank, item } of matches) {
+    if (rank !== first.rank) break;
+    if (item.private || item.contextual || item.amazon) return;
+  }
+  let winner: Match | undefined;
+  let best = 1;
+  let runnerUp = 0;
+  for (const match of matches) {
+    if (match.rank !== first.rank) break;
+    const { item } = match;
+    const term = item.terms.findIndex((t) => t.startsWith(query));
+    if (term < 0) continue;
+    match.choice = item.key + '/' + term + '/' + query.length;
+    const weight = prefs.choices?.[match.choice] ?? 0;
+    if (weight > best) {
+      runnerUp = best;
+      best = weight;
+      winner = match;
+    } else runnerUp = Math.max(runnerUp, weight);
+  }
+  if (winner && best - runnerUp >= 0.5) {
+    winner.rank += 0.5;
+    matches.splice(matches.indexOf(winner), 1);
+    matches.unshift(winner);
+  }
 }
 
 export function createSearch(
@@ -35,8 +82,9 @@ export function createSearch(
   prefs: Preferences = { pins: [], usage: {} },
   username = '',
 ) {
+  const visible = personalize(catalog, prefs.services);
   const { candidates, missing, current, setup, profileTerms } = resolve(
-    catalog,
+    visible,
     page,
     saved,
     username,
@@ -44,6 +92,7 @@ export function createSearch(
   const index = candidates.map((item) => ({ item, ...indexTerms(item.terms) }));
   const market = currentMarket(page) ?? marketplaces.find((store) => store.code === defaultMarket);
   const here = page?.href.replace(/\/$/, '');
+  const hereWithSlash = here + '/';
   const site = candidates.find((item) => item.homepage && item.contextual);
   const context = catalog.services.find((service) => service.name === site?.service);
   const suggested = suggestions(candidates, market, here, prefs);
@@ -64,22 +113,23 @@ export function createSearch(
     const tokens = query.split(' ');
     const amazonTokens = amazon.query === query ? tokens : amazon.query.split(' ');
     const store = amazon.store ?? market;
-    const matches = index
-      .flatMap((entry) => {
-        const { item } = entry;
-        if (!query || (current && item.projectAlias && !query.startsWith(item.projectAlias + ' ')))
-          return [];
-        const rank = item.amazon
-          ? score(amazon.query, amazonTokens, entry)
-          : score(query, tokens, entry);
-        return rank ? [{ item, rank }] : [];
-      })
-      .sort(
-        (a, b) =>
-          b.rank - a.rank ||
-          Number(b.item.contextual) - Number(a.item.contextual) ||
-          Number(!!a.item.amazon) - Number(!!b.item.amazon),
-      );
+    const matches: Match[] = [];
+    for (const entry of index) {
+      const { item } = entry;
+      if (!query || (current && item.projectAlias && !query.startsWith(item.projectAlias + ' ')))
+        continue;
+      const rank = item.amazon
+        ? score(amazon.query, amazonTokens, entry)
+        : score(query, tokens, entry);
+      if (rank) matches.push({ item, rank });
+    }
+    matches.sort(
+      (a, b) =>
+        b.rank - a.rank ||
+        Number(b.item.contextual) - Number(a.item.contextual) ||
+        Number(!!a.item.amazon) - Number(!!b.item.amazon),
+    );
+    preferLearned(matches, query, prefs);
 
     // A vendor's public billing page must not displace setup for the app itself.
     const setupMatch = setup.find(({ sites }) =>
@@ -93,7 +143,7 @@ export function createSearch(
     let alreadyHere = false;
     let chooseMarket = false;
     const top = matches[0];
-    for (const { item, rank } of matches) {
+    for (const { item, rank, choice } of matches) {
       if (offerSetup || missingProfile) break;
       if (item.amazon && !store && chooseMarket) continue;
       if (chooseMarket && top?.item.amazon && rank < top.rank) break;
@@ -104,7 +154,7 @@ export function createSearch(
         const { url } = result;
         if (seen.has(url)) continue;
         seen.add(url);
-        if (url.replace(/\/$/, '') === here) {
+        if (url === here || url === hereWithSlash) {
           if (query && rank === top?.rank) alreadyHere = true;
           continue;
         }
@@ -122,7 +172,7 @@ export function createSearch(
           (results.length || (item.projectAlias && !query.startsWith(item.projectAlias + ' ')))
         )
           ambiguous = true;
-        results.push(result);
+        results.push(choice ? { ...result, choice } : result);
       }
     }
     const server = !results.length && !alreadyHere ? setupMatch?.service : undefined;

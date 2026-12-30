@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
+  import { personalize } from '../core/personalization';
   import { navigate, type loadExplore } from '../browser';
   import { categories, inCategory, popular, shortcuts } from '../core/explore';
   import type { Shortcut } from '../core/types';
@@ -14,7 +15,7 @@
   const library = useLibrary(untrack(() => data));
   const { run, change, togglePin } = library;
   const { saved, defaultMarket, prefs, username } = $derived(library.settings);
-  const services = $derived(data.catalog.services);
+  const services = $derived(personalize(data.catalog, prefs.services).services);
   const apps = $derived(services.filter((s) => s.origin === 'server'));
   const filters = Object.keys(categories) as (keyof typeof categories)[];
   let category = $state<keyof typeof categories>();
@@ -162,6 +163,9 @@
     <p class="subtitle">
       Choose a service to see its shortcuts, pin favorites or set up your own server.
     </p>
+    {#if prefs.services?.some((entry) => entry.hidden)}
+      <p>Manage hidden services in Saved shortcuts → Aliases &amp; hidden services.</p>
+    {/if}
     <label class="find">
       <Icon name="search" size={22} />
       <input

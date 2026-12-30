@@ -54,6 +54,15 @@ test('keyboard navigation and accessible controls in a narrow palette and Explor
     const add = page.getByRole('button', { name: 'Add shortcut' });
     await expect(add).toBeVisible();
     await audit(page);
+    const preferences = page.getByRole('button', { name: 'Aliases & hidden services' });
+    await preferences.press('Enter');
+    await page.getByRole('searchbox').fill('hetz');
+    await page.getByRole('button', { name: /^Hetzner / }).press('Enter');
+    await expect(page.getByLabel('Alias for Hetzner', { exact: true })).toBeFocused();
+    await audit(page);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(preferences).toBeFocused();
     await add.press('Enter');
     await audit(page);
     await page.keyboard.press('Escape');

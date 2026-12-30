@@ -41,7 +41,7 @@ export async function navigate(
     throw new Error('No active tab. Try opening a new tab instead.');
   // The popup can disappear as soon as Chrome starts navigating.
   if (learn)
-    await updateSettings({ kind: 'use', key: result.key }).catch(() =>
+    await updateSettings({ kind: 'use', key: result.key, choice: result.choice }).catch(() =>
       console.warn('Could not update suggestions.'),
     );
   if (newTab) await chrome.tabs.create({ windowId: sourceWindow, url: destination });

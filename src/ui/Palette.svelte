@@ -96,7 +96,15 @@
   const pinShortcut = navigator.platform.startsWith('Mac') ? '⌥P' : 'Alt+P';
   const total = $derived(catalog.services.reduce((sum, site) => sum + site.destinations.length, 0));
   const context = $derived(matches.context);
-  const examples = ['yt subscriptions', 'spotify cancel', 'amazon orders'];
+  const examples = $derived(
+    Object.entries({
+      youtube: 'yt subscriptions',
+      spotify: 'spotify cancel',
+      amazon: 'amazon orders',
+    })
+      .filter(([id]) => !prefs.services?.some((entry) => entry.hidden && entry.id === id))
+      .map(([, example]) => example),
+  );
   const sleeping = $derived(
     !matches.results.length &&
       !server &&
@@ -200,7 +208,7 @@
     <Icon name="explore" size={20} />
   </button>
 </header>
-{#if intro}
+{#if intro && examples.length}
   <section class="examples" aria-label="Try a shortcut">
     <div>
       <strong>Try a shortcut</strong><button onclick={explore}>Explore all {total} →</button>

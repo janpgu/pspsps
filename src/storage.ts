@@ -1,4 +1,5 @@
 import { marketplaces } from './core/amazon';
+import { servicePreference, setService, type ServicePreference } from './core/personalization';
 import { preferences, recordUse } from './core/suggestions';
 import { parseBackup, planImport, type ImportMode } from './core/backup';
 import type { Catalog, Shortcut, Settings } from './core/types';
@@ -19,7 +20,8 @@ export type Change =
   | { kind: 'pin'; key: string; pinned: boolean }
   | { kind: 'learn'; enabled: boolean }
   | { kind: 'reset' }
-  | { kind: 'use'; key: string }
+  | { kind: 'use'; key: string; choice?: string }
+  | { kind: 'service'; preference: ServicePreference }
   | { kind: 'profile'; username: string }
   | { kind: 'market'; code: string }
   | { kind: 'save'; item: Shortcut }
@@ -41,7 +43,20 @@ export function readSettings(data: Record<string, unknown>, incognito: boolean):
     }
   }
   const prefs = preferences(data);
-  if (incognito) prefs.usage = null;
+  if (Array.isArray(data.services)) {
+    prefs.services = [];
+    for (const row of data.services) {
+      try {
+        prefs.services.push(servicePreference(row));
+      } catch {
+        unavailable++;
+      }
+    }
+  }
+  if (incognito) {
+    prefs.usage = null;
+    delete prefs.choices;
+  }
   let username = '';
   if (data.githubUsername) {
     try {
@@ -64,7 +79,7 @@ export function storagePatch(
   data: Record<string, unknown>,
   change: Change,
 ): Record<string, unknown> {
-  const { pins, usage } = preferences(data);
+  const { pins, usage, choices } = preferences(data);
   switch (change.kind) {
     case 'pin': {
       const next = new Set(pins);
@@ -72,12 +87,32 @@ export function storagePatch(
       else next.delete(change.key);
       return { pins: [...next] };
     }
+    case 'service': {
+      const current = Array.isArray(data.services) ? data.services.map(servicePreference) : [];
+      const services = setService(current, change.preference);
+      const previous = current.find((site) => site.id === change.preference.id);
+      if ((previous?.alias ?? '') !== change.preference.alias && choices) {
+        const keep = (key: string) => key.split(/[:/]/, 1)[0] !== change.preference.id;
+        return {
+          services,
+          choices: Object.fromEntries(Object.entries(choices).filter(([key]) => keep(key))),
+        };
+      }
+      return { services };
+    }
     case 'use':
-      return usage ? { usage: recordUse(usage, change.key) } : {};
+      if (!usage) return {};
+      return {
+        usage: recordUse(usage, change.key),
+        ...(change.choice ? { choices: recordUse(choices ?? {}, change.choice) } : {}),
+      };
     case 'learn':
-      return { usage: change.enabled ? (usage ?? {}) : null };
+      return {
+        usage: change.enabled ? (usage ?? {}) : null,
+        ...(!change.enabled && { choices: {} }),
+      };
     case 'reset':
-      return usage ? { usage: {} } : {};
+      return usage ? { usage: {}, choices: {} } : {};
     case 'remove': {
       const removed = 'saved:' + change.id;
       const keep = (key: string) => key !== removed && !key.startsWith(removed + ':');
@@ -108,7 +143,7 @@ export function snapshot(settings: Settings) {
     ...settings,
     saved: [...settings.saved].sort((a, b) => a.id.localeCompare(b.id)),
     prefs: {
-      pins: settings.prefs.pins,
+      ...settings.prefs,
       usage: settings.prefs.usage && Object.entries(settings.prefs.usage).sort(),
     },
   });
@@ -130,6 +165,8 @@ export function restorePatch(current: Settings, request: Restore, catalog: Catal
     pins: plan.pins,
     usage: plan.usage,
   };
+  if (current.prefs.services || plan.services.length) patch.services = plan.services;
+  if (current.prefs.choices && (request.mode === 'replace' || !plan.usage)) patch.choices = {};
   for (const item of plan.shortcuts) patch[prefix + item.id] = item;
   // Retire old IDs in the same write as the new settings. Cleanup can be interrupted safely.
   const retired = current.saved.map((item) => prefix + item.id).filter((key) => !(key in patch));
@@ -142,7 +179,7 @@ export async function writeSettings(change: Change | Restore) {
   return navigator.locks.request('pspsps-settings', async () => {
     const storage = chrome.storage.local;
     const data = await storage.get(
-      change.kind === 'restore' ? null : ['storageVersion', 'pins', 'usage'],
+      change.kind === 'restore' ? null : ['storageVersion', 'pins', 'usage', 'choices', 'services'],
     );
     if (data.storageVersion !== undefined && data.storageVersion !== version)
       throw new Error('Update pspsps before changing settings saved by a different version.');
