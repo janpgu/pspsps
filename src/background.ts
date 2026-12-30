@@ -8,6 +8,10 @@ const windows = new Map<string, number>();
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (message?.type === 'pspsps:settings') {
     if (sender.id !== chrome.runtime.id) return;
+    if (message.change?.kind === 'restore' && sender.tab?.incognito) {
+      reply({ error: 'Restore backups in a regular window.' });
+      return;
+    }
     void writeSettings(message.change).then(
       () => reply({}),
       (error: unknown) =>

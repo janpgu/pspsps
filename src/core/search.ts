@@ -53,8 +53,14 @@ export function createSearch(
   saved: Shortcut[],
   defaultMarket?: string,
   prefs: Preferences = { pins: [], usage: {} },
+  username = '',
 ) {
-  const { candidates, missing, current, setup } = resolve(catalog, page, saved);
+  const { candidates, missing, current, setup, profileTerms } = resolve(
+    catalog,
+    page,
+    saved,
+    username,
+  );
   const index = candidates.map((item) => ({ item, ...indexTerms(item.terms) }));
   const market = currentMarket(page) ?? marketplaces.find((store) => store.code === defaultMarket);
   const here = page?.href.replace(/\/$/, '');
@@ -71,6 +77,7 @@ export function createSearch(
         chooseMarket: false,
         server: undefined,
         missingProject: false,
+        missingProfile: false,
       };
     const query = normalize(input);
     const amazon = amazonQuery(query);
@@ -95,6 +102,7 @@ export function createSearch(
       sites.some((name) => query === name || query.startsWith(name + ' ')),
     );
     const offerSetup = setupMatch?.sites.includes(query) && !matches[0]?.item.terms.includes(query);
+    const missingProfile = profileTerms.includes(query) && !matches[0]?.item.terms.includes(query);
     const results: Result[] = [];
     const seen = new Set<string>();
     let ambiguous = false;
@@ -102,7 +110,7 @@ export function createSearch(
     let chooseMarket = false;
     const top = matches[0];
     for (const { item, rank } of matches) {
-      if (offerSetup) break;
+      if (offerSetup || missingProfile) break;
       if (item.amazon && !store && chooseMarket) continue;
       const variants = item.amazon ? (store ? [store] : marketplaces) : [undefined];
       if (item.amazon && !store) chooseMarket = true;
@@ -132,6 +140,7 @@ export function createSearch(
       alreadyHere,
       chooseMarket,
       server,
+      missingProfile,
       missingProject:
         !results.length && !!query && missing.some((terms) => score(query, indexTerms(terms)) > 0),
     };

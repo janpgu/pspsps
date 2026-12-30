@@ -51,3 +51,8 @@ destinations:
     name: Plans and licensing
     path: /settings/billing/licensing
     aliases: [subscriptions, cancel, cancel pro, cancel copilot, copilot cancel, downgrade]
+  - id: profile
+    name: Profile
+    path: '/{username}'
+    aliases: [my profile, my github profile, me]
+    context: profile

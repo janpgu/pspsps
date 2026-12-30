@@ -60,6 +60,7 @@ export function serviceDetails(
   defaultMarket: string,
   page?: URL,
   choice?: string,
+  username = '',
 ) {
   const amazon = service.id === 'amazon';
   const server = service.origin === 'server';
@@ -87,6 +88,7 @@ export function serviceDetails(
     { version: 1, services: [service] },
     page,
     instances.filter((item) => item.id === selected),
+    username,
   );
   const prefix =
     amazon && market

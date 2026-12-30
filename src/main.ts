@@ -11,7 +11,10 @@ loadPopup()
     if (embedded) document.documentElement.classList.add('overlay');
     if (detached) {
       document.documentElement.classList.add('detached');
-      window.addEventListener('blur', dismiss);
+      window.addEventListener('blur', () => {
+        // The native backup file picker temporarily takes focus from the window.
+        if (!document.querySelector('input[type=file][data-choosing]')) dismiss();
+      });
     }
     mount(App, { target, props: { data } });
     if (data.welcome) {
