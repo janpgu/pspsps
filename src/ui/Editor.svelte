@@ -136,8 +136,6 @@
     <p class="warning">Check the full URL for private data or access tokens before saving.</p>
   {/if}
   <div class="actions">
-    <small>Stored locally, without encryption</small><button class="primary" disabled={busy}>
-      Save
-    </button>
+    <small>Encrypted on this device</small><button class="primary" disabled={busy}> Save </button>
   </div>
 </form>

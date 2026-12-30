@@ -1,3 +1,4 @@
+import { loadSettings } from './storage';
 import type { Catalog } from './core/types';
 export const embedded = window !== window.top;
 
@@ -30,7 +31,7 @@ export async function loadData(tab: chrome.tabs.Tab | undefined) {
   const [catalog, commands, data] = await Promise.all([
     bundledCatalog,
     chrome.commands.getAll(),
-    chrome.storage.local.get(null),
+    loadSettings(),
   ]);
 
   const binding = commands.find((command) => command.name === 'open-jump')?.shortcut;

@@ -1,3 +1,4 @@
+import { readLocal } from './local';
 import { writeSettings } from './storage';
 import { togglePalette } from './overlay';
 
@@ -5,9 +6,23 @@ import { togglePalette } from './overlay';
 const pending = new Map<number, string>();
 const windows = new Map<string, number>();
 
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === 'update')
+    void readLocal().catch(() =>
+      console.warn('Could not migrate settings. Reopen pspsps to retry.'),
+    );
+});
+
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (sender.id !== chrome.runtime.id || !sender.url?.startsWith(chrome.runtime.getURL(''))) return;
+  if (message?.type === 'pspsps:read') {
+    void readLocal().then(
+      (data) => reply({ data }),
+      (error) => reply({ error: error.message }),
+    );
+    return true;
+  }
   if (message?.type === 'pspsps:settings') {
-    if (sender.id !== chrome.runtime.id) return;
     if (message.change?.kind === 'use' && sender.tab?.incognito) {
       reply({});
       return;

@@ -1,3 +1,4 @@
+import { readLibrary } from './settings';
 import { resolve } from 'node:path';
 import { chromium, expect, test } from '@playwright/test';
 
@@ -14,7 +15,8 @@ test('two palettes share pins and respect opt-out across a storage upgrade', asy
     const url = 'chrome-extension://' + id + '/index.html';
     const first = context.pages()[0]!;
     await first.goto(url);
-    const read = () => first.evaluate(() => chrome.storage.local.get(null));
+    const read = () => readLibrary(first);
+    const stored = () => first.evaluate(() => chrome.storage.local.get(null));
     await expect.poll(read).toMatchObject({ welcomed: true });
     const legacy = {
       'shortcut:good': { id: 'good', kind: 'link', name: 'Letters', url: 'https://example.org/' },
@@ -29,7 +31,7 @@ test('two palettes share pins and respect opt-out across a storage upgrade', asy
       usage: { 'spotify:recover': 2 },
     };
     await first.evaluate(async (data) => {
-      await chrome.storage.local.remove('storageVersion');
+      await chrome.storage.local.clear();
       await chrome.storage.local.set(data);
     }, legacy);
     await first.reload();
@@ -42,9 +44,11 @@ test('two palettes share pins and respect opt-out across a storage upgrade', asy
     await Promise.all([a.press('Alt+p'), b.press('Alt+p')]);
     await expect.poll(read).toMatchObject({
       ...legacy,
-      storageVersion: 1,
       pins: expect.arrayContaining(['gmail:filters', 'youtube:watch-later']),
     });
+    const disk = await stored();
+    expect(disk).toEqual({ storageVersion: 2, encrypted: expect.any(String) });
+    expect(JSON.stringify(disk)).not.toContain('example.org');
     for (const page of [first, second]) {
       await page.getByLabel('Saved shortcuts').click();
       await expect(page.getByRole('status')).toContainText('1 shortcut is unavailable');
@@ -61,11 +65,34 @@ test('two palettes share pins and respect opt-out across a storage upgrade', asy
       }
     });
     await expect.poll(read).toMatchObject({ ...legacy, usage: null });
-    await first.evaluate(() => chrome.storage.local.set({ storageVersion: 2 }));
+    const latest = await stored();
+    await first.evaluate(() => chrome.storage.local.set({ storageVersion: 3 }));
     await second.getByLabel('Suggest frequent pages').click();
     await expect(second.getByRole('alert')).toContainText('Update pspsps');
     await expect(second.getByLabel('Suggest frequent pages')).not.toBeChecked();
-    expect(await read()).toMatchObject({ ...legacy, usage: null, storageVersion: 2 });
+    expect(await stored()).toEqual({ ...latest, storageVersion: 3 });
+    await first.evaluate(() =>
+      chrome.storage.local.set({ storageVersion: 2, encrypted: 'broken' }),
+    );
+    await expect(read()).rejects.toThrow('decrypt');
+    await second.getByLabel('Suggest frequent pages').click();
+    await expect(second.getByRole('alert')).toContainText('decrypt');
+    expect(await stored()).toEqual({ storageVersion: 2, encrypted: 'broken' });
+    await first.evaluate((data) => chrome.storage.local.set(data), latest);
+    await expect.poll(read).toMatchObject({ ...legacy, usage: null });
+    await first.evaluate(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const request = indexedDB.deleteDatabase('pspsps');
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => resolve();
+        }),
+    );
+    await expect(read()).rejects.toThrow('decrypt');
+    expect(await stored()).toEqual(latest);
+    await first.reload();
+    await expect(first.getByRole('alert')).toContainText('Could not decrypt saved data');
+    expect(await stored()).toEqual(latest);
   } finally {
     await context.close();
   }

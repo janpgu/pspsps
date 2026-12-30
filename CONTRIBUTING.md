@@ -51,7 +51,7 @@ A 404 or 410, a connection error or a rate limit gives a nonzero exit status. Th
 
 - `scripts/registry.ts` validates the YAML. Vite bundles the catalog and manifest with the extension.
 - `src/core/` resolves URLs and ranks results without browser APIs.
-- `src/background.ts` opens the palette and handles settings updates. `src/storage.ts` validates saved records and serializes writes.
+- `src/background.ts` opens the palette and handles settings requests. `src/storage.ts` validates saved records. `src/local.ts` serializes access and migrates older records. `src/encryption.ts` handles local encryption and passphrase-protected backups.
 - `src/ui/` contains the Svelte views. `src/launch.ts` loads tab context and local data. `src/browser.ts` opens the selected URL.
 
 ## Prepare a release

@@ -1,5 +1,5 @@
 import { onMount } from 'svelte';
-import { readSettings, updateSettings, type Change, type Restore } from '../storage';
+import { loadSettings, readSettings, updateSettings, type Change, type Restore } from '../storage';
 
 export function useLibrary({
   settings: initial,
@@ -13,15 +13,12 @@ export function useLibrary({
   let error = $state('');
 
   async function refresh() {
-    settings = readSettings(await chrome.storage.local.get(null), incognito);
+    settings = readSettings(await loadSettings(), incognito);
   }
 
   onMount(() => {
     function changed(changes: Record<string, chrome.storage.StorageChange>) {
-      if (
-        !busy &&
-        Object.keys(changes).some((key) => key !== 'storageVersion' && key !== 'welcomed')
-      ) {
+      if (!busy && changes.encrypted?.newValue) {
         void refresh().catch(() => {
           error = 'Reopen pspsps to refresh your shortcuts.';
         });
