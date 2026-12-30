@@ -48,6 +48,8 @@ Choose **See all** for the current site or click the **compass** to browse [the 
 
 ![Explore with a search field, category filters and popular services including YouTube, Spotify, GitHub, Gmail, Amazon and Netflix.](docs/explore.webp)
 
+**Wrong destination?** Find the shortcut in Explore and click the flag beside it. Review the draft on GitHub before posting. Leave out private URLs and account details.
+
 ### Try these from any tab
 
 | Type                                                     | Open                                                             |

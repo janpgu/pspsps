@@ -84,6 +84,14 @@ test('examples preview a search, Explore filters the local catalog and shares pi
     await expect(page.getByRole('button', { name: /^Queue/ })).toContainText(
       'http://nas.example:8989/tv/activity/queue',
     );
+    const report = page.getByRole('link', { name: 'Report broken shortcut on GitHub: Queue' });
+    await expect(report).toHaveAttribute('rel', 'noopener noreferrer');
+    const url = new URL((await report.getAttribute('href'))!);
+    expect(url.origin + url.pathname).toBe('https://github.com/janpgu/pspsps/issues/new');
+    expect([...url.searchParams]).toEqual([
+      ['template', 'broken-link.md'],
+      ['title', 'Broken shortcut: Sonarr · Queue'],
+    ]);
     expect(requests).toEqual([]);
     const helper = await context.newPage();
     await helper.goto(root + 'index.html');
