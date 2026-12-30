@@ -7,7 +7,6 @@
   import Palette from './Palette.svelte';
   import demo from '../docs/pspsps.mp4';
   import poster from './assets/demo.webp';
-  import rooftops from './assets/rooftops.webp';
 
   const repo = 'https://github.com/janpgu/pspsps';
   let palette: Palette;
@@ -107,7 +106,7 @@
     <Directory ontry={tryCommand} />
   </div>
   <aside>
-    <img src={rooftops} width="1983" height="793" alt="" loading="lazy" />
+    <div class="landscape" aria-hidden="true"></div>
     <div class="frame">
       <div class="privacy">
         <h2>Your shortcuts stay <em>yours.</em></h2>

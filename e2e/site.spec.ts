@@ -81,34 +81,75 @@ test('load the demo on demand and keep the directory accessible on mobile', asyn
   await expect(page.locator('video')).toHaveJSProperty('paused', false);
 });
 
-test('wide screens keep the scenery full width and the controls in view', async ({ page }) => {
+test('keep the hero in view and the landscape in proportion on desktop', async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
   for (const [width, height] of [
+    [840, 670],
     [1366, 665],
+    [1440, 900],
     [1920, 970],
     [3060, 1540],
     [3440, 1330],
     [5120, 1300],
+    [6144, 1560],
+    [7680, 1960],
+    [7680, 2160],
   ] as const) {
-    await page.setViewportSize({ width, height });
+    await test.step(`${width} × ${height}`, async () => {
+      await page.setViewportSize({ width, height });
+      const layout = await page.evaluate(() => {
+        const rect = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect();
+        const palette = rect('.palette');
+        const cat = document.querySelector<SVGSVGElement>('header .cat')!;
+        const bounds = cat.getBBox();
+        const scale = cat.clientWidth / cat.viewBox.baseVal.width;
+        return {
+          fullWidth: ['header .landscape', 'main', 'aside .landscape', 'footer'].every(
+            (selector) => {
+              const { left, right } = rect(selector);
+              return left === 0 && right === innerWidth;
+            },
+          ),
+          pageWidth: document.body.scrollWidth,
+          paletteCenter: palette.left + palette.width / 2,
+          paletteWidth: palette.width,
+          heroHeight: rect('header').height,
+          installBottom: rect('.install').bottom,
+          catLeft: cat.getBoundingClientRect().left + bounds.x * scale,
+          catHeight: bounds.height * scale,
+          privacyHeight: rect('aside').height,
+        };
+      });
+      expect(layout.fullWidth).toBe(true);
+      expect(layout.pageWidth).toBe(width);
+      expect(layout.paletteCenter).toBeCloseTo(width / 2, 0);
+      expect(layout.paletteWidth).toBeLessThan(width / 2);
+      expect(layout.heroHeight).toBeLessThanOrEqual(height);
+      expect(layout.installBottom).toBeLessThanOrEqual(height);
+      expect(layout.catLeft).toBeGreaterThan((width + layout.paletteWidth) / 2);
+      expect(layout.catHeight).toBeGreaterThan(layout.heroHeight * 0.24);
+      expect(layout.catHeight).toBeLessThan(layout.heroHeight * 0.4);
+      expect(layout.privacyHeight).toBeLessThan(height * 0.85);
+    });
+  }
+});
+
+test('keep the mobile controls above the scenery without overflowing', async ({ page }) => {
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390, 600, 800]) {
+    await page.setViewportSize({ width, height: 844 });
     const layout = await page.evaluate(() => {
       const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-      const palette = rect('.palette');
       return {
-        fullWidth: ['header img', 'main', 'aside img', 'footer'].every((selector) => {
-          const { left, right } = rect(selector);
-          return left === 0 && right === innerWidth;
-        }),
         pageWidth: document.body.scrollWidth,
-        paletteCenter: palette.left + palette.width / 2,
-        paletteWidth: palette.width,
-        installBottom: rect('.install').bottom,
+        controlsBottom: rect('.benefits').bottom,
+        eyesTop: rect('.cat ellipse').top,
+        footerRight: rect('footer a:last-child').right,
       };
     });
-    expect(layout.fullWidth).toBe(true);
     expect(layout.pageWidth).toBe(width);
-    expect(layout.paletteCenter).toBeCloseTo(width / 2, 0);
-    expect(layout.paletteWidth).toBeLessThan(width / 2);
-    expect(layout.installBottom).toBeLessThanOrEqual(height);
+    expect(layout.controlsBottom).toBeLessThan(layout.eyesTop);
+    expect(layout.footerRight).toBeLessThanOrEqual(width);
   }
 });

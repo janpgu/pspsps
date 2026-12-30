@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1440 0 4320 900">
+  <defs>
+    <linearGradient id="stone">
+      <stop stop-color="#311644"/>
+      <stop offset=".57" stop-color="#643368"/>
+      <stop offset="1" stop-color="#91537d"/>
+    </linearGradient>
+    <linearGradient id="dome" x1="0" x2=".95" y1=".8" y2="0">
+      <stop stop-color="#251134"/>
+      <stop offset=".6" stop-color="#49205f"/>
+      <stop offset="1" stop-color="#8e457c"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#ffd59a"/>
+      <stop offset=".22" stop-color="#d89289"/>
+      <stop offset=".74" stop-color="#9f6385"/>
+      <stop offset="1" stop-color="#653364"/>
+    </linearGradient>
+    <linearGradient id="cliff" x2=".2" y2="1">
+      <stop stop-color="#522964"/>
+      <stop offset="1" stop-color="#241031"/>
+    </linearGradient>
+    <radialGradient id="window">
+      <stop stop-color="#ffe999"/>
+      <stop offset="1" stop-color="#f8aa6b"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffbb5a" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#ffa15c" stop-opacity="0"/>
+    </radialGradient>
+    <g id="round">
+      <circle r="49" fill="url(#light)"/>
+      <circle r="22" fill="url(#window)" stroke="#452046" stroke-width="3"/>
+      <path d="M0-22V22M-22 0H22" stroke="#733850" stroke-width="2.5"/>
+    </g>
+    <path id="pine" d="M0 0Q-8 22-18 33L-10 31Q-16 44-27 53L-16 51Q-23 64-34 75L-21 72Q-28 88-40 98Q0 102 40 98Q28 88 21 72L34 75Q23 64 16 51L27 53Q16 44 10 31L18 33Q8 22 0 0"/>
+    <g id="flower" fill="#ffc88e">
+      <circle cy="-10" r="7"/><circle cx="-10" r="7"/><circle cx="10" r="7"/><circle cy="10" r="7"/>
+      <circle r="4" fill="#582650"/>
+    </g>
+    <g id="fern" fill="#8e537e">
+      <path d="M0 0Q10-68 57-114Q15-66 3 0"/>
+      <path d="M12-39Q-9-53-1-76Q20-63 12-39M20-59Q44-86 63-76Q55-57 20-59M32-79Q20-104 34-117Q46-95 32-79M45-98Q46-123 68-135Q72-112 45-98"/>
+    </g>
+  </defs>
+
+  <g fill="#291139">
+    <use href="#pine" transform="translate(-152 465) scale(2.6)"/>
+    <use href="#pine" transform="translate(-73 513) scale(2)"/>
+    <use href="#pine" transform="translate(2 494) scale(2.1)"/>
+    <use href="#pine" transform="translate(268 635) scale(.91)"/>
+    <use href="#pine" transform="translate(301 615) scale(1.25)"/>
+    <use href="#pine" transform="translate(344 672) scale(.73)"/>
+  </g>
+
+  <!-- Copper dome and telescope -->
+  <path fill="url(#stone)" d="M58 548H244V712H58Z"/>
+  <path fill="#431d4f" d="M58 548H244V568L147 565V704H58Z" opacity=".6"/>
+  <path fill="url(#dome)" d="M50 551Q54 451 145 449Q239 449 244 551Z"/>
+  <path fill="#2c123f" d="M68 547Q65 484 122 455Q94 485 89 547ZM190 546Q191 466 142 449Q205 448 218 546Z"/>
+  <path fill="#ffa465" d="M192 546Q194 478 163 461Q203 483 206 546Z"/>
+  <path fill="none" stroke="#9e5189" stroke-width="4" d="M128 451Q201 443 205 545"/>
+  <path fill="#703175" d="M128 545Q115 472 144 451Q127 473 138 545Z"/>
+  <g transform="translate(190 505) rotate(-35)">
+    <path fill="url(#brass)" d="M0-8H36V9H0Z"/>
+    <path fill="url(#brass)" d="M24-11L75-16V16L24 11Z"/>
+    <path d="M27-11V11M65-15V15" stroke="#6b366e" stroke-width="6"/>
+    <ellipse cx="76" rx="13" ry="19" fill="#46204f" stroke="#995280" stroke-width="3"/>
+    <ellipse cx="78" rx="9" ry="14" fill="url(#window)"/>
+    <ellipse cx="80" cy="-6" rx="3" ry="5" fill="#fff3ba"/>
+  </g>
+  <path fill="url(#dome)" d="M46 550Q133 535 251 550L254 566Q138 552 46 566Z"/>
+  <path fill="#271336" d="M46 559Q136 546 254 561V569Q138 556 46 570Z"/>
+  <use href="#round" x="195" y="607"/>
+  <path fill="url(#window)" stroke="#58274a" stroke-width="3" d="M181 703V665a14 17 0 0 1 28 0V703"/>
+  <path fill="url(#stone)" d="M16 619H143V705H16Z"/>
+  <path fill="#261336" d="M-1 626L33 581H109L150 626Z"/>
+  <path fill="#482259" d="M3 616L33 581H109L135 616Z"/>
+  <path fill="#613064" d="M28 590L33 581H109L117 591Z"/>
+  <use href="#round" transform="translate(50 655) scale(.68)"/>
+  <use href="#round" transform="translate(99 657) scale(.68)"/>
+  <path fill="#291439" d="M120 710q-6-42 26-30q14-34 29 10q16 4 12 20Z"/>
+
+  <!-- Ledges -->
+  <path fill="url(#cliff)" d="M-318 900L-169 737-90 659 90 687 245 696 330 705 409 810 552 900Z"/>
+  <path fill="#80446f" d="M-90 659L90 687 245 696 330 705 272 722 205 701 105 705Z"/>
+  <path fill="#633166" d="M273 722L330 705 409 810 358 778Z"/>
+  <path fill="#341842" d="M106 704L203 701 265 787 345 850 197 802Z"/>
+  <path fill="#2a1239" d="M-93 657L4 680 57 770-183 743Z"/>
+  <path fill="url(#cliff)" d="M888 900L1002 797 1069 788 1105 727 1260 720 1480 687 1700 824 1756 900Z"/>
+  <path fill="#804472" d="M1105 727L1260 720 1480 687 1449 707 1338 736 1190 745 1083 767Z"/>
+  <path fill="#623563" d="M1083 767L1190 745 1146 786 1060 820 969 835 1002 797 1069 788Z"/>
+  <path fill="#341844" d="M1338 736L1449 707 1417 768 1304 841 1228 850Z"/>
+  <path fill="#2b123b" d="M1177 794L1261 760 1189 842 1077 868Z"/>
+  <ellipse cx="1243" cy="730" rx="117" ry="9" fill="#241030" opacity=".55"/>
+  <g fill="#1e0e30">
+    <use href="#pine" transform="translate(-65 570) scale(3.4)"/>
+    <use href="#pine" transform="translate(7 699) scale(2.1)"/>
+    <use href="#pine" transform="translate(73 674) scale(2.35)"/>
+    <use href="#pine" transform="translate(156 744) scale(1.64)"/>
+    <use href="#pine" transform="translate(208 773) scale(1.48)"/>
+    <use href="#pine" transform="translate(296 805) scale(1.2)"/>
+    <use href="#pine" transform="translate(1577 571) scale(3.4)"/>
+    <use href="#pine" transform="translate(1498 688) scale(2.38)"/>
+    <use href="#pine" transform="translate(1448 750) scale(1.55)"/>
+  </g>
+  <use href="#fern" transform="translate(1373 769) scale(1.1)"/>
+  <use href="#fern" transform="translate(1394 843) scale(-.68 .68) rotate(-20)"/>
+  <use href="#fern" transform="translate(1310 876) scale(.82) rotate(-12)"/>
+  <use href="#fern" transform="translate(1191 895) scale(-.64 .64)"/>
+  <use href="#fern" transform="translate(981 870) scale(.78)"/>
+  <path d="M1398 811Q1367 788 1356 708M977 880Q982 850 958 825M1234 874Q1250 858 1252 831M1324 833L1333 786" fill="none" stroke="#92507b" stroke-width="3"/>
+  <use href="#flower" x="1356" y="708"/>
+  <use href="#flower" transform="translate(1333 786) rotate(25) scale(1.1)"/>
+  <use href="#flower" transform="translate(1031 757) rotate(18) scale(.87)"/>
+  <use href="#flower" transform="translate(958 825) rotate(-24)"/>
+  <use href="#flower" transform="translate(1252 831) scale(.65)"/>
+</svg>
