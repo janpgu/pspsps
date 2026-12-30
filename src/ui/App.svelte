@@ -22,6 +22,7 @@
   const library = useLibrary(untrack(() => data));
   const { run, change, togglePin } = library;
   const busy = $derived(library.busy);
+  const readOnly = $derived(!!library.recovery);
   const error = $derived(library.error);
   let service = $state.raw<Service>();
   let notice = $state('');
@@ -48,7 +49,7 @@
 
   function open(result: Result, newTab: boolean) {
     void run(async () => {
-      await navigate(data.tabId, result, newTab, saved, prefs.usage !== null);
+      await navigate(data.tabId, result, newTab, saved, !readOnly && prefs.usage !== null);
       dismiss();
     });
   }
@@ -97,6 +98,7 @@
   }
   function back() {
     if (deleting) cancelDelete();
+    else if (readOnly && !service) dismiss();
     else if (mode === 'search' && service) {
       service = undefined;
       library.clearError();
@@ -148,7 +150,18 @@
 </script>
 
 <svelte:window onkeydown={keydown} />
-{#if mode === 'manage'}
+{#if readOnly}
+  <div class="recovery">
+    <span role="alert">Could not decrypt saved data. Built-in shortcuts still work.</span>
+    {#if data.incognito}
+      <span>Open pspsps in a regular window to recover your shortcuts.</span>
+    {:else}
+      <button class="primary" onclick={() => run(() => openExplore(true))}>
+        Recover shortcuts
+      </button>
+    {/if}
+  </div>
+{:else if mode === 'manage'}
   <Midnight full {blink} />
 {:else if mode === 'backup'}
   <Midnight {blink} />
@@ -163,12 +176,13 @@
     {username}
     {profile}
     pins={prefs.pins}
+    {readOnly}
     {togglePin}
     {open}
     {back}
     setup={() => edit(undefined, service)}
   />
-{:else if mode === 'search'}
+{:else if mode === 'search' || readOnly}
   {#if !data.binding}
     <button class="notice" onclick={() => run(openShortcuts)}>
       Assign a shortcut to open pspsps in the center of the page →
@@ -182,6 +196,7 @@
     {username}
     {profile}
     {prefs}
+    {readOnly}
     {togglePin}
     bind:query
     setup={(server) => edit(undefined, server)}
@@ -347,3 +362,19 @@
   {/if}
 {/if}
 {#if error}<p role="alert">{error}</p>{/if}
+
+<style>
+  .recovery {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: var(--hover);
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  .recovery [role='alert'] {
+    flex: 1 1 200px;
+    padding: 0;
+  }
+</style>

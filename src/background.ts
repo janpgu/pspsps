@@ -1,5 +1,5 @@
-import { readLocal } from './local';
-import { writeSettings } from './storage';
+import { readLocal, UnreadableSettings } from './local';
+import { recoverSettings, writeSettings } from './storage';
 import { togglePalette } from './overlay';
 
 // A page can embed the public frame URL, but only a frame we just created may load pspsps.
@@ -18,7 +18,30 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (message?.type === 'pspsps:read') {
     void readLocal().then(
       (data) => reply({ data }),
-      (error) => reply({ error: error.message }),
+      (error) =>
+        reply({
+          error: error.message,
+          recovery: error instanceof UnreadableSettings ? error.revision : undefined,
+        }),
+    );
+    return true;
+  }
+  if (message?.type === 'pspsps:recover') {
+    if (
+      sender.frameId !== 0 ||
+      !sender.tab ||
+      sender.tab.incognito ||
+      sender.url.split('#')[0] !== chrome.runtime.getURL('explore.html')
+    ) {
+      reply({ error: 'Open recovery in a regular pspsps tab.' });
+      return;
+    }
+    void recoverSettings(message.request).then(
+      () => reply({}),
+      (error: unknown) =>
+        reply({
+          error: error instanceof Error ? error.message : 'Could not recover your shortcuts.',
+        }),
     );
     return true;
   }

@@ -24,8 +24,11 @@ export async function loadExplore() {
   return { ...data, settings: readSettings(raw, data.incognito) };
 }
 
-export async function openExplore() {
-  await chrome.tabs.create({ windowId: sourceWindow, url: chrome.runtime.getURL('explore.html') });
+export async function openExplore(recover = false) {
+  await chrome.tabs.create({
+    windowId: sourceWindow,
+    url: chrome.runtime.getURL(recover ? 'explore.html#recover' : 'explore.html'),
+  });
   dismiss();
 }
 

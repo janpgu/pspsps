@@ -16,6 +16,7 @@
     username,
     profile,
     prefs,
+    readOnly,
     togglePin,
     setup,
     query = $bindable(),
@@ -34,6 +35,7 @@
     username: string;
     profile: () => void;
     prefs: Preferences;
+    readOnly: boolean;
     togglePin: (key: string) => Promise<void>;
     setup: (service: Service) => void;
     query: string;
@@ -148,6 +150,7 @@
   function keydown(event: KeyboardEvent) {
     if (event.isComposing || (event.repeat && event.key === 'Enter')) return;
     if (!matches.results.length) {
+      if (readOnly) return;
       if (event.key === 'Enter' && matches.missingProfile) {
         event.preventDefault();
         profile();
@@ -159,7 +162,7 @@
     }
     if (event.altKey && event.code === 'KeyP' && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
-      if (selected && !event.repeat) void pin(selected);
+      if (!readOnly && selected && !event.repeat) void pin(selected);
     } else if (event.key === 'Enter') {
       event.preventDefault();
       if (selected) open(selected, event.ctrlKey || event.metaKey);
@@ -198,12 +201,14 @@
     spellcheck="false"
     maxlength="160"
   />
-  <button class="icon" onclick={add} aria-label="Save a shortcut" title="Teach pspsps">
-    <Icon name="add" size={20} />
-  </button>
-  <button class="icon" onclick={manage} aria-label="Saved shortcuts" title="Saved shortcuts">
-    <Icon name="saved" />
-  </button>
+  {#if !readOnly}
+    <button class="icon" onclick={add} aria-label="Save a shortcut" title="Teach pspsps">
+      <Icon name="add" size={20} />
+    </button>
+    <button class="icon" onclick={manage} aria-label="Saved shortcuts" title="Saved shortcuts">
+      <Icon name="saved" />
+    </button>
+  {/if}
   <button class="icon" onclick={explore} aria-label="Explore shortcuts" title="Explore shortcuts">
     <Icon name="explore" size={20} />
   </button>
@@ -231,7 +236,8 @@
 {/if}
 
 <span class="sr-only" id="search-help">
-  Use the arrow keys to select a page, Enter to open it, or {pinShortcut} to toggle its pin.
+  Use the arrow keys to select a page and Enter to open it.{#if !readOnly}
+    Press {pinShortcut} to toggle its pin.{/if}
 </span>
 <div class="caption" role="status">
   {#if matches.chooseMarket && matches.results[0]?.service === 'Amazon'}
@@ -239,7 +245,7 @@
     <span class="sr-only">
       Use the arrow keys to select one of {matches.results.length} results.
     </span>
-    <button onclick={manage}>Set default</button>
+    {#if !readOnly}<button onclick={manage}>Set default</button>{/if}
   {:else if matches.ambiguous}Choose a destination<span class="sr-only">
       Use the arrow keys to select one of {matches.results.length} results.
     </span>
@@ -300,19 +306,23 @@
       </span>
       {#if index === i}<Icon name="enter" size={16} />{/if}
       {#if pinned.has(result.key)}<span class="sr-only">Pinned</span>{/if}
-      <span
-        class={{ pin: true, pinned: pinned.has(result.key) }}
-        aria-hidden="true"
-        title={(pinned.has(result.key) ? 'Unpin' : 'Pin') + ' (' + pinShortcut + ')'}
-      >
-        <Icon name="pin" size={16} />
-      </span>
+      {#if !readOnly}
+        <span
+          class={{ pin: true, pinned: pinned.has(result.key) }}
+          aria-hidden="true"
+          title={(pinned.has(result.key) ? 'Unpin' : 'Pin') + ' (' + pinShortcut + ')'}
+        >
+          <Icon name="pin" size={16} />
+        </span>
+      {/if}
     </button>
   {/each}
 </div>
 {#if !matches.results.length}
   <div class="empty" role="status">
-    {#if matches.missingProfile}
+    {#if readOnly && (matches.missingProfile || server || matches.missingProject)}
+      <strong>This shortcut needs your saved settings.</strong>
+    {:else if matches.missingProfile}
       <strong>What’s your GitHub username?</strong>
       <p>Save it once to open your profile from any tab.</p>
       <button class="primary" onclick={profile}>Set up GitHub profile</button>
@@ -329,7 +339,7 @@
       <strong>No matching pages</strong>
       <p>Try “gmail rules” or “watch later”.</p>
     {/if}
-    {#if !matches.server && !matches.alreadyHere && !matches.missingProfile}<button
+    {#if !readOnly && !matches.server && !matches.alreadyHere && !matches.missingProfile}<button
         class="primary"
         onclick={add}
       >
@@ -339,7 +349,7 @@
 {/if}
 <footer>
   <span><kbd>↑</kbd><kbd>↓</kbd> Select</span>
-  {#if selected}
+  {#if selected && !readOnly}
     <button
       aria-label={pinShortcut +
         ' ' +

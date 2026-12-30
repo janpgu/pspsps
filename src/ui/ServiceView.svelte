@@ -13,6 +13,7 @@
     username,
     profile,
     pins,
+    readOnly,
     togglePin,
     setup,
     open,
@@ -27,6 +28,7 @@
     username: string;
     profile: () => void;
     pins: string[];
+    readOnly: boolean;
     togglePin: (key: string) => Promise<void>;
     setup: () => void;
     open: (item: Result, newTab: boolean) => void;
@@ -111,7 +113,7 @@
       </select>
     {/if}
   </div>
-  {#if details.setup}
+  {#if details.setup && !readOnly}
     <div class="setup">
       <span>
         {server
@@ -143,9 +145,9 @@
           <span class="phrase">{command}</span>
           {#if result}<Icon name="enter" size={14} />{/if}
         </button>
-        {#if !result && destination.context === 'profile'}
+        {#if !readOnly && !result && destination.context === 'profile'}
           <button class="primary" onclick={profile}>Set up profile</button>
-        {:else if result}
+        {:else if result && !readOnly}
           <button
             class={{ icon: true, pinned }}
             aria-label={(pinned ? 'Unpin ' : 'Pin ') + destination.name}

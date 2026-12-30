@@ -75,8 +75,15 @@ test('two palettes share pins and respect opt-out across a storage upgrade', asy
       chrome.storage.local.set({ storageVersion: 2, encrypted: 'broken' }),
     );
     await expect(read()).rejects.toThrow('decrypt');
-    await second.getByLabel('Suggest frequent pages').click();
     await expect(second.getByRole('alert')).toContainText('decrypt');
+    await expect(second.getByLabel('Suggest frequent pages')).toHaveCount(0);
+    const failed = await second.evaluate(() =>
+      chrome.runtime.sendMessage({
+        type: 'pspsps:settings',
+        change: { kind: 'learn', enabled: true },
+      }),
+    );
+    expect(failed.error).toContain('decrypt');
     expect(await stored()).toEqual({ storageVersion: 2, encrypted: 'broken' });
     await first.evaluate((data) => chrome.storage.local.set(data), latest);
     await expect.poll(read).toMatchObject({ ...legacy, usage: null });

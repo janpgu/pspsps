@@ -18,6 +18,8 @@ Chrome’s local extension storage holds your saved shortcut names and addresses
 
 Starting with version 0.9.2, pspsps encrypts these records and suggestion scores with AES-256-GCM. It replaces older plaintext records on update or when you next open the extension. The storage format version stays readable. A separate, non-exportable key in the extension’s IndexedDB lets pspsps unlock the data in your browser profile. Someone with access to your profile could still use the extension to view your shortcuts. Losing the key can make saved data inaccessible.
 
+From version 0.9.3, pspsps requests Chrome’s `unlimitedStorage` permission to prevent automatic eviction of the encryption key. If the key is lost or the data is damaged, you can still open built-in shortcuts. Recovery runs in a regular extension tab. You can replace the unreadable library with a backup or erase it after confirmation. Neither option recovers changes made since your last backup.
+
 **Suggest frequent pages** uses local scores to remember destinations and repeated choices between matching public shortcuts. Scores contain destination IDs and may include a catalog term number and prefix length. Someone with access to the scores and catalog could infer a prefix. pspsps does not store raw queries, timestamps or a browsing log.
 
 If you enable the extension in incognito, saved settings and shortcuts are shared with regular windows. Incognito searches neither use nor update the scores.

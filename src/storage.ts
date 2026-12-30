@@ -1,4 +1,4 @@
-import { editLocal } from './local';
+import { editLocal, recoverLocal } from './local';
 import { marketplaces } from './core/amazon';
 import { servicePreference, setService, type ServicePreference } from './core/personalization';
 import { preferences, recordUse } from './core/suggestions';
@@ -15,6 +15,10 @@ export type Restore = {
   includeUsage: boolean;
   expected: string;
 };
+
+export type Recovery = { revision: string } & (
+  { action: 'restore'; backup: Restore } | { action: 'erase'; confirmed: true }
+);
 
 export type Change =
   | { kind: 'pin'; key: string; pinned: boolean }
@@ -173,16 +177,30 @@ export function restorePatch(current: Settings, request: Restore, catalog: Catal
   return { patch, retired };
 }
 
+async function loadCatalog(): Promise<Catalog> {
+  const response = await fetch(chrome.runtime.getURL('catalog.json'));
+  if (!response.ok) throw new Error('Could not load the shortcut catalog.');
+  return response.json();
+}
+
+export async function recoverSettings(request: Recovery) {
+  if (request.action === 'restore' && request.backup.mode === 'replace') {
+    const { patch } = restorePatch(readSettings({}, false), request.backup, await loadCatalog());
+    return recoverLocal(request.revision, { ...patch, welcomed: true });
+  }
+  if (request.action === 'erase' && request.confirmed === true)
+    return recoverLocal(request.revision, { welcomed: true });
+  throw new Error('Choose a backup or confirm that you want to erase saved data.');
+}
+
 // All views, including embedded frames, share one writer in the extension worker.
 export async function writeSettings(change: Change | Restore) {
   return editLocal(async (data) => {
     if (change.kind === 'restore') {
-      const response = await fetch(chrome.runtime.getURL('catalog.json'));
-      if (!response.ok) throw new Error('Could not load the shortcut catalog.');
       const { patch, retired } = restorePatch(
         readSettings(data, false),
         change,
-        await response.json(),
+        await loadCatalog(),
       );
       Object.assign(data, patch);
       for (const key of retired) delete data[key];
@@ -198,11 +216,17 @@ export async function writeSettings(change: Change | Restore) {
 export class SettingsError extends Error {}
 
 export async function loadSettings() {
-  const reply: { data?: Record<string, unknown>; error?: string } | undefined =
+  const reply: { data?: Record<string, unknown>; error?: string; recovery?: string } | undefined =
     await chrome.runtime.sendMessage({ type: 'pspsps:read' });
   if (!reply) throw new SettingsError('Reload pspsps in chrome://extensions to finish updating.');
-  if (!reply.data) throw new SettingsError(reply.error ?? 'Could not load saved data.');
-  return reply.data;
+  if (!reply.data && !reply.recovery)
+    throw new SettingsError(reply.error ?? 'Could not load saved data.');
+  return { raw: reply.data ?? {}, recovery: reply.recovery };
+}
+
+export async function requestRecovery(request: Recovery) {
+  const reply = await chrome.runtime.sendMessage({ type: 'pspsps:recover', request });
+  if (reply.error) throw new Error(reply.error);
 }
 
 export async function updateSettings(change: Change | Restore) {

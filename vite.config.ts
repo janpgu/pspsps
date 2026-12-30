@@ -27,7 +27,7 @@ export default defineConfig({
           description,
           icons,
           minimum_chrome_version: '110',
-          permissions: ['activeTab', 'storage', 'scripting'],
+          permissions: ['activeTab', 'storage', 'scripting', 'unlimitedStorage'],
           background: { service_worker: 'background.js', type: 'module' },
           web_accessible_resources: [
             { resources: ['index.html'], matches: ['http://*/*', 'https://*/*'] },
