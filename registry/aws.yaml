@@ -1,0 +1,40 @@
+id: aws
+name: Amazon Web Services
+origin: https://console.aws.amazon.com
+aliases: [aws]
+destinations:
+  - id: ec2
+    name: EC2
+    path: /ec2/home
+    aliases: [instances, servers]
+  - id: s3
+    name: S3
+    path: /s3/home
+    origin: https://s3.console.aws.amazon.com
+    aliases: [buckets, storage]
+  - id: iam
+    name: IAM
+    path: /iam/home
+    aliases: [users, permissions]
+  - id: route-53
+    name: Route 53
+    path: /route53/home
+    aliases: [dns, domains]
+  - id: lambda
+    name: Lambda
+    path: /lambda/home
+    aliases: [functions]
+  - id: billing
+    name: Billing
+    path: /billing/home
+    aliases: [invoices, costs, cost explorer]
+  - id: cloudwatch
+    name: CloudWatch
+    path: /cloudwatch/home
+    aliases: [logs, monitoring]
+  - id: marketplace-subscriptions
+    name: Marketplace subscriptions
+    path: /marketplace/latest/buyerguide/cancel-subscription.html
+    origin: https://docs.aws.amazon.com
+    aliases: [cancel, marketplace cancel]
+    hint: Instructions

@@ -1,0 +1,29 @@
+id: trello
+name: Trello
+origin: https://trello.com
+destinations:
+  - id: boards
+    name: Boards
+    path: /u/me/boards
+    aliases: [my boards]
+  - id: cards
+    name: Cards
+    path: /u/me/cards
+    aliases: [my cards]
+  - id: account-settings
+    name: Account settings
+    path: /u/me/account
+    aliases: [settings]
+  - id: profile
+    name: Profile
+    path: /u/me
+    aliases: [me]
+  - id: templates
+    name: Templates
+    path: /templates
+  - id: billing-guide
+    name: Billing guide
+    path: /trello/docs/change-or-cancel-your-trello-plan/
+    origin: https://support.atlassian.com
+    aliases: [cancel, subscription]
+    hint: Instructions

@@ -1,7 +1,7 @@
 id: github
 name: GitHub
 origin: https://github.com
-aliases: [gh]
+aliases: [gh, git]
 destinations:
   - id: actions
     name: Actions
@@ -11,7 +11,7 @@ destinations:
   - id: releases
     name: Releases
     path: '/{owner}/{repo}/releases'
-    aliases: [versions, downloads, tags]
+    aliases: [versions, downloads]
     context: repository
   - id: pulls
     name: Pull requests
@@ -56,3 +56,120 @@ destinations:
     path: '/{username}'
     aliases: [my profile, my github profile, me]
     context: profile
+  - id: starred-repositories
+    name: Starred repositories
+    path: /stars
+    aliases: [stars, my stars]
+  - id: your-repositories
+    name: Your repositories
+    path: /settings/repositories
+    aliases: [repos, my repos, repositories, manage repositories]
+  - id: ssh-and-gpg-keys
+    name: SSH and GPG keys
+    path: /settings/keys
+    aliases: [ssh keys, ssh, gpg keys]
+  - id: personal-access-tokens
+    name: Personal access tokens
+    path: /settings/personal-access-tokens
+    aliases: [tokens, pat, fine grained tokens]
+  - id: classic-tokens
+    name: Classic tokens
+    path: /settings/tokens
+    aliases: [classic pat]
+  - id: organizations
+    name: Organizations
+    path: /settings/organizations
+    aliases: [orgs]
+  - id: sessions
+    name: Sessions
+    path: /settings/sessions
+    aliases: [devices, logins]
+  - id: connected-applications
+    name: Connected applications
+    path: /settings/applications
+    aliases: [apps, oauth]
+  - id: security-log
+    name: Security log
+    path: /settings/security-log
+    aliases: [audit log]
+  - id: email-settings
+    name: Email settings
+    path: /settings/emails
+    aliases: [email]
+  - id: repository-secrets
+    name: Repository secrets
+    path: '/{owner}/{repo}/settings/secrets/actions'
+    aliases: [secrets, repo secrets]
+    context: repository
+    hint: Admin
+  - id: webhooks
+    name: Webhooks
+    path: '/{owner}/{repo}/settings/hooks'
+    aliases: [hooks]
+    context: repository
+    hint: Admin
+  - id: deployments
+    name: Deployments
+    path: '/{owner}/{repo}/deployments'
+    aliases: [deploys]
+    context: repository
+    hint: Requires deployments
+  - id: environments
+    name: Environments
+    path: '/{owner}/{repo}/settings/environments'
+    aliases: [envs]
+    context: repository
+    hint: Admin
+  - id: dependabot-alerts
+    name: Dependabot alerts
+    path: '/{owner}/{repo}/security/dependabot'
+    aliases: [dependabot, vulnerabilities]
+    context: repository
+    hint: Admin
+  - id: discussions
+    name: Discussions
+    path: '/{owner}/{repo}/discussions'
+    aliases: [forum]
+    context: repository
+    hint: When enabled
+  - id: wiki
+    name: Wiki
+    path: '/{owner}/{repo}/wiki'
+    aliases: [docs]
+    context: repository
+    hint: When enabled
+  - id: activity
+    name: Repository activity
+    path: '/{owner}/{repo}/activity'
+    aliases: [activity, recent changes]
+    context: repository
+  - id: milestones
+    name: Milestones
+    path: '/{owner}/{repo}/milestones'
+    context: repository
+  - id: labels
+    name: Labels
+    path: '/{owner}/{repo}/labels'
+    context: repository
+  - id: tags
+    name: Tags
+    path: '/{owner}/{repo}/tags'
+    aliases: [git tags]
+    context: repository
+  - id: rulesets
+    name: Rulesets
+    path: '/{owner}/{repo}/settings/rules'
+    aliases: [branch protection]
+    context: repository
+    hint: Admin
+  - id: pages
+    name: Pages
+    path: '/{owner}/{repo}/settings/pages'
+    aliases: [github pages]
+    context: repository
+    hint: Admin
+  - id: deploy-keys
+    name: Deploy keys
+    path: '/{owner}/{repo}/settings/keys'
+    context: repository
+    hint: Admin

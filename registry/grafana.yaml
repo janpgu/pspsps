@@ -1,0 +1,35 @@
+id: grafana
+name: Grafana
+origin: server
+destinations:
+  - id: dashboards
+    name: Dashboards
+    path: /dashboards
+    aliases: [boards]
+  - id: explore
+    name: Explore
+    path: /explore
+    aliases: [query]
+  - id: alert-rules
+    name: Alert rules
+    path: /alerting/list
+    aliases: [alerts]
+  - id: data-sources
+    name: Data sources
+    path: /connections/datasources
+    aliases: [datasources]
+  - id: users
+    name: Users
+    path: /org/users
+    aliases: [members]
+    hint: Admin
+  - id: teams
+    name: Teams
+    path: /org/teams
+  - id: plugins
+    name: Plugins
+    path: /plugins
+  - id: import-dashboard
+    name: Import dashboard
+    path: /dashboard/import
+    aliases: [import]

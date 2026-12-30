@@ -1,0 +1,9 @@
+id: qbittorrent
+name: qBittorrent
+origin: server
+aliases: [qbit, qbt]
+destinations:
+  - id: transfers
+    name: Transfers
+    path: /
+    aliases: [torrents, downloads, web ui, queue]

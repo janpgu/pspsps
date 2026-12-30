@@ -7,3 +7,8 @@ destinations:
     path: /contact
     aliases: [cancel, portainer cancel, portainer billing, portainer license]
     hint: Contact only
+  - id: documentation
+    name: Documentation
+    path: /
+    origin: https://docs.portainer.io
+    aliases: [docs, portainer docs]

@@ -1,0 +1,37 @@
+id: vercel
+name: Vercel
+origin: https://vercel.com
+destinations:
+  - id: projects
+    name: Projects
+    path: /~/projects
+    aliases: [dashboard]
+  - id: new-project
+    name: New project
+    path: /new
+    aliases: [import]
+  - id: account-settings
+    name: Account settings
+    path: /account/settings
+    aliases: [profile]
+  - id: tokens
+    name: Tokens
+    path: /account/settings/tokens
+    aliases: [api]
+  - id: templates
+    name: Templates
+    path: /templates
+  - id: integrations
+    name: Integrations
+    path: /marketplace
+    aliases: [marketplace]
+  - id: status
+    name: Status
+    path: /
+    origin: https://www.vercel-status.com
+    aliases: [outages]
+  - id: pro-plan-guide
+    name: Pro plan guide
+    path: /docs/plans/pro-plan
+    aliases: [billing, cancel]
+    hint: Instructions

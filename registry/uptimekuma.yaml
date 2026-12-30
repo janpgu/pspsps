@@ -1,0 +1,27 @@
+id: uptimekuma
+name: Uptime Kuma
+origin: server
+aliases: [kuma, uptimekuma]
+destinations:
+  - id: dashboard
+    name: Dashboard
+    path: /dashboard
+    aliases: [monitors]
+  - id: status-pages
+    name: Status pages
+    path: /manage-status-page
+    aliases: [status]
+  - id: maintenance
+    name: Maintenance
+    path: /maintenance
+  - id: notifications
+    name: Notifications
+    path: /settings/notifications
+    aliases: [alerts]
+  - id: security
+    name: Security
+    path: /settings/security
+  - id: general-settings
+    name: General settings
+    path: /settings/general
+    aliases: [settings]

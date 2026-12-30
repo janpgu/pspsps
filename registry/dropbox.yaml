@@ -1,0 +1,28 @@
+id: dropbox
+name: Dropbox
+origin: https://www.dropbox.com
+destinations:
+  - id: files
+    name: Files
+    path: /home
+    aliases: [my files]
+  - id: shared
+    name: Shared
+    path: /share
+    aliases: [sharing]
+  - id: deleted-files
+    name: Deleted files
+    path: /deleted_files
+    aliases: [trash]
+  - id: settings
+    name: Settings
+    path: /account/general
+    aliases: [account]
+  - id: security
+    name: Security
+    path: /account/security
+    aliases: [devices]
+  - id: plan
+    name: Plan
+    path: /account/plan
+    aliases: [billing, cancel, subscription]

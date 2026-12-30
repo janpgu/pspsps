@@ -1,0 +1,39 @@
+id: googlecloud
+name: Google Cloud
+origin: https://console.cloud.google.com
+aliases: [gcp, google cloud platform]
+destinations:
+  - id: projects
+    name: Projects
+    path: /cloud-resource-manager
+    aliases: [resources]
+  - id: vm-instances
+    name: VM instances
+    path: /compute/instances
+    aliases: [compute engine, servers]
+  - id: cloud-storage
+    name: Cloud Storage
+    path: /storage/browser
+    aliases: [buckets]
+  - id: iam
+    name: IAM
+    path: /iam-admin/iam
+    aliases: [permissions]
+  - id: api-credentials
+    name: API credentials
+    path: /apis/credentials
+    aliases: [keys]
+  - id: billing
+    name: Billing
+    path: /billing
+    aliases: [invoices]
+  - id: logs-explorer
+    name: Logs Explorer
+    path: /logs/query
+    aliases: [logging]
+  - id: close-billing-guide
+    name: Close billing guide
+    path: /billing/docs/how-to/close-or-reopen-billing-account
+    origin: https://docs.cloud.google.com
+    aliases: [cancel]
+    hint: Instructions

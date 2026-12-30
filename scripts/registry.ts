@@ -5,10 +5,61 @@ import { z } from 'zod';
 import { isServerId, type Catalog, type Service } from '../src/core/types.ts';
 
 const origins = new Map<string, string[]>([
+  ['aliexpress', ['https://www.aliexpress.com', 'https://account.aliexpress.com']],
+  ['amazon', ['https://www.amazon.com']],
+  ['appletv', ['https://tv.apple.com', 'https://support.apple.com']],
+  [
+    'aruba',
+    [
+      'https://www.aruba.it',
+      'https://customerarea.aruba.it',
+      'https://admin.aruba.it',
+      'https://pagamenti.aruba.it',
+      'https://webmail.aruba.it',
+      'https://webmail.pec.it',
+      'https://assistenza.aruba.it',
+      'https://guide.aruba.it',
+    ],
+  ],
+  [
+    'aws',
+    [
+      'https://console.aws.amazon.com',
+      'https://s3.console.aws.amazon.com',
+      'https://docs.aws.amazon.com',
+    ],
+  ],
+  [
+    'azure',
+    ['https://portal.azure.com', 'https://entra.microsoft.com', 'https://azure.status.microsoft'],
+  ],
+  ['bluesky', ['https://bsky.app']],
+  ['brack', ['https://www.brack.ch']],
+  ['calendar', ['https://calendar.google.com']],
+  ['cloudflare', ['https://dash.cloudflare.com', 'https://www.cloudflarestatus.com']],
+  ['crunchyroll', ['https://www.crunchyroll.com']],
+  [
+    'digitalocean',
+    [
+      'https://cloud.digitalocean.com',
+      'https://docs.digitalocean.com',
+      'https://status.digitalocean.com',
+    ],
+  ],
+  ['digitec', ['https://www.digitec.ch', 'https://helpcenter.connect.digitec.ch']],
+  ['discord', ['https://discord.com']],
+  ['disney', ['https://www.disneyplus.com']],
+  ['docker', ['https://hub.docker.com', 'https://app.docker.com']],
+  ['drive', ['https://drive.google.com']],
+  ['dropbox', ['https://www.dropbox.com']],
+  ['ebay', ['https://www.ebay.com', 'https://cart.ebay.com']],
+  ['epic', ['https://www.epicgames.com', 'https://store.epicgames.com']],
+  ['facebook', ['https://www.facebook.com', 'https://accountscenter.facebook.com']],
+  ['galaxus', ['https://www.galaxus.ch', 'https://cockpit.galaxus.ch']],
   ['github', ['https://github.com']],
+  ['gitlab', ['https://gitlab.com', 'https://customers.gitlab.com']],
   ['gmail', ['https://mail.google.com']],
-  ['youtube', ['https://www.youtube.com']],
-  ['spotify', ['https://www.spotify.com']],
+  ['gog', ['https://www.gog.com']],
   [
     'google',
     [
@@ -17,21 +68,102 @@ const origins = new Map<string, string[]>([
       'https://passwords.google.com',
       'https://one.google.com',
       'https://play.google.com',
+      'https://myactivity.google.com',
+      'https://takeout.google.com',
     ],
   ],
-  ['reddit', ['https://www.reddit.com']],
-  ['discord', ['https://discord.com']],
-  ['amazon', ['https://www.amazon.com']],
-  ['netflix', ['https://www.netflix.com']],
-  ['disney', ['https://www.disneyplus.com']],
-  ['x', ['https://x.com']],
+  ['googlecloud', ['https://console.cloud.google.com', 'https://docs.cloud.google.com']],
+  [
+    'hetzner',
+    [
+      'https://console.hetzner.com',
+      'https://robot.hetzner.com',
+      'https://accounts.hetzner.com',
+      'https://konsoleh.hetzner.com',
+      'https://status.hetzner.com',
+      'https://docs.hetzner.com',
+    ],
+  ],
+  ['instagram', ['https://www.instagram.com', 'https://accountscenter.instagram.com']],
   ['linkedin', ['https://www.linkedin.com']],
-  ['nabucasa', ['https://account.nabucasa.com']],
+  ['linode', ['https://cloud.linode.com', 'https://techdocs.akamai.com']],
+  [
+    'nabucasa',
+    ['https://account.nabucasa.com', 'https://support.nabucasa.com', 'https://www.nabucasa.com'],
+  ],
+  [
+    'netcup',
+    [
+      'https://www.netcup.com',
+      'https://www.customercontrolpanel.de',
+      'https://www.servercontrolpanel.de',
+      'https://www.netcup-status.de',
+      'https://helpcenter.netcup.com',
+    ],
+  ],
+  ['netflix', ['https://www.netflix.com']],
+  ['notion', ['https://www.notion.com', 'https://calendar.notion.so']],
+  ['npm', ['https://www.npmjs.com', 'https://docs.npmjs.com', 'https://status.npmjs.org']],
+  ['outlook', ['https://outlook.live.com', 'https://account.microsoft.com']],
+  [
+    'ovh',
+    [
+      'https://www.ovhcloud.com',
+      'https://www.ovh.com',
+      'https://www.status-ovhcloud.com',
+      'https://help.ovhcloud.com',
+    ],
+  ],
+  ['paypal', ['https://www.paypal.com']],
+  ['photos', ['https://photos.google.com']],
+  ['pinterest', ['https://www.pinterest.com']],
+  ['plex', ['https://app.plex.tv', 'https://support.plex.tv']],
+  ['portainer-business', ['https://www.portainer.io', 'https://docs.portainer.io']],
+  ['primevideo', ['https://www.primevideo.com']],
   ['proxmox-shop', ['https://shop.proxmox.com']],
-  ['portainer-business', ['https://www.portainer.io']],
-  ['brack', ['https://www.brack.ch']],
-  ['digitec', ['https://www.digitec.ch', 'https://helpcenter.connect.digitec.ch']],
-  ['galaxus', ['https://www.galaxus.ch', 'https://cockpit.galaxus.ch']],
+  ['reddit', ['https://www.reddit.com']],
+  ['slack', ['https://slack.com']],
+  ['spotify', ['https://www.spotify.com', 'https://open.spotify.com']],
+  [
+    'steam',
+    [
+      'https://store.steampowered.com',
+      'https://steamcommunity.com',
+      'https://help.steampowered.com',
+    ],
+  ],
+  ['tailscale', ['https://login.tailscale.com']],
+  ['tiktok', ['https://www.tiktok.com']],
+  ['todoist', ['https://app.todoist.com', 'https://www.todoist.com']],
+  ['toggl', ['https://track.toggl.com', 'https://support.toggl.com']],
+  ['trello', ['https://trello.com', 'https://support.atlassian.com']],
+  ['twitch', ['https://www.twitch.tv']],
+  ['vercel', ['https://vercel.com', 'https://www.vercel-status.com']],
+  ['vultr', ['https://my.vultr.com', 'https://status.vultr.com', 'https://docs.vultr.com']],
+  ['x', ['https://x.com']],
+  ['youtube', ['https://www.youtube.com', 'https://studio.youtube.com']],
+]);
+
+const literal =
+  /^\/(?:[a-zA-Z0-9_@-]+(?:\.html)?(?:\/[a-zA-Z0-9_@-]+(?:\.html)?)*\/?)?(?:#!?[a-zA-Z0-9_/:-]+)?$/;
+// Paths with query strings or special characters must match a reviewed literal.
+const fixedPaths = new Map<string, string[]>([
+  [
+    'proxmox-shop',
+    ['/clientarea.php?action=services', '/clientarea.php?action=invoices', '/supporttickets.php'],
+  ],
+  [
+    'cloudflare',
+    [
+      '/?to=/:account/domains',
+      '/?to=/:account/workers-and-pages',
+      '/?to=/:account/r2/overview',
+      '/?to=/:account/billing',
+    ],
+  ],
+  ['azure', ['/#browse/Microsoft.Compute/VirtualMachines']],
+  ['vercel', ['/~/projects']],
+  ['youtube', ['/playlist?list=WL', '/playlist?list=LL']],
 ]);
 
 const id = z.string().regex(/^[a-z][a-z0-9-]*$/);
@@ -64,6 +196,13 @@ function checkNames(entries: { id: string; name: string; aliases: string[] }[], 
       if (!key) throw new Error(`Empty search term in ${scope}: ${term}`);
       const previous = seen.get(key);
       if (previous && previous !== id) {
+        // An existing Nginx Proxy Manager instance and the npm registry both use npm.
+        if (
+          scope === 'services' &&
+          key === 'npm' &&
+          [id, previous].sort().join(',') === 'nginx,npm'
+        )
+          continue;
         // Google One and Play both manage subscriptions. Show both for "google cancel".
         if (
           scope === 'google' &&
@@ -106,14 +245,7 @@ export function validateService(input: unknown): Service {
         throw new Error('Invalid mailbox path');
       route = path.replace('{account}', '0');
     }
-    // Only reviewed, fixed links can include a query string.
-    const literal =
-      /^\/(?:[a-zA-Z0-9_@-]+(?:\.html)?(?:\/[a-zA-Z0-9_@-]+(?:\.html)?)*\/?)?(?:#!?[a-zA-Z0-9_/:-]+)?$/;
-    if (
-      !literal.test(route) &&
-      !(service.id === 'proxmox-shop' && route === '/clientarea.php?action=services') &&
-      !(service.id === 'youtube' && /^\/playlist\?list=(WL|LL)$/.test(route))
-    ) {
+    if (!literal.test(route) && !fixedPaths.get(service.id)?.includes(path)) {
       throw new Error(`Unsafe or unsupported path: ${path}`);
     }
     const base = origin === 'server' ? 'https://server.invalid' : (alternate ?? origin);

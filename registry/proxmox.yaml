@@ -17,7 +17,31 @@ destinations:
   - id: users
     name: Users
     path: /#v1:0:18:4:::::::14
-    aliases: [permissions]
+    aliases: [user accounts]
   - id: firewall
     name: Firewall
     path: /#v1:0:18:4:::::::32
+  - id: groups
+    name: Groups
+    path: '/#v1:0:18:4:::::::15'
+    aliases: [user groups]
+    hint: Admin
+  - id: roles
+    name: Roles
+    path: '/#v1:0:18:4:::::::16'
+    aliases: [access roles]
+    hint: Admin
+  - id: replication
+    name: Replication
+    path: '/#v1:0:18:4:::::::51'
+    hint: Admin
+  - id: options
+    name: Options
+    path: '/#v1:0:18:4:::::::9'
+    aliases: [settings]
+    hint: Admin
+  - id: permissions
+    name: Permissions
+    path: '/#v1:0:18:4:::::::6'
+    aliases: [access]
+    hint: Admin

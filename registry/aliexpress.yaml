@@ -1,0 +1,22 @@
+id: aliexpress
+name: AliExpress
+origin: https://www.aliexpress.com
+aliases: [ali express]
+destinations:
+  - id: orders
+    name: Orders
+    path: /p/order/index.html
+    aliases: [purchases]
+  - id: cart
+    name: Cart
+    path: /p/shoppingcart/index.html
+    aliases: [basket]
+  - id: wishlist
+    name: Wishlist
+    path: /p/wishlist/index.html
+    aliases: [wish list]
+  - id: account
+    name: Account
+    path: /
+    origin: https://account.aliexpress.com
+    aliases: [profile]

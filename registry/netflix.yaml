@@ -31,3 +31,19 @@ destinations:
     path: /cancelplan
     aliases: [cancel, unsubscribe, end subscription, cancel subscription]
     hint: Review on Netflix
+  - id: new-and-popular
+    name: New and popular
+    path: /latest
+    aliases: [latest]
+  - id: movies
+    name: Movies
+    path: /browse/genre/34399
+    aliases: [films]
+  - id: tv-shows
+    name: TV shows
+    path: /browse/genre/83
+    aliases: [series]
+  - id: gift-cards
+    name: Gift cards
+    path: /redeem
+    aliases: [redeem]

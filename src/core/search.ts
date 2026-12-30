@@ -96,6 +96,7 @@ export function createSearch(
     for (const { item, rank } of matches) {
       if (offerSetup || missingProfile) break;
       if (item.amazon && !store && chooseMarket) continue;
+      if (chooseMarket && top?.item.amazon && rank < top.rank) break;
       const variants = item.amazon ? (store ? [store] : marketplaces) : [undefined];
       if (item.amazon && !store) chooseMarket = true;
       for (const country of variants) {
@@ -107,8 +108,16 @@ export function createSearch(
           if (query && rank === top?.rank) alreadyHere = true;
           continue;
         }
+        // A repository command such as "issues" is scoped to the current repo.
+        // A matching saved shortcut still requires an explicit choice.
+        const otherSite =
+          top?.item.destination?.context === 'repository' &&
+          top.item.contextual &&
+          item.service !== top.item.service &&
+          !item.private;
         if (
           query &&
+          !otherSite &&
           rank === top?.rank &&
           (results.length || (item.projectAlias && !query.startsWith(item.projectAlias + ' ')))
         )

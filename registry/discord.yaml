@@ -13,8 +13,24 @@ destinations:
   - id: apps
     name: Authorized apps
     path: /settings/authorized-apps
-    aliases: [apps, connections, permissions]
+    aliases: [apps, permissions]
   - id: nitro
     name: Subscriptions
     path: /settings/subscriptions
     aliases: [nitro, cancel, nitro cancel, cancel nitro, billing, unsubscribe]
+  - id: server-discovery
+    name: Server discovery
+    path: /discovery
+    aliases: [explore]
+  - id: developer-portal
+    name: Developer portal
+    path: /developers/applications
+    aliases: [bots]
+  - id: connections
+    name: Connections
+    path: /settings/connections
+    aliases: [linked accounts]
+  - id: invoices
+    name: Invoices
+    path: /settings/billing
+    aliases: [payments]

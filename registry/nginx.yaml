@@ -35,3 +35,7 @@ destinations:
   - id: dashboard
     name: Dashboard
     path: /
+  - id: not-found-hosts
+    name: Not found hosts
+    path: /nginx/404
+    aliases: [404 hosts]

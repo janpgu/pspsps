@@ -1,0 +1,20 @@
+id: appletv
+name: Apple TV+
+origin: https://tv.apple.com
+aliases: [appletv, apple tv plus]
+destinations:
+  - id: subscription-guide
+    name: Subscription guide
+    path: /en-us/118428
+    origin: https://support.apple.com
+    aliases: [account, cancel, subscription]
+    hint: Instructions
+  - id: library
+    name: Library
+    path: /library
+    aliases: [purchases]
+  - id: support
+    name: Support
+    path: /tv
+    origin: https://support.apple.com
+    aliases: [help]

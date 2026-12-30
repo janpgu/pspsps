@@ -1,0 +1,22 @@
+id: tiktok
+name: TikTok
+origin: https://www.tiktok.com
+destinations:
+  - id: following
+    name: Following
+    path: /following
+  - id: explore
+    name: Explore
+    path: /explore
+  - id: messages
+    name: Messages
+    path: /messages
+    aliases: [dm]
+  - id: settings
+    name: Settings
+    path: /setting
+    aliases: [privacy]
+  - id: upload
+    name: Upload
+    path: /tiktokstudio/upload
+    aliases: [studio]

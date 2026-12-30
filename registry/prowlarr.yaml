@@ -32,3 +32,17 @@ destinations:
     name: Events
     path: /system/events
     aliases: [logs]
+  - id: tasks
+    name: Tasks
+    path: /system/tasks
+  - id: backups
+    name: Backups
+    path: /system/backup
+    aliases: [backup]
+  - id: notifications
+    name: Notifications
+    path: /settings/notifications
+  - id: general-settings
+    name: General settings
+    path: /settings/general
+    aliases: [settings]
