@@ -3,30 +3,18 @@ name: YouTube
 origin: https://www.youtube.com
 aliases: [yt]
 destinations:
-  - id: comments
-    name: Comment history
-    path: /feed/history/comment_history
-    aliases: [comments, my comments, my youtube comments, youtube comments]
-  - id: watch-later
-    name: Watch Later
-    path: /playlist?list=WL
-    aliases: [saved, saved videos, queue]
   - id: subscriptions
     name: Subscriptions
     path: /feed/subscriptions
     aliases: [channels, subs]
+  - id: watch-later
+    name: Watch Later
+    path: /playlist?list=WL
+    aliases: [saved, saved videos, queue]
   - id: history
     name: Watch history
     path: /feed/history
     aliases: [history, watched]
-  - id: liked
-    name: Liked videos
-    path: /playlist?list=LL
-    aliases: [likes, liked]
-  - id: purchases
-    name: Purchases
-    path: /feed/purchases
-    aliases: [movies, rentals]
   - id: memberships
     name: Paid memberships
     path: /paid_memberships
@@ -47,3 +35,15 @@ destinations:
     name: Playlists
     path: /feed/playlists
     aliases: [my playlists]
+  - id: liked
+    name: Liked videos
+    path: /playlist?list=LL
+    aliases: [likes, liked]
+  - id: purchases
+    name: Purchases
+    path: /feed/purchases
+    aliases: [movies, rentals]
+  - id: comments
+    name: Comment history
+    path: /feed/history/comment_history
+    aliases: [comments, my comments, my youtube comments, youtube comments]

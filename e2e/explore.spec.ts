@@ -1,0 +1,94 @@
+import { resolve } from 'node:path';
+import { chromium, expect, test } from '@playwright/test';
+
+test('examples preview a search, Explore filters the local catalog and shares pins', async () => {
+  const context = await chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    headless: true,
+    args: ['--enable-unsafe-extension-debugging'],
+    ignoreDefaultArgs: ['--disable-extensions'],
+  });
+  try {
+    const requests: string[] = [];
+    await context.route(/^https?:/, (route) => {
+      requests.push(route.request().url());
+      return route.fulfill({ contentType: 'text/html', body: '<title>Test</title>' });
+    });
+    const cdp = await context.browser()!.newBrowserCDPSession();
+    const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve('dist') });
+    const popup = context.pages()[0]!;
+    const root = 'chrome-extension://' + id + '/';
+    await popup.goto(root + 'index.html');
+    const field = popup.getByRole('combobox');
+    await expect(popup.getByText('Explore all 191', { exact: false })).toBeVisible();
+    await popup.getByRole('button', { name: 'yt subscriptions' }).click();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('yt subscriptions');
+    await expect(popup.getByRole('option', { selected: true })).toContainText(
+      'youtube.com/feed/subscriptions',
+    );
+    await popup.reload();
+    await expect(field).toBeFocused();
+    await expect(popup.getByText('Try a shortcut')).toHaveCount(0);
+    const pupil = popup.locator('.sky circle').first();
+    const direction = () => pupil.evaluate((node) => getComputedStyle(node).transform);
+    const initial = await direction();
+    await field.press('ArrowDown');
+    await expect.poll(direction).not.toEqual(initial);
+    await popup.emulateMedia({ reducedMotion: 'reduce' });
+    const fixed = await direction();
+    await field.press('ArrowDown');
+    expect(await direction()).toBe(fixed);
+    await field.fill('xyzxyzxyz');
+    await expect(popup.locator('.sky text')).toHaveCount(2);
+    expect(await popup.evaluate(() => document.getAnimations().length)).toBe(0);
+    const opened = context.waitForEvent('page');
+    await popup.getByRole('button', { name: 'Explore shortcuts' }).click();
+    const page = await opened;
+    await expect(page).toHaveURL(root + 'explore.html');
+    const cards = page.getByRole('link');
+    await expect(cards).toHaveCount(29);
+    const search = page.getByLabel('Search services and shortcuts');
+    await search.fill('spotify cancel');
+    await expect(cards).toHaveCount(1);
+    await search.press('Enter');
+    const filter = page.getByLabel('Filter shortcuts');
+    await expect(filter).toHaveValue('spotify cancel');
+    await expect(page.getByText('Manage Premium')).toBeVisible();
+    await page.getByRole('button', { name: 'Pin Manage Premium' }).click();
+    await expect(page.getByRole('button', { name: 'Unpin Manage Premium' })).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toBeFocused();
+    await search.fill('');
+    await page.getByRole('link', { name: /Amazon/ }).click();
+    await expect(page.getByRole('button', { name: /^Orders/ })).toBeDisabled();
+    await page.getByLabel('Amazon store').selectOption('de');
+    await expect(page.getByRole('button', { name: /^Orders/ })).toContainText('amazon.de/');
+    await page.getByRole('button', { name: 'Pin Orders' }).click();
+    await expect(page.getByRole('button', { name: 'Unpin Orders' })).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Self-hosted' }).click();
+    await expect(cards).toHaveCount(11);
+    await page.getByRole('link', { name: /Sonarr/ }).click();
+    await page.getByRole('button', { name: 'Set up Sonarr' }).click();
+    await page.getByLabel('Server URL').fill('http://nas.example:8989/tv/');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await filter.fill('queue');
+    await expect(page.getByRole('button', { name: /^Queue/ })).toContainText(
+      'http://nas.example:8989/tv/activity/queue',
+    );
+    expect(requests).toEqual([]);
+    const helper = await context.newPage();
+    await helper.goto(root + 'index.html');
+    await expect(helper.getByRole('option').first()).toContainText('Manage Premium');
+    await expect(helper.getByRole('option').nth(1)).toContainText('Orders · Germany');
+    const destination = context.waitForEvent('page');
+    await filter.press('Enter');
+    await expect(await destination).toHaveURL('http://nas.example:8989/tv/activity/queue');
+    await expect(page).toHaveURL(root + 'explore.html#sonarr');
+  } finally {
+    await context.close();
+  }
+});

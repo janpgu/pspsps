@@ -4,6 +4,7 @@
   import type { Result } from '../core/resolve';
   import type { Preferences } from '../core/suggestions';
   import type { Catalog, Service, Shortcut } from '../core/types';
+  import Midnight from './Midnight.svelte';
   import Icon from './Icon.svelte';
 
   let {
@@ -16,6 +17,10 @@
     setup,
     query = $bindable(),
     open,
+    welcome,
+    blink,
+    browse,
+    explore,
     manage,
     add,
   }: {
@@ -28,6 +33,10 @@
     setup: (service: Service) => void;
     query: string;
     open: (result: Result, newTab: boolean) => void;
+    welcome: boolean;
+    blink: boolean;
+    browse: (service: Service) => void;
+    explore: () => void;
     manage: () => void;
     add: () => void;
   } = $props();
@@ -36,13 +45,30 @@
   let input: HTMLInputElement;
   let list: HTMLDivElement;
   const search = $derived(createSearch(catalog, page, saved, defaultMarket, prefs));
-  const matches = $derived(search(query));
+  let tried = $state(false);
+  const intro = $derived(welcome && !tried && !query.trim());
+  const matches = $derived.by(() => {
+    const found = search(query);
+    if (intro) return { ...found, results: found.results.slice(0, 3) };
+    return found;
+  });
   const server = $derived(matches.server);
   let index = $derived(matches.ambiguous || !matches.results.length ? -1 : 0);
   const selected = $derived(matches.results[index]);
   const pinned = $derived(new Set(prefs.pins));
   const action = $derived(selected && pinned.has(selected.key) ? 'Unpin' : 'Pin');
   const pinShortcut = navigator.platform.startsWith('Mac') ? '⌥P' : 'Alt+P';
+  const total = $derived(catalog.services.reduce((sum, site) => sum + site.destinations.length, 0));
+  const context = $derived(matches.context);
+  const examples = ['yt subscriptions', 'spotify cancel', 'amazon orders'];
+  const sleeping = $derived(
+    !matches.results.length && !server && !matches.alreadyHere && !matches.missingProject,
+  );
+  function group(result?: Result) {
+    if (result && pinned.has(result.key)) return 'Pinned';
+    if (context && result?.service === context.name) return 'On ' + context.name;
+    return 'Suggestions';
+  }
   let announcement = $state('');
 
   async function pin(result: Result) {
@@ -102,12 +128,14 @@
   }
 </script>
 
+<Midnight full={welcome} index={intro ? -1 : index} {sleeping} {blink} />
 <header class="search">
   <Icon name="search" size={21} />
   <input
     bind:this={input}
     bind:value={query}
     oninput={() => {
+      tried = true;
       list.scrollTop = 0;
     }}
     onkeydown={keydown}
@@ -123,13 +151,37 @@
     spellcheck="false"
     maxlength="160"
   />
-  <button class="icon" onclick={add} aria-label="Save a shortcut" title="Save a shortcut">
+  <button class="icon" onclick={add} aria-label="Save a shortcut" title="Teach pspsps">
     <Icon name="add" size={20} />
   </button>
   <button class="icon" onclick={manage} aria-label="Saved shortcuts" title="Saved shortcuts">
     <Icon name="saved" />
   </button>
+  <button class="icon" onclick={explore} aria-label="Explore shortcuts" title="Explore shortcuts">
+    <Icon name="explore" size={20} />
+  </button>
 </header>
+{#if intro}
+  <section class="examples" aria-label="Try a shortcut">
+    <div>
+      <strong>Try a shortcut</strong><button onclick={explore}>Explore all {total} →</button>
+    </div>
+    <div>
+      {#each examples as example}
+        <button
+          onclick={() => {
+            tried = true;
+            query = example;
+            input.focus();
+            void tick().then(() => input.setSelectionRange(query.length, query.length));
+          }}
+        >
+          {example}
+        </button>
+      {/each}
+    </div>
+  </section>
+{/if}
 
 <span class="sr-only" id="search-help">
   Use the arrow keys to select a page, Enter to open it, or {pinShortcut} to toggle its pin.
@@ -141,11 +193,23 @@
   {:else if matches.ambiguous}Choose a destination
   {:else if query.trim()}{matches.results.length}
     {matches.results.length === 1 ? 'result' : 'results'}
-  {:else}Suggestions{/if}
+  {:else}
+    <span>{group(matches.results[0])}</span>
+    {#if context}
+      <button onclick={() => context && browse(context)}>
+        See all {context.destinations.length}{group(matches.results[0]) === 'On ' + context.name
+          ? ''
+          : ' on ' + context.name} →
+      </button>
+    {/if}
+  {/if}
 </div>
 <span class="sr-only" role="status">{announcement}</span>
 <div bind:this={list} role="listbox" id="results" aria-label="Destinations">
   {#each matches.results as result, i (result.url)}
+    {#if !query.trim() && i && group(result) !== group(matches.results[i - 1])}
+      <div class="caption" role="presentation">{group(result)}</div>
+    {/if}
     <button
       role="option"
       aria-selected={index === i}
@@ -226,3 +290,37 @@
   <span><kbd><Icon name="enter" size={13} /></kbd> Open</span>
   <span><kbd>{modifier}</kbd><kbd><Icon name="enter" size={13} /></kbd> New tab</span>
 </footer>
+
+<style>
+  #results .caption {
+    padding-inline: 10px;
+  }
+  .examples {
+    padding: 10px 18px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .examples div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .examples div:first-child {
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .examples button {
+    font-size: 13px;
+    color: var(--accent);
+    padding: 4px 0;
+  }
+  .examples div:last-child button {
+    background: var(--hover);
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .examples div:last-child button:hover {
+    background: var(--selected);
+  }
+</style>

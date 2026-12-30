@@ -41,7 +41,15 @@ Press **Enter** to open the highlighted result. With Germany set as your Amazon 
 
 Use the arrow keys to change the selection or break a tie. **Ctrl+Enter** (**⌘+Enter** on macOS) opens the selected page in a new tab.
 
-Select **+** to save an HTTPS link, GitHub repository or server. The bookmark button opens **Saved shortcuts** to edit or delete them.
+Select **+** to teach pspsps a shortcut. On an HTTPS page, the title and URL are filled in for you. Replace the title with a short name and press **Save**. You can also save a GitHub repository or server. The bookmark button opens **Saved shortcuts** to edit or delete them.
+
+### Explore shortcuts
+
+On first launch, pick an example to preview the results. Press **Enter** when you’re ready to open a page.
+
+On a supported site, choose **See all** to browse its shortcuts with the current tab’s context. For example, inside a GitHub repository, **Actions** points to that repository’s workflows. Press **Esc** to clear a filter or go back.
+
+The compass opens **Explore** in a new tab. Search by service or task, filter by category, or browse self-hosted apps before adding a server. Select a service to see the phrases you can type in pspsps. Pin a destination or open it in a new tab. Explore uses your saved settings without reading the tab you came from.
 
 A `cancel` search opens a plan page or instructions. You finish cancellation on the provider’s site. If you subscribed through a third party, manage the subscription there. `ha cancel` opens Nabu Casa and `proxmox cancel` opens the Proxmox Shop. `portainer cancel` points to the vendor’s contact options for license enquiries.
 
@@ -74,11 +82,11 @@ Use the server root for Jellyfin, without `/web/index.html`. Some pages require 
 
 ## Privacy
 
-Opening pspsps lets it read the active tab’s URL. The keyboard shortcut uses Chrome’s scripting permission to display the palette in an isolated extension frame on that tab. pspsps has no persistent access to websites. Search runs locally against the bundled catalog and the shortcuts you save. pspsps has no history access, analytics, or sync.
+Opening pspsps lets it read the active tab’s URL and title. The title is used to suggest a name when saving an HTTPS page. The keyboard shortcut uses Chrome’s scripting permission to display the palette in an isolated extension frame on that tab. pspsps has no persistent access to websites. Search runs locally against the bundled catalog and the shortcuts you save. pspsps has no history access, analytics, or sync.
 
 pspsps keeps pins and usage scores on this device. Scores use destination IDs and fade as you choose other pages. pspsps doesn't save search text, timestamps or a list of visited URLs. If you allow pspsps in incognito, those tabs share saved shortcuts, pins and the Amazon default with your regular profile. They neither use nor update the scores.
 
-pspsps uses Chrome’s local extension storage for saved names and URLs, pins, scores, the Amazon default, a storage version and a flag for the first-run banner. pspsps doesn’t encrypt these records. Delete shortcuts in **Saved shortcuts**. If a record can’t be read, it stays on the device and the list shows a warning.
+pspsps uses Chrome’s local extension storage for saved names and URLs, pins, scores, the Amazon default, a storage version and a flag for the first-run examples. pspsps doesn’t encrypt these records. Delete shortcuts in **Saved shortcuts**. If a record can’t be read, it stays on the device and the list shows a warning.
 
 Only explicitly saved servers can use HTTP, which sends traffic without encryption. Prefer HTTPS. Check links for private data before saving them. pspsps blocks some common credential formats but cannot detect every secret.
 
