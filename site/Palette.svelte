@@ -91,7 +91,7 @@
 
 <style>
   .palette {
-    width: clamp(310px, 43cqw, 39rem);
+    width: 43cqw;
     max-width: 92%;
     margin: 2.1cqw auto 0;
     padding: 0.68cqw;
