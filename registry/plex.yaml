@@ -1,0 +1,25 @@
+id: plex
+name: Plex
+origin: https://app.plex.tv
+destinations:
+  - id: account
+    name: Account
+    path: '/desktop/#!/settings/account'
+    aliases: [settings]
+  - id: users-and-sharing
+    name: Users and sharing
+    path: '/desktop/#!/settings/manage-library-access'
+    aliases: [access]
+  - id: authorized-devices
+    name: Authorized devices
+    path: '/desktop/#!/settings/devices'
+    aliases: [devices]
+  - id: plex-pass-guide
+    name: Plex Pass guide
+    path: /articles/201580107-plex-subscription-management/
+    origin: https://support.plex.tv
+    aliases: [cancel, subscription, billing]
+    hint: Instructions
+  - id: watchlist
+    name: Watchlist
+    path: '/desktop/#!/watchlist'

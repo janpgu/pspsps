@@ -1,0 +1,41 @@
+id: gitlab
+name: GitLab
+origin: https://gitlab.com
+aliases: [gl]
+destinations:
+  - id: projects
+    name: Projects
+    path: /dashboard/projects
+    aliases: [repos]
+  - id: groups
+    name: Groups
+    path: /dashboard/groups
+  - id: merge-requests
+    name: Merge requests
+    path: /dashboard/merge_requests
+    aliases: [mr, mrs]
+  - id: issues
+    name: Issues
+    path: /dashboard/issues
+    aliases: [tickets]
+  - id: to-do-list
+    name: To-do list
+    path: /dashboard/todos
+    aliases: [todos]
+  - id: ssh-keys
+    name: SSH keys
+    path: /-/user_settings/ssh_keys
+    aliases: [ssh]
+  - id: access-tokens
+    name: Access tokens
+    path: /-/user_settings/personal_access_tokens
+    aliases: [tokens, pat]
+  - id: profile
+    name: Profile
+    path: /-/user_settings/profile
+    aliases: [settings]
+  - id: subscriptions
+    name: Subscriptions
+    path: /
+    origin: https://customers.gitlab.com
+    aliases: [billing, cancel]

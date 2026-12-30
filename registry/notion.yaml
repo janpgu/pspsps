@@ -1,0 +1,30 @@
+id: notion
+name: Notion
+origin: https://www.notion.com
+destinations:
+  - id: integrations
+    name: Integrations
+    path: /developers/connections
+    aliases: [api, developers]
+  - id: templates
+    name: Templates
+    path: /templates
+    origin: https://www.notion.com
+    aliases: [marketplace]
+  - id: calendar
+    name: Calendar
+    path: /
+    origin: https://calendar.notion.so
+    aliases: [schedule]
+  - id: billing-guide
+    name: Billing guide
+    path: /help/billing
+    origin: https://www.notion.com
+    aliases: [invoices]
+    hint: Instructions
+  - id: change-plan
+    name: Change plan
+    path: /help/upgrade-or-downgrade-your-plan
+    origin: https://www.notion.com
+    aliases: [cancel, subscription]
+    hint: Instructions

@@ -1,0 +1,40 @@
+id: ovh
+name: OVHcloud
+origin: https://www.ovhcloud.com
+aliases: [ovh]
+destinations:
+  - id: control-panel
+    name: Control panel
+    path: /manager/
+    origin: https://www.ovh.com
+    aliases: [manager, console]
+  - id: public-cloud
+    name: Public cloud
+    path: /manager/public-cloud/
+    origin: https://www.ovh.com
+    aliases: [projects]
+  - id: web-hosting
+    name: Web hosting
+    path: /manager/web/
+    origin: https://www.ovh.com
+    aliases: [domains]
+  - id: dedicated-servers
+    name: Dedicated servers
+    path: /manager/dedicated/
+    origin: https://www.ovh.com
+    aliases: [bare metal]
+  - id: status
+    name: Status
+    path: /
+    origin: https://www.status-ovhcloud.com
+    aliases: [outages]
+  - id: support
+    name: Support
+    path: /
+    origin: https://help.ovhcloud.com
+    aliases: [help]
+  - id: renewals
+    name: Renewals
+    path: '/manager/#/dedicated/billing/autorenew'
+    origin: https://www.ovh.com
+    aliases: [billing, cancel]

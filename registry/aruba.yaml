@@ -1,0 +1,41 @@
+id: aruba
+name: Aruba
+origin: https://www.aruba.it
+aliases: [aruba it]
+destinations:
+  - id: customer-area
+    name: Customer area
+    path: /start/login
+    origin: https://customerarea.aruba.it
+    aliases: [area clienti, hosting, domains, renewals]
+  - id: control-panel
+    name: Control panel
+    path: /
+    origin: https://admin.aruba.it
+    aliases: [pannello, admin]
+  - id: payments
+    name: Payments
+    path: /
+    origin: https://pagamenti.aruba.it
+    aliases: [billing, pagamenti]
+  - id: webmail
+    name: Webmail
+    path: /
+    origin: https://webmail.aruba.it
+    aliases: [mail]
+  - id: certified-email
+    name: Certified email
+    path: /
+    origin: https://webmail.pec.it
+    aliases: [pec]
+  - id: support
+    name: Support
+    path: /
+    origin: https://assistenza.aruba.it
+    aliases: [help, assistenza, tickets]
+  - id: automatic-renewals
+    name: Automatic renewals
+    path: /gestione-pagamenti-fatture/metodi-pagamento/rinnovo-automatico
+    origin: https://guide.aruba.it
+    aliases: [cancel, rinnovo]
+    hint: Instructions

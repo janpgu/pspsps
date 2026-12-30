@@ -37,3 +37,16 @@ destinations:
     path: /settings/jobs
     aliases: [tasks]
     hint: Admin
+  - id: movies
+    name: Movies
+    path: /discover/movies
+    aliases: [films]
+  - id: tv-shows
+    name: TV shows
+    path: /discover/tv
+    aliases: [series]
+  - id: notifications
+    name: Notifications
+    path: /settings/notifications
+    aliases: [alerts]
+    hint: Admin

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { compileCatalog } from '../scripts/registry';
 import { createSearch } from '../src/core/search';
 import { marketplaces } from '../src/core/amazon';
-import { serverIds, type ServerId, type Shortcut } from '../src/core/types';
+import { isServerId, serverIds, type ServerId, type Shortcut } from '../src/core/types';
 
 const catalog = compileCatalog();
 const repo = 'https://github.com/janpgu/kronk';
@@ -389,3 +389,103 @@ it.each(['gh profile', 'github profile', 'gh me', 'my github profile'])(
     expect(search(query).ambiguous).toBe(false);
   },
 );
+
+describe('expanded registry', () => {
+  it.each([
+    ['do droplets', 'https://cloud.digitalocean.com/droplets'],
+    ['digital ocean api keys', 'https://cloud.digitalocean.com/account/api/tokens'],
+    ['hetzner invoices', 'https://accounts.hetzner.com/invoice'],
+    ['hetzner robot', 'https://robot.hetzner.com/'],
+    ['aruba hosting', 'https://customerarea.aruba.it/start/login'],
+    ['aruba pec', 'https://webmail.pec.it/'],
+    ['cf workers', 'https://dash.cloudflare.com/?to=/:account/workers-and-pages'],
+    ['aws s3', 'https://s3.console.aws.amazon.com/s3/home'],
+    ['gcp billing', 'https://console.cloud.google.com/billing'],
+    ['azure vm', 'https://portal.azure.com/#browse/Microsoft.Compute/VirtualMachines'],
+    ['tailscale machines', 'https://login.tailscale.com/admin/machines'],
+    ['drive shared', 'https://drive.google.com/drive/shared-with-me'],
+    ['prime video cancel', 'https://www.primevideo.com/settings'],
+    ['steam cancel', 'https://store.steampowered.com/account/subscriptions/'],
+    ['gh repos', 'https://github.com/settings/repositories'],
+    ['gh stars', 'https://github.com/stars'],
+    ['gh ssh', 'https://github.com/settings/keys'],
+    ['gh tokens', 'https://github.com/settings/personal-access-tokens'],
+    ['gh orgs', 'https://github.com/settings/organizations'],
+    ['gl issues', 'https://gitlab.com/dashboard/issues'],
+  ])('resolves %s directly from another service', (query, url) => {
+    const found = search(query);
+    expect(found.ambiguous).toBe(false);
+    expect(found.results[0]?.url).toBe(url);
+  });
+
+  it.each([
+    ['issues', 'issues'],
+    ['secrets', 'settings/secrets/actions'],
+    ['webhooks', 'settings/hooks'],
+    ['deployments', 'deployments'],
+    ['dependabot', 'security/dependabot'],
+    ['discussions', 'discussions'],
+    ['wiki', 'wiki'],
+    ['pages', 'settings/pages'],
+    ['tags', 'tags'],
+  ])('scopes %s to the current or explicitly named repository', (query, path) => {
+    const current = search(query);
+    expect(current.ambiguous).toBe(false);
+    expect(current.results[0]?.url).toBe(repo + '/' + path);
+    const saved = createSearch(catalog, new URL('https://github.com/example/other'), [kronk]);
+    const match = saved('kronk ' + query);
+    expect(match.ambiguous).toBe(false);
+    expect(match.results[0]?.url).toBe(repo + '/' + path);
+  });
+
+  it('opens each public service by name with a configured marketplace', () => {
+    const lookup = createSearch(catalog, undefined, [], 'de');
+    for (const service of catalog.services.filter((s) => s.origin !== 'server')) {
+      const match = lookup(service.name);
+      expect(match.ambiguous, service.id).toBe(false);
+      expect(match.results[0]?.service, service.id).toBe(service.name);
+      expect(match.results[0]?.title, service.id).toBe('Start page');
+    }
+  });
+
+  it('keeps the existing npm server alias and asks before choosing between its two meanings', () => {
+    const manager: Shortcut = {
+      id: 'npm',
+      name: 'Proxy',
+      service: 'nginx',
+      kind: 'server',
+      url: 'https://example.org/proxy/',
+    };
+    const both = createSearch(catalog, undefined, [manager]);
+    expect(both('npm').ambiguous).toBe(true);
+    expect(both('npm hosts').results[0]?.url).toBe(manager.url + 'nginx/proxy');
+    expect(both('npmjs').results[0]?.url).toBe('https://www.npmjs.com/');
+  });
+
+  it('keeps repository commands ambiguous when they also name private links', () => {
+    const lookup = createSearch(catalog, page, [
+      { id: 'custom', kind: 'link', name: 'issues', url: 'https://example.org/issues' },
+    ]);
+    expect(lookup('issues').ambiguous).toBe(true);
+  });
+
+  it('offers setup for every server and keeps path prefixes for every shortcut', () => {
+    for (const service of catalog.services.filter((s) => s.origin === 'server')) {
+      if (!isServerId(service.id)) throw new Error(service.id);
+      const base = 'http://home.example:8888/apps/' + service.id + '/';
+      const instance: Shortcut = {
+        id: 'home',
+        name: 'House',
+        kind: 'server',
+        service: service.id,
+        url: base,
+      };
+      const configured = createSearch(catalog, undefined, [instance]);
+      for (const d of service.destinations) {
+        const query = service.name + ' ' + d.name;
+        expect(search(query).server?.id, query).toBe(service.id);
+        expect(configured(query).results[0]?.url, query).toBe(base + d.path.slice(1));
+      }
+    }
+  });
+});

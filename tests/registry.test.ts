@@ -3,8 +3,8 @@ import { compileCatalog, validateService } from '../scripts/registry';
 const github = compileCatalog().services.find((s) => s.id === 'github')!;
 it('validates every shipped service', () => {
   const { services } = compileCatalog();
-  expect(services).toHaveLength(29);
-  expect(services.flatMap((service) => service.destinations)).toHaveLength(192);
+  expect(services).toHaveLength(78);
+  expect(services.flatMap((service) => service.destinations)).toHaveLength(621);
 });
 it.each([
   '//example.org',
@@ -56,4 +56,18 @@ it('rejects duplicate paths and ambiguous names after punctuation and case foldi
   expect(validate({ aliases: ['CI!'] })).toThrow('Conflicting alias');
   expect(validate({ aliases: ['!!!'] })).toThrow('Empty search term');
   expect(validate({ path: first.path })).toThrow('Duplicate route');
+});
+
+it('accepts only reviewed account links and preserves the Cloudflare dashboard origin', () => {
+  const site = compileCatalog().services.find((s) => s.id === 'cloudflare')!;
+  const destination = site.destinations.find((d) => d.id === 'domains')!;
+  for (const path of [
+    '/?to=https://example.org',
+    '/?to=//example.org',
+    '/?to=/:account/domains&next=example.org',
+  ]) {
+    expect(() => validateService({ ...site, destinations: [{ ...destination, path }] })).toThrow(
+      'Unsafe',
+    );
+  }
 });

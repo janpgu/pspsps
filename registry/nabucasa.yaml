@@ -16,3 +16,13 @@ destinations:
         ha cancel,
         homeassistant cancel,
       ]
+  - id: support
+    name: Support
+    path: /
+    origin: https://support.nabucasa.com
+    aliases: [help]
+  - id: documentation
+    name: Documentation
+    path: /config/
+    origin: https://www.nabucasa.com
+    aliases: [setup, docs]

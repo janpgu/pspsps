@@ -1,0 +1,38 @@
+id: immich
+name: Immich
+origin: server
+destinations:
+  - id: photos
+    name: Photos
+    path: /photos
+    aliases: [timeline]
+  - id: albums
+    name: Albums
+    path: /albums
+  - id: favorites
+    name: Favorites
+    path: /favorites
+    aliases: [starred]
+  - id: sharing
+    name: Sharing
+    path: /sharing
+    aliases: [shared]
+  - id: people
+    name: People
+    path: /people
+    aliases: [faces]
+  - id: archive
+    name: Archive
+    path: /archive
+  - id: trash
+    name: Trash
+    path: /trash
+    aliases: [bin]
+  - id: map
+    name: Map
+    path: /map
+    aliases: [places]
+  - id: account-settings
+    name: Account settings
+    path: /user-settings
+    aliases: [settings]

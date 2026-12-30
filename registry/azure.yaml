@@ -1,0 +1,27 @@
+id: azure
+name: Microsoft Azure
+origin: https://portal.azure.com
+aliases: [azure]
+destinations:
+  - id: resource-groups
+    name: Resource groups
+    path: '/#browse/resourcegroups'
+    aliases: [groups]
+  - id: virtual-machines
+    name: Virtual machines
+    path: '/#browse/Microsoft.Compute/VirtualMachines'
+    aliases: [vm, servers]
+  - id: subscriptions
+    name: Subscriptions
+    path: '/#blade/Microsoft_Azure_Billing/SubscriptionsBlade'
+    aliases: [billing, cancel]
+  - id: microsoft-entra
+    name: Microsoft Entra
+    path: /
+    origin: https://entra.microsoft.com
+    aliases: [identity, active directory, users]
+  - id: status
+    name: Status
+    path: /
+    origin: https://azure.status.microsoft
+    aliases: [outages]

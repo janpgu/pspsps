@@ -47,3 +47,31 @@ destinations:
     name: Comment history
     path: /feed/history/comment_history
     aliases: [comments, my comments, my youtube comments, youtube comments]
+  - id: studio
+    name: Studio
+    path: /
+    origin: https://studio.youtube.com
+    aliases: [creator dashboard]
+  - id: your-clips
+    name: Your clips
+    path: /feed/clips
+    aliases: [clips]
+  - id: library
+    name: Library
+    path: /feed/you
+    aliases: [my videos, you]
+  - id: shorts
+    name: Shorts
+    path: /shorts
+  - id: account-settings
+    name: Account settings
+    path: /account
+    aliases: [settings]
+  - id: notification-settings
+    name: Notification settings
+    path: /account_notifications
+    aliases: [notifications]
+  - id: privacy-settings
+    name: Privacy settings
+    path: /account_privacy
+    aliases: [privacy]

@@ -1,0 +1,30 @@
+id: npm
+name: npm
+origin: https://www.npmjs.com
+aliases: [npmjs, npm registry, node packages]
+destinations:
+  - id: account
+    name: Account
+    path: /settings
+    aliases: [settings]
+  - id: support
+    name: Support
+    path: /support
+    origin: https://www.npmjs.com
+    aliases: [help]
+  - id: documentation
+    name: Documentation
+    path: /
+    origin: https://docs.npmjs.com
+    aliases: [docs]
+  - id: status
+    name: Status
+    path: /
+    origin: https://status.npmjs.org
+    aliases: [outages]
+  - id: downgrade-guide
+    name: Downgrade guide
+    path: /downgrading-to-a-free-user-account-plan/
+    origin: https://docs.npmjs.com
+    aliases: [cancel, subscription]
+    hint: Instructions

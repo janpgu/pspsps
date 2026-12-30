@@ -6,3 +6,11 @@ destinations:
     name: My services
     path: /clientarea.php?action=services
     aliases: [cancel, proxmox cancel, pve cancel, proxmox subscription, proxmox billing]
+  - id: invoices
+    name: Invoices
+    path: /clientarea.php?action=invoices
+    aliases: [bills]
+  - id: support-tickets
+    name: Support tickets
+    path: /supporttickets.php
+    aliases: [tickets]

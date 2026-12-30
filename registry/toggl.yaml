@@ -1,0 +1,29 @@
+id: toggl
+name: Toggl Track
+origin: https://track.toggl.com
+aliases: [toggl]
+destinations:
+  - id: timer
+    name: Timer
+    path: /timer
+    aliases: [time, time entries]
+  - id: reports
+    name: Reports
+    path: /reports
+    aliases: [summary]
+  - id: projects
+    name: Projects
+    path: /projects
+  - id: clients
+    name: Clients
+    path: /clients
+  - id: profile
+    name: Profile
+    path: /profile
+    aliases: [settings]
+  - id: subscription-guide
+    name: Subscription guide
+    path: /en-us/article/how-to-cancel-a-subscription-1duduj7/
+    origin: https://support.toggl.com
+    aliases: [cancel, billing]
+    hint: Instructions

@@ -37,3 +37,11 @@ destinations:
     name: Users
     path: /admin/usertable
     hint: Admin
+  - id: languages
+    name: Languages
+    path: /language
+    aliases: [language]
+  - id: ratings
+    name: Ratings
+    path: /ratings
+    aliases: [stars]

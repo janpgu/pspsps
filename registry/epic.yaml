@@ -1,0 +1,26 @@
+id: epic
+name: Epic Games
+origin: https://www.epicgames.com
+aliases: [epic]
+destinations:
+  - id: account-settings
+    name: Account settings
+    path: /account/personal
+    aliases: [profile]
+  - id: transactions
+    name: Transactions
+    path: /account/transactions
+    aliases: [orders, purchases]
+  - id: connections
+    name: Connections
+    path: /account/connections
+    aliases: [linked accounts]
+  - id: subscriptions
+    name: Subscriptions
+    path: /account/subscriptions
+    aliases: [cancel]
+  - id: free-games
+    name: Free games
+    path: /free-games
+    origin: https://store.epicgames.com
+    aliases: [giveaways]

@@ -1,0 +1,38 @@
+id: linode
+name: Linode
+origin: https://cloud.linode.com
+aliases: [akamai cloud]
+destinations:
+  - id: linodes
+    name: Linodes
+    path: /linodes
+    aliases: [servers, vps]
+  - id: volumes
+    name: Volumes
+    path: /volumes
+    aliases: [storage]
+  - id: domains
+    name: Domains
+    path: /domains
+    aliases: [dns]
+  - id: firewalls
+    name: Firewalls
+    path: /firewalls
+  - id: kubernetes
+    name: Kubernetes
+    path: /kubernetes
+    aliases: [k8s]
+  - id: billing
+    name: Billing
+    path: /account/billing
+    aliases: [invoices]
+  - id: api-tokens
+    name: API tokens
+    path: /profile/tokens
+    aliases: [keys]
+  - id: stop-billing-guide
+    name: Stop billing guide
+    path: /cloud-computing/docs/stop-further-billing
+    origin: https://techdocs.akamai.com
+    aliases: [cancel]
+    hint: Instructions

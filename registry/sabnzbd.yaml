@@ -29,3 +29,12 @@ destinations:
     name: Scheduling
     path: /config/scheduling/
     aliases: [schedule]
+  - id: switches
+    name: Switches
+    path: /config/switches/
+  - id: sorting
+    name: Sorting
+    path: /config/sorting/
+  - id: notifications
+    name: Notifications
+    path: /config/notify/

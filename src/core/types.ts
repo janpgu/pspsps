@@ -35,6 +35,13 @@ export const serverIds = [
   'proxmox',
   'nginx',
   'calibre',
+  'lidarr',
+  'bazarr',
+  'qbittorrent',
+  'synology',
+  'immich',
+  'uptimekuma',
+  'grafana',
 ] as const;
 export type ServerId = (typeof serverIds)[number];
 

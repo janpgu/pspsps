@@ -1,0 +1,32 @@
+id: twitch
+name: Twitch
+origin: https://www.twitch.tv
+destinations:
+  - id: following
+    name: Following
+    path: /directory/following
+    aliases: [followed]
+  - id: browse
+    name: Browse
+    path: /directory
+    aliases: [games]
+  - id: subscriptions
+    name: Subscriptions
+    path: /subscriptions
+    aliases: [subs, cancel]
+  - id: drops-inventory
+    name: Drops inventory
+    path: /drops/inventory
+    aliases: [rewards]
+  - id: connections
+    name: Connections
+    path: /settings/connections
+    aliases: [apps]
+  - id: security
+    name: Security
+    path: /settings/security
+    aliases: [privacy]
+  - id: wallet
+    name: Wallet
+    path: /wallet
+    aliases: [payments]
