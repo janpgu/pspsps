@@ -1,0 +1,43 @@
+# Contributing to pspsps
+
+## Add a destination
+
+Find the service in `registry/`. For example, this entry in `registry/github.yaml` makes `ci` open the current repository’s Actions page.
+
+```yaml
+- id: actions
+  name: Actions
+  path: '/{owner}/{repo}/actions'
+  aliases: [ci, workflows, builds, continuous integration]
+  context: repository
+```
+
+- Keep IDs stable. Pins and usage scores refer to them.
+- Use the shortest direct path that works in a fresh tab. Omit tracking parameters, private hostnames, tokens and account identifiers. Link to a management page for account changes.
+- Use `context: repository` for GitHub or `context: mailbox` with `/mail/u/{account}/` for Gmail. Fixed links need no context.
+- Register public HTTPS origins in `scripts/registry.ts`. For a self-hosted app, use `origin: server` and add its ID to `serverIds` in `src/core/types.ts`. Users supply the base URL.
+- Add a query and expected URL in `tests/search.test.ts`. Update the catalog totals in `tests/registry.test.ts` when adding or removing entries.
+
+Check the result in Chrome. Include the query, expected destination and any account, country or role requirements in the pull request. Use example data in tests and screenshots.
+
+## Run the checks
+
+After [installing dependencies](README.md#development), install Chromium once and run the same checks as CI.
+
+```sh
+npx playwright install chromium --no-shell
+npm run verify
+```
+
+This checks formatting, lint, types and unit tests, builds the ZIP and runs the Chromium tests against the build. Use `npm test` for a faster pass while editing the registry.
+
+For an optional live check, run `npm run check:links -- github gmail` or omit the IDs to check all public services. The script contacts the listed sites without credentials. It skips servers and admin pages, uses a sample repository and mailbox, and checks each URL once without its fragment. It does not follow redirects.
+
+A 404 or 410, a connection error or a rate limit gives a nonzero exit status. Inspect redirects and blocked requests manually. A successful response alone can’t verify a signed-in view, a client-side route or a regional Amazon store.
+
+## Code layout
+
+- `scripts/registry.ts` validates the YAML. Vite bundles the catalog and manifest with the extension.
+- `src/core/` resolves URLs and ranks results without browser APIs.
+- `src/background.ts` opens the palette and handles settings updates. `src/storage.ts` validates saved records and serializes writes.
+- `src/ui/` contains the Svelte views. `src/browser.ts` loads tab context and opens the selected URL.

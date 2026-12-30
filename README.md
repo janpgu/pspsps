@@ -2,18 +2,18 @@
 
 Open a page by name. Press **Alt+J** (**Control+J** on macOS), type `gmail rules`, and hit Enter to open Gmail’s filters.
 
+<img src="docs/palette.png" width="494" alt="The search gmail rules selects Gmail Filters and shows the destination URL.">
+
 Inside a GitHub repository, `ci` opens Actions and `releases` opens that repository’s releases. Save the repository as `kronk` and you can type `kronk releases` from any tab.
 
 ## Install in Chrome
 
-You can [build the extension locally](#development) or download a build from GitHub.
-
-1. Open a successful [Check and build run](https://github.com/janpgu/pspsps/actions) for a commit you trust. Download **pspsps-chrome** under **Artifacts** while signed in to GitHub.
+1. Download **pspsps-chrome.zip** from [Releases](https://github.com/janpgu/pspsps/releases) while signed in to GitHub. If there’s no published build, [build from source](#development) and use the `dist/` folder in step 3.
 2. Extract the ZIP into a folder you can leave in place.
 3. Go to `chrome://extensions` and turn on **Developer mode**.
 4. Choose **Load unpacked** and select the folder containing `manifest.json`.
 
-To update, replace the files in the same folder and click **Reload** on the pspsps extension card. Removing the extension deletes your saved shortcuts.
+**Updating** — Replace the contents of the same folder and click **Reload** on the pspsps extension card. Keep the extension installed. Removing it deletes your saved shortcuts.
 
 If the shortcut is missing or still opens the toolbar popup after an update, go to `chrome://extensions/shortcuts`. Under pspsps, assign your keys to **Open pspsps in the center of the page**. Clear the same keys from **Activate the extension** if needed.
 
@@ -49,7 +49,7 @@ pspsps uses the mailbox number in the current Gmail URL when available. Otherwis
 
 With the search field empty, pspsps shows pins first, then pages for the current site and pages you use often. As soon as you type, only your query and the current context affect ranking.
 
-Click the pin beside a result or press **Alt+P** (**Option+P** on macOS) to pin or unpin it. Pinning `ci` follows the current GitHub repository. Pinning `kronk ci` keeps that saved project. Amazon pins keep the selected store.
+Click the pin beside a result, tab to the Pin button, or press **Alt+P** (**Option+P** on macOS) to pin or unpin it. Pinning `ci` follows the current GitHub repository. Pinning `kronk ci` keeps that saved project. Amazon pins keep the selected store.
 
 Private shortcuts appear on unrelated tabs only when pinned or searched for. In **Saved shortcuts**, use **Reset usage** to start fresh. Turning off **Suggest frequent pages** clears the scores and stops learning. Both actions keep your pins.
 
@@ -74,31 +74,26 @@ Use the server root for Jellyfin, without `/web/index.html`. Some pages require 
 
 Opening pspsps lets it read the active tab’s URL. The keyboard shortcut uses Chrome’s scripting permission to display the palette in an isolated extension frame on that tab. pspsps has no persistent access to websites. Search runs locally against the bundled catalog and the shortcuts you save. pspsps has no history access, analytics, or sync.
 
-pspsps keeps pins and usage scores on this device. Scores use destination IDs and fade as you choose other pages. pspsps doesn't save search text, timestamps or a list of visited URLs. Incognito tabs neither use nor update the scores.
+pspsps keeps pins and usage scores on this device. Scores use destination IDs and fade as you choose other pages. pspsps doesn't save search text, timestamps or a list of visited URLs. If you allow pspsps in incognito, those tabs share saved shortcuts, pins and the Amazon default with your regular profile. They neither use nor update the scores.
 
-Chrome stores saved names, URLs, pins, scores and your Amazon preference unencrypted in your profile. Only explicitly saved servers can use HTTP, which sends traffic without encryption. Prefer HTTPS. Check links for private data before saving them. pspsps blocks some common credential formats but cannot detect every secret.
+pspsps uses Chrome’s local extension storage for saved names and URLs, pins, scores, the Amazon default, a storage version and a flag for the first-run banner. pspsps doesn’t encrypt these records. Delete shortcuts in **Saved shortcuts**. If a record can’t be read, it stays on the device and the list shows a warning.
+
+Only explicitly saved servers can use HTTP, which sends traffic without encryption. Prefer HTTPS. Check links for private data before saving them. pspsps blocks some common credential formats but cannot detect every secret.
 
 ## Development
 
-Use Node.js 24 and npm.
+From a checkout of this repository, use Node.js 24 and npm.
 
 ```sh
 npm ci
 npm run build
 ```
 
-Load `dist/` as an unpacked extension. Use `npm run dev` to rebuild on changes or `npm run zip` to create `pspsps-chrome.zip`.
+Load `dist/` as an unpacked extension. Use `npm run dev` to rebuild on changes, then reload the extension in Chrome. Run `npm run zip` to create `pspsps-chrome.zip`.
 
-```sh
-npm run format:check
-npm run lint
-npm run check
-npm test
-npx playwright install chromium --no-shell
-npm run test:e2e
-```
+See [Contributing](CONTRIBUTING.md) to add a destination or run the checks. Report security issues [privately](SECURITY.md).
 
-To add a destination, edit its service in `registry/` and add a search example in `tests/`. Use a direct URL, verify it in the browser, and leave out personal details. New public origins require review in `scripts/registry.ts`. For self-hosted apps, use `origin: server` and register the service ID in `src/core/types.ts`. The catalog ships with each build.
+## Credits
 
 The interface uses [Nunito](public/fonts/OFL.txt). The lettering in the tagline uses Caveat.
 
