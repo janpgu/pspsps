@@ -8,6 +8,10 @@ const windows = new Map<string, number>();
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (message?.type === 'pspsps:settings') {
     if (sender.id !== chrome.runtime.id) return;
+    if (message.change?.kind === 'use' && sender.tab?.incognito) {
+      reply({});
+      return;
+    }
     if (message.change?.kind === 'restore' && sender.tab?.incognito) {
       reply({ error: 'Restore backups in a regular window.' });
       return;
@@ -32,7 +36,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     return;
   }
   pending.delete(tabId);
-  reply(tabId);
+  reply(sender.tab);
 });
 
 async function openWindow(tab: chrome.tabs.Tab, tabId: number) {

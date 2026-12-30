@@ -1,5 +1,6 @@
 import { marketplaces } from './amazon';
 import { normalize } from './matching';
+import { servicePreference, setService, type ServicePreference } from './personalization';
 import type { Usage } from './suggestions';
 import type { Catalog, Shortcut, Settings } from './types';
 import { githubUsername, privateUrl, validateShortcut } from './urls';
@@ -15,6 +16,7 @@ export interface Backup {
     amazonMarket: string;
     githubUsername: string;
     suggestFrequent: boolean;
+    services?: ServicePreference[];
   };
   usage?: Usage;
 }
@@ -30,6 +32,7 @@ export function makeBackup(settings: Settings, includeUsage: boolean): Backup {
       amazonMarket: defaultMarket,
       githubUsername: username,
       suggestFrequent: prefs.usage !== null,
+      ...(prefs.services?.length && { services: prefs.services }),
     },
     ...(includeUsage && prefs.usage ? { usage: prefs.usage } : {}),
   };
@@ -126,6 +129,22 @@ export function parseBackup(text: string, catalog: Catalog): Backup {
     pins: [...new Set(file.pins)],
     preferences: { amazonMarket, githubUsername: profile, suggestFrequent },
   };
+  if (file.preferences.services !== undefined) {
+    const rows = file.preferences.services;
+    if (!Array.isArray(rows) || rows.length > catalog.services.length)
+      throw new Error('Invalid service preferences.');
+    let services: ServicePreference[] = [];
+    for (const row of rows) {
+      const entry = servicePreference(row);
+      if (
+        !catalog.services.some((s) => s.id === entry.id) ||
+        services.some((s) => s.id === entry.id)
+      )
+        throw new Error('Unknown or repeated service.');
+      services = setService(services, entry);
+    }
+    if (services.length) backup.preferences.services = services;
+  }
   if (file.usage !== undefined) {
     if (!suggestFrequent || !object(file.usage)) throw new Error('Invalid usage scores.');
     const usage: Usage = {};
@@ -185,6 +204,17 @@ export function planImport(local: Settings, file: Backup, mode: ImportMode, incl
     if (target) pins.add(target);
     return { key, status };
   });
+  let services = merge ? [...(local.prefs.services ?? [])] : [];
+  for (const entry of file.preferences.services ?? []) {
+    if (
+      services.some(
+        (site) =>
+          site.id === entry.id || (entry.alias && normalize(site.alias) === normalize(entry.alias)),
+      )
+    )
+      continue;
+    services = setService(services, entry);
+  }
   const learning = merge && local.learningConfigured ? local.prefs.usage !== null : suggestFrequent;
   const usage: Usage | null = learning ? { ...(merge ? local.prefs.usage : {}) } : null;
   if (includeUsage && usage && file.usage) {
@@ -196,6 +226,7 @@ export function planImport(local: Settings, file: Backup, mode: ImportMode, incl
   return {
     rows,
     pinRows,
+    services,
     shortcuts,
     pins: [...pins],
     usage,
