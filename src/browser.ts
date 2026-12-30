@@ -1,10 +1,7 @@
 import type { Catalog, Shortcut } from './core/types';
-import { marketplaces } from './core/amazon';
 import type { Result } from './core/resolve';
-import { preferences, recordUse, type Preferences } from './core/suggestions';
-import { currentPage, navigationUrl, validateShortcut } from './core/urls';
-
-const prefix = 'shortcut:';
+import { readSettings, updateSettings } from './storage';
+import { currentPage, navigationUrl } from './core/urls';
 
 export const embedded = window !== window.top;
 
@@ -37,57 +34,17 @@ export async function loadPopup() {
   ]);
   if (!response.ok) throw new Error('pspsps could not load its destinations.');
   const catalog: Catalog = await response.json();
-  const saved = Object.entries(data)
-    .filter(([key]) => key.startsWith(prefix))
-    .map(([, value]) => validateShortcut(value as Shortcut));
   const binding = commands.find((command) => command.name === 'open-jump')?.shortcut;
-  const defaultMarket = marketplaces.find((store) => store.code === data.amazonMarket)?.code ?? '';
-  const prefs = preferences(data);
   const incognito = !!tab?.incognito;
-  if (incognito) prefs.usage = null;
   return {
     catalog,
-    saved,
-    defaultMarket,
+    settings: readSettings(data, incognito),
     binding,
     page: currentPage(tab?.url),
     tabId: tab?.id,
-    prefs,
     incognito,
     welcome: !incognito && !data.welcomed,
   };
-}
-
-export async function saveMarket(code: string) {
-  if (!code) await chrome.storage.local.remove('amazonMarket');
-  else await chrome.storage.local.set({ amazonMarket: code });
-}
-
-export async function saveShortcut(input: Shortcut) {
-  const item = validateShortcut(input);
-  await chrome.storage.local.set({ [prefix + item.id]: item });
-  return item;
-}
-
-export async function removeShortcut(id: string) {
-  const prefs = preferences(await chrome.storage.local.get(['pins', 'usage']));
-  const removed = 'saved:' + id;
-  const keep = (key: string) => key !== removed && !key.startsWith(removed + ':');
-  prefs.pins = prefs.pins.filter(keep);
-  if (prefs.usage)
-    prefs.usage = Object.fromEntries(Object.entries(prefs.usage).filter(([key]) => keep(key)));
-  await chrome.storage.local.set({ ...prefs });
-  await chrome.storage.local.remove(prefix + id);
-  return prefs.pins;
-}
-
-export function updatePreferences(change: Partial<Preferences>) {
-  return chrome.storage.local.set({ ...change });
-}
-
-async function remember(key: string) {
-  const { usage } = preferences(await chrome.storage.local.get('usage'));
-  if (usage) await updatePreferences({ usage: recordUse(usage, key) });
 }
 
 export async function navigate(
@@ -101,7 +58,10 @@ export async function navigate(
   if (!newTab && tabId === undefined)
     throw new Error('No active tab. Try opening a new tab instead.');
   // The popup can disappear as soon as Chrome starts navigating.
-  if (learn) await remember(result.key).catch(() => console.warn('Could not update suggestions.'));
+  if (learn)
+    await updateSettings({ kind: 'use', key: result.key }).catch(() =>
+      console.warn('Could not update suggestions.'),
+    );
   if (newTab) await chrome.tabs.create({ windowId: sourceWindow, url: destination });
   else if (tabId !== undefined) await chrome.tabs.update(tabId, { url: destination });
   dismiss();

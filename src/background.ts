@@ -1,3 +1,4 @@
+import { writeSettings } from './storage';
 import { togglePalette } from './overlay';
 
 // A page can embed the public frame URL, but only a frame we just created may load pspsps.
@@ -5,6 +6,15 @@ const pending = new Map<number, string>();
 const windows = new Map<string, number>();
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (message?.type === 'pspsps:settings') {
+    if (sender.id !== chrome.runtime.id) return;
+    void writeSettings(message.change).then(
+      () => reply({}),
+      (error: unknown) =>
+        reply({ error: error instanceof Error ? error.message : 'Could not save your settings.' }),
+    );
+    return true;
+  }
   const tabId = sender.tab?.id;
   if (message?.type === 'pspsps:window' && sender.frameId === 0) {
     const source = windows.get(message.ticket);

@@ -82,20 +82,36 @@ export function navigationUrl(raw: string, saved: Shortcut[]) {
   return privateUrl(raw).href;
 }
 
-export function validateShortcut(input: Shortcut): Shortcut {
+export function validateShortcut(input: unknown): Shortcut {
+  if (
+    !input ||
+    typeof input !== 'object' ||
+    !('id' in input) ||
+    typeof input.id !== 'string' ||
+    !input.id ||
+    input.id.includes(':') ||
+    !('name' in input) ||
+    typeof input.name !== 'string' ||
+    !('url' in input) ||
+    typeof input.url !== 'string' ||
+    !('kind' in input)
+  )
+    throw new Error('Invalid shortcut.');
+  const { id, kind } = input;
   const name = input.name.trim().replace(/\s+/g, ' ');
   if (!name || name.length > 80 || !/[\p{L}\p{N}]/u.test(name))
     throw new Error('Choose a name with at least one letter or number.');
-  if (input.kind === 'project') {
+  if (kind === 'project') {
     const url = currentPage(input.url);
     const project = url && repository(url);
     if (!project) throw new Error('Enter a GitHub repository URL.');
-    return { ...input, name, url: 'https://github.com/' + project };
+    return { id, kind, name, url: 'https://github.com/' + project };
   }
-  if (input.kind === 'server') {
-    if (!isServerId(input.service)) throw new Error('Choose a supported server app.');
-    return { ...input, name, url: serverBase(input.url) };
+  if (kind === 'server') {
+    if (!('service' in input) || typeof input.service !== 'string' || !isServerId(input.service))
+      throw new Error('Choose a supported server app.');
+    return { id, kind, name, service: input.service, url: serverBase(input.url) };
   }
-  if (input.kind !== 'link') throw new Error('Unknown shortcut type.');
-  return { ...input, name, url: privateUrl(input.url).href };
+  if (kind !== 'link') throw new Error('Unknown shortcut type.');
+  return { id, kind, name, url: privateUrl(input.url).href };
 }

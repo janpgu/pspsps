@@ -1,16 +1,7 @@
 <script lang="ts">
-  import { tick } from 'svelte';
-  import {
-    dismiss,
-    loadPopup,
-    navigate,
-    openShortcuts,
-    removeShortcut,
-    saveMarket,
-    saveShortcut,
-    updatePreferences,
-  } from '../browser';
-  import type { Preferences } from '../core/suggestions';
+  import { tick, onMount } from 'svelte';
+  import { dismiss, loadPopup, navigate, openShortcuts } from '../browser';
+  import { readSettings, updateSettings, type Change } from '../storage';
   import { marketplaces } from '../core/amazon';
   import type { Service, Shortcut } from '../core/types';
   import { repository } from '../core/urls';
@@ -19,11 +10,10 @@
   import Icon from './Icon.svelte';
 
   let { data }: { data: Awaited<ReturnType<typeof loadPopup>> } = $props();
-  let defaultMarket = $derived(data.defaultMarket);
-  let prefs = $derived(data.prefs);
+  let settings = $derived(data.settings);
+  let { saved, defaultMarket, prefs, unavailable } = $derived(settings);
   const apps = $derived(data.catalog.services.filter((service) => service.origin === 'server'));
   let setup = $state.raw<Service>();
-  let saved = $derived(data.saved);
   let query = $state('');
   let mode = $state<'search' | 'manage' | 'edit'>('search');
   let from = $state<'search' | 'manage'>('search');
@@ -31,6 +21,8 @@
   let deleting = $state('');
   let error = $state('');
   let busy = $state(false);
+  let learning: HTMLInputElement | undefined = $state();
+  let market: HTMLSelectElement | undefined = $state();
   let backButton = $state<HTMLButtonElement>();
   const project = $derived(data.page && repository(data.page));
 
@@ -41,10 +33,36 @@
     try {
       await action();
     } catch (cause) {
+      if (market) market.value = defaultMarket;
+      if (learning) learning.checked = prefs.usage !== null;
       error = cause instanceof Error ? cause.message : 'The operation failed. Try again.';
     } finally {
       busy = false;
     }
+  }
+
+  async function refresh() {
+    settings = readSettings(await chrome.storage.local.get(null), data.incognito);
+  }
+
+  onMount(() => {
+    function changed(changes: Record<string, chrome.storage.StorageChange>) {
+      if (
+        !busy &&
+        Object.keys(changes).some((key) => key !== 'storageVersion' && key !== 'welcomed')
+      ) {
+        void refresh().catch(() => {
+          error = 'Reopen pspsps to refresh your shortcuts.';
+        });
+      }
+    }
+    chrome.storage.local.onChanged.addListener(changed);
+    return () => chrome.storage.local.onChanged.removeListener(changed);
+  });
+
+  async function change(action: Change) {
+    await updateSettings(action);
+    await refresh();
   }
 
   function show(next: 'manage' | 'search') {
@@ -73,22 +91,13 @@
   }
   function save(item: Shortcut) {
     void run(async () => {
-      const next = await saveShortcut(item);
-      saved = [next, ...saved.filter((entry) => entry.id !== next.id)];
+      await change({ kind: 'save', item });
       show(setup && item.kind === 'server' ? 'search' : 'manage');
     });
   }
-  function changePreferences(change: Partial<Preferences>) {
-    return run(async () => {
-      await updatePreferences(change);
-      prefs = { ...prefs, ...change };
-    });
-  }
   function togglePin(key: string) {
-    const pins = prefs.pins.includes(key)
-      ? prefs.pins.filter((id) => id !== key)
-      : [...prefs.pins, key];
-    return changePreferences({ pins });
+    const pinned = !prefs.pins.includes(key);
+    return run(() => change({ kind: 'pin', key, pinned }));
   }
   function remove(id: string) {
     if (deleting !== id) {
@@ -96,9 +105,7 @@
       return;
     }
     void run(async () => {
-      const pins = await removeShortcut(id);
-      prefs = { ...prefs, pins };
-      saved = saved.filter((entry) => entry.id !== id);
+      await change({ kind: 'remove', id });
       show('manage');
     });
   }
@@ -147,7 +154,14 @@
   {#if mode === 'edit'}
     <Editor {apps} {setup} {draft} {project} page={data.page} {save} {busy} />
   {:else}
-    <section class="saved">
+    <section class="saved" aria-label="Saved shortcuts">
+      {#if unavailable}
+        <p class="warning" role="status">
+          {unavailable}
+          {unavailable === 1 ? 'shortcut is' : 'shortcuts are'} unavailable in this version. The original
+          data is still on this device. You can add a replacement.
+        </p>
+      {/if}
       {#each saved as item (item.id)}
         <div class="row">
           <button class="edit" onclick={() => edit(item)} aria-label={'Edit ' + item.name}>
@@ -172,14 +186,12 @@
     <label class="market">
       Amazon default
       <select
+        bind:this={market}
         value={defaultMarket}
         disabled={busy}
         onchange={(e) => {
           const code = e.currentTarget.value;
-          void run(async () => {
-            await saveMarket(code);
-            defaultMarket = code;
-          });
+          void run(() => change({ kind: 'market', code }));
         }}
       >
         <option value="">Ask each time</option>
@@ -192,16 +204,19 @@
       <div class="learning">
         <label title="Turning this off clears usage scores and keeps your pins.">
           <input
+            bind:this={learning}
             type="checkbox"
             checked={prefs.usage !== null}
             disabled={busy}
-            onchange={(event) =>
-              changePreferences({ usage: event.currentTarget.checked ? {} : null })}
+            onchange={(event) => {
+              const enabled = event.currentTarget.checked;
+              void run(() => change({ kind: 'learn', enabled }));
+            }}
           />
           Suggest frequent pages
         </label>
         {#if prefs.usage && Object.keys(prefs.usage).length}
-          <button disabled={busy} onclick={() => changePreferences({ usage: {} })}>
+          <button disabled={busy} onclick={() => run(() => change({ kind: 'reset' }))}>
             Reset usage
           </button>
         {/if}

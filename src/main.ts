@@ -1,5 +1,6 @@
 import { mount } from 'svelte';
 import { dismiss, detached, embedded, loadPopup } from './browser';
+import { updateSettings } from './storage';
 import App from './ui/App.svelte';
 import './ui/style.css';
 
@@ -14,7 +15,7 @@ loadPopup()
     }
     mount(App, { target, props: { data } });
     if (data.welcome) {
-      void chrome.storage.local.set({ welcomed: true }).catch((error) => {
+      void updateSettings({ kind: 'welcome' }).catch((error) => {
         console.warn('Could not save the welcome preference.', error);
       });
     }
