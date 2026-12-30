@@ -1,75 +1,85 @@
 # ![pspsps — Summon your shortcuts.](public/pspsps.webp)
 
-Open a page by name. Press **Alt+J** (**Control+J** on macOS), type `gmail rules`, and hit Enter to open Gmail’s filters.
+<p align="center">
+  <strong>Open pages by name in Chrome.</strong> Try <kbd>Alt</kbd> + <kbd>J</kbd> → <code>gmail rules</code> → <kbd>Enter</kbd> for Gmail’s filters.
+</p>
 
-<a href="docs/pspsps.mp4?raw=true"><img src="docs/palette.png" width="494" alt="The search gmail rules selects Gmail Filters and shows the destination URL."></a>
+https://github.com/user-attachments/assets/9e9eb991-a3a7-46c4-ac00-757b5f88edaa
 
-[Watch the 30-second demo (MP4)](docs/pspsps.mp4?raw=true)
-
-Inside a GitHub repository, `ci` opens Actions and `releases` opens that repository’s releases. Save the repository as `kronk` and you can type `kronk releases` from any tab.
+<p align="center">
+  <a href="#install-in-chrome">Install in Chrome</a> ·
+  <a href="#explore-shortcuts">Explore shortcuts</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="docs/pspsps.mp4?raw=true">Download demo (30s)</a>
+</p>
 
 ## Install in Chrome
 
-1. Download **pspsps-chrome.zip** from [Releases](https://github.com/janpgu/pspsps/releases) while signed in to GitHub. If there’s no published build, [build from source](#development) and use the `dist/` folder in step 3.
-2. Extract the ZIP into a folder you can leave in place.
-3. Go to `chrome://extensions` and turn on **Developer mode**.
-4. Choose **Load unpacked** and select the folder containing `manifest.json`.
+pspsps is a free, open-source Chrome extension. Search runs on your device. You don’t need an account.
 
-**Updating** — Replace the contents of the same folder and click **Reload** on the pspsps extension card. Keep the extension installed. Removing it deletes your saved shortcuts.
+1. Download **pspsps-chrome.zip** from [Releases](https://github.com/janpgu/pspsps/releases) and extract it into a folder you can leave in place. If there’s no published build, [build from source](#development) and use the `dist/` folder.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the folder containing `manifest.json`.
 
-If the shortcut is missing or still opens the toolbar popup after an update, go to `chrome://extensions/shortcuts`. Under pspsps, assign your keys to **Open pspsps in the center of the page**. Clear the same keys from **Activate the extension** if needed.
+Press **Alt+J** (**Control+J** on macOS). On first launch, click an example to preview the destination before opening it.
 
-## Use
+<details>
+<summary>Updating pspsps or fixing the keyboard shortcut</summary>
 
-The keyboard shortcut opens pspsps in the middle of the page. On Chrome’s New Tab page and other protected pages, pspsps opens a separate window centered over the browser. Your New Tab page stays in place. Window placement depends on the operating system. The toolbar button always opens the compact popup. Chrome 127 and later can also use that popup as a fallback, including on protected incognito tabs.
+**To update**, replace the contents of the same folder and click **Reload** on the pspsps extension card. Removing the extension deletes your saved shortcuts.
 
-Press Escape, click outside, or press the shortcut again to dismiss pspsps.
+If your keys do nothing or open the toolbar popup, go to `chrome://extensions/shortcuts`. Under pspsps, assign them to **Open pspsps in the center of the page**. Clear the same keys from **Activate the extension** if needed.
 
-Press **Enter** to open the highlighted result. With Germany set as your Amazon store, `ama` selects the storefront. Keep typing `ama ord` to select Orders. For a saved SABnzbd server, `sab` selects its start page and `sab his` selects History.
+On Chrome’s New Tab page and other protected pages, pspsps opens a separate window. Its placement depends on your operating system. The toolbar button always opens the compact popup. Chrome 127 and later can also use that popup as a fallback, including on protected incognito tabs.
 
-| Type                                                 | Open                                                  |
-| ---------------------------------------------------- | ----------------------------------------------------- |
-| `ci`, `releases`                                     | GitHub Actions or releases for the current repository |
-| `gmail rules`, `starred`                             | Gmail filters or starred messages                     |
-| `my youtube comments`, `watch later`                 | YouTube comment history or Watch Later                |
-| `spotify restore playlist`                           | Spotify’s playlist recovery page                      |
-| `spotify cancel`, `youtube cancel`                   | Subscription management                               |
-| `netflix cancel`, `disney plus cancel`               | Membership or account settings                        |
-| `google devices`, `linkedin messages`                | Google devices or LinkedIn inbox                      |
-| `galaxus returns`, `digitec orders`, `brack returns` | Swiss store returns or orders                         |
-| `twitter bookmarks`, `reddit saved`, `discord apps`  | Bookmarks, saved posts or authorized apps             |
+</details>
 
-Use the arrow keys to change the selection or break a tie. **Ctrl+Enter** (**⌘+Enter** on macOS) opens the selected page in a new tab.
+## Explore shortcuts
 
-Select **+** to teach pspsps a shortcut. On an HTTPS page, the title and URL are filled in for you. Replace the title with a short name and press **Save**. You can also save a GitHub repository or server. The bookmark button opens **Saved shortcuts** to edit or delete them.
+On YouTube, **Alt+J** brings up Subscriptions and Watch Later. In a GitHub repository, `ci` opens that project’s Actions. Save the repo as `kronk` and `kronk releases` works from any tab.
 
-### Explore shortcuts
+<p align="center">
+  <img src="docs/youtube.webp" width="48%" alt="Dark palette on YouTube with Watch Later selected and a link to all eight YouTube shortcuts.">
+  <img src="docs/project.webp" width="48%" alt="Light palette showing Releases, Actions and other destinations for a repository saved as kronk.">
+</p>
 
-On first launch, pick an example to preview the results. Press **Enter** when you’re ready to open a page.
+Choose **See all** for the current site or click the **compass** to browse **191 shortcuts across 29 services**. In Explore, search by task or filter by category. Pick a service to see what to type, pin a favorite or open a page in a new tab.
 
-On a supported site, choose **See all** to browse its shortcuts with the current tab’s context. For example, inside a GitHub repository, **Actions** points to that repository’s workflows. Press **Esc** to clear a filter or go back.
+![Explore with a search field, category filters and popular services including YouTube, Spotify, GitHub, Gmail, Amazon and Netflix.](docs/explore.webp)
 
-The compass opens **Explore** in a new tab. Search by service or task, filter by category, or browse self-hosted apps before adding a server. Select a service to see the phrases you can type in pspsps. Pin a destination or open it in a new tab. Explore uses your saved settings without reading the tab you came from.
+### Try these from any tab
 
-A `cancel` search opens a plan page or instructions. You finish cancellation on the provider’s site. If you subscribed through a third party, manage the subscription there. `ha cancel` opens Nabu Casa and `proxmox cancel` opens the Proxmox Shop. `portainer cancel` points to the vendor’s contact options for license enquiries.
+| Type                                    | Open                                   |
+| --------------------------------------- | -------------------------------------- |
+| `gmail rules`                           | Gmail filters and blocked addresses    |
+| `yt subscriptions`, `watch later`       | YouTube subscriptions or Watch Later   |
+| `spotify cancel`, `youtube cancel`      | Subscription management                |
+| `amazon de orders`, `amazon.it returns` | Orders in Germany or returns in Italy  |
+| `google devices`, `linkedin messages`   | Google devices or your LinkedIn inbox  |
+| `galaxus returns`, `digitec orders`     | Returns or order history               |
+| `twitter bookmarks`, `reddit saved`     | Bookmarked posts or saved Reddit posts |
 
-pspsps uses the mailbox number in the current Gmail URL when available. Otherwise it opens mailbox zero. Check the account on the destination page before making changes.
+Use **↑** and **↓** to select a result. **Enter** opens it in the current tab. **Ctrl+Enter** (**⌘+Enter** on macOS) opens a new tab. Press **Esc** to go back or close the palette.
 
-### Suggestions
+<details>
+<summary>Accounts, Amazon stores and cancellations</summary>
 
-With the search field empty, pspsps shows pins first, then pages for the current site and pages you use often. As soon as you type, only your query and the current context affect ranking.
+- **Gmail** uses the mailbox number in the current Gmail URL when available. Otherwise it opens mailbox zero. Check the account before making changes.
+- **Amazon** uses the country you type, then the current Amazon store, then your saved default. With none of those, you’ll see country choices. Use **Saved shortcuts → Amazon default** to set a preference. With Germany selected, `ama` opens the storefront and `ama ord` opens Orders.
+- **Cancellation** shortcuts open a plan page or instructions. You finish cancellation on the provider’s site. If you subscribed through a third party, manage the subscription there. `ha cancel` opens Nabu Casa, `proxmox cancel` opens the Proxmox Shop and `portainer cancel` opens the vendor’s contact options.
 
-Click the pin beside a result, tab to the Pin button, or press **Alt+P** (**Option+P** on macOS) to pin or unpin it. Pinning `ci` follows the current GitHub repository. Pinning `kronk ci` keeps that saved project. Amazon pins keep the selected store.
+</details>
 
-Private shortcuts appear on unrelated tabs only when pinned or searched for. In **Saved shortcuts**, use **Reset usage** to start fresh. Turning off **Suggest frequent pages** clears the scores and stops learning. Both actions keep your pins.
+### Make it yours
 
-### Amazon
+**Save a page.** Select **+** on an HTTPS page. The title and URL are filled in for you. Give it a short name and press **Save**. You can also save a GitHub repository or server. The bookmark button opens **Saved shortcuts** to edit or delete them.
 
-Type `amazon de orders` or `amazon.it returns` to choose a store explicitly. Otherwise pspsps uses the current Amazon store, then your saved default. With neither, it shows country choices. Opening a result never changes your default. Use **Set default** or **Saved shortcuts → Amazon default** to change it.
+**Pin a favorite.** Click the pin beside a result or press **Alt+P** (**Option+P** on macOS). Pinning `ci` follows the current repository. Pinning `kronk ci` always opens Actions for that project. Amazon pins keep the selected store.
 
-### Self-hosted apps
+**Connect a server.** Type `sonarr queue`, press **Enter** and save the app’s base URL, including its port or path prefix. For example, use `https://nas.example.net/sonarr/`. pspsps returns to your search with the full destination.
 
-Type `sonarr queue`, press Enter and save the app’s base URL. Include the port and any path prefix, for example `https://nas.example.net/sonarr/`. pspsps returns to your search and shows the full destination. Give each instance a distinct name if you use more than one.
+<details>
+<summary>Self-hosted apps and example shortcuts</summary>
 
 | App                                   | Examples                                                      |
 | ------------------------------------- | ------------------------------------------------------------- |
@@ -78,15 +88,28 @@ Type `sonarr queue`, press Enter and save the app’s base URL. Include the port
 | Home Assistant, Portainer, Proxmox VE | `ha automations`, `portainer environments`, `proxmox backups` |
 | Nginx Proxy Manager, Calibre-Web      | `nginx certs`, `calibre authors`                              |
 
-Use the server root for Jellyfin, without `/web/index.html`. Some pages require admin access or depend on the app version. pspsps never scans your network or needs API keys.
+Give each instance a distinct name if you use more than one. Use the server root for Jellyfin, without `/web/index.html`. Some pages require admin access or depend on the app version. pspsps never scans your network or needs API keys.
+
+</details>
 
 ## Privacy
 
-Opening pspsps lets it read the active tab’s URL and title. The title is used to suggest a name when saving an HTTPS page. The keyboard shortcut uses Chrome’s scripting permission to display the palette in an isolated extension frame on that tab. pspsps has no persistent access to websites. Search runs locally against the bundled catalog and the shortcuts you save. pspsps has no history access, analytics, or sync.
+Search runs locally against the bundled catalog and your saved shortcuts. pspsps has no browsing history access, analytics or sync.
 
-pspsps keeps pins and usage scores on this device. Scores use destination IDs and fade as you choose other pages. pspsps doesn't save search text, timestamps or a list of visited URLs. If you allow pspsps in incognito, those tabs share saved shortcuts, pins and the Amazon default with your regular profile. They neither use nor update the scores.
+Opening the palette lets pspsps read the active tab’s URL and title to find relevant shortcuts and suggest a name when saving a page. The keyboard shortcut uses Chrome’s scripting permission to display the palette in an isolated extension frame. pspsps has no persistent access to websites.
 
-pspsps uses Chrome’s local extension storage for saved names and URLs, pins, scores, the Amazon default, a storage version and a flag for the first-run examples. pspsps doesn’t encrypt these records. Delete shortcuts in **Saved shortcuts**. If a record can’t be read, it stays on the device and the list shows a warning.
+<details>
+<summary>Local storage, suggestions and incognito tabs</summary>
+
+With the search field empty, pspsps shows pins first, then pages for the current site and pages you use often. As soon as you type, only your query and current context affect ranking. Private shortcuts appear on unrelated tabs only when pinned or searched for.
+
+Usage scores use destination IDs and fade as you choose other pages. pspsps doesn’t save search text, timestamps or a list of visited URLs. In **Saved shortcuts**, use **Reset usage** to start fresh. Turning off **Suggest frequent pages** clears the scores and stops learning. Both actions keep your pins.
+
+If you allow pspsps in incognito, those tabs share saved shortcuts, pins and the Amazon default with your regular profile. They neither use nor update the scores.
+
+Chrome’s local extension storage holds saved names and URLs, pins, scores, the Amazon default, a storage version and a flag for the first-run examples. pspsps doesn’t encrypt these records. Delete shortcuts in **Saved shortcuts**. If a record can’t be read, it stays on the device and the list shows a warning.
+
+</details>
 
 Only explicitly saved servers can use HTTP, which sends traffic without encryption. Prefer HTTPS. Check links for private data before saving them. pspsps blocks some common credential formats but cannot detect every secret.
 
