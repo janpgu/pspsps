@@ -62,7 +62,7 @@
 
 <form onsubmit={submit}>
   {#if !draft}
-    <div class="switch">
+    <div class="switch" role="group" aria-label="Shortcut type">
       <button type="button" aria-pressed={kind === 'link'} onclick={() => choose('link')}>
         Page
       </button>

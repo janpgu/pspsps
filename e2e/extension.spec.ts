@@ -140,7 +140,13 @@ test('load, save, resolve and navigate with the packaged extension', async () =>
     await helper.getByLabel('Edit kronk').click();
     await helper.getByLabel('Name', { exact: true }).fill('work');
     await helper.getByRole('button', { name: 'Save', exact: true }).click();
-    await helper.getByLabel('Delete work').click();
+    const remove = helper.getByLabel('Delete work');
+    await remove.click();
+    const cancel = helper.getByRole('button', { name: 'Cancel' });
+    await expect(cancel).toBeFocused();
+    await cancel.press('Escape');
+    await expect(remove).toBeFocused();
+    await remove.press('Enter');
     await helper.getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(helper.getByLabel('Edit work')).toHaveCount(0);
     await helper.reload();
@@ -251,7 +257,21 @@ test('suggestions learn from opens, keep pins and respect the local privacy sett
       await page.bringToFront();
       await page.reload();
     };
+    await search.fill('qzxqzxqzx');
+    await expect(search).toHaveAttribute('aria-expanded', 'false');
+    await expect(search).not.toHaveAttribute('aria-activedescendant');
     await search.fill('spotify restore');
+    await expect(search).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('listbox').getByRole('button')).toHaveCount(0);
+    const pin = page.getByRole('button', { name: 'Pin Spotify Recover playlists' });
+    await search.press('Tab');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(pin).toBeFocused();
+    await pin.press('Enter');
+    await expect(search).toBeFocused();
+    await selected.locator('.pin').click();
+    await expect(pin).toBeVisible();
     await search.press('Alt+p');
     await expect(
       page.getByRole('button', { name: 'Unpin Spotify Recover playlists' }),
@@ -275,6 +295,7 @@ test('suggestions learn from opens, keep pins and respect the local privacy sett
     await page.getByLabel('Saved shortcuts').click();
     await page.getByRole('button', { name: 'Reset usage' }).click();
     await expect(page.getByRole('button', { name: 'Reset usage' })).toHaveCount(0);
+    await expect(page.getByLabel('Suggest frequent pages')).toBeFocused();
     await page.reload();
     await expect(selected).toContainText('Orders · Germany');
     await expect(page.getByRole('option').nth(1)).toContainText('Filters');

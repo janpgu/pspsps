@@ -72,6 +72,7 @@
     if (next === 'manage') void tick().then(() => backButton?.focus());
   }
   function edit(item?: Shortcut, server?: Service) {
+    deleting = '';
     setup = server;
     from = mode === 'manage' ? 'manage' : 'search';
     draft = item;
@@ -79,7 +80,7 @@
     mode = 'edit';
   }
   function back() {
-    if (deleting) deleting = '';
+    if (deleting) cancelDelete();
     else if (mode === 'search') dismiss();
     else show(mode === 'edit' ? from : 'search');
   }
@@ -88,6 +89,11 @@
       event.preventDefault();
       back();
     }
+  }
+  async function resetUsage() {
+    await run(() => change({ kind: 'reset' }));
+    await tick();
+    learning?.focus();
   }
   function save(item: Shortcut) {
     void run(async () => {
@@ -99,9 +105,15 @@
     const pinned = !prefs.pins.includes(key);
     return run(() => change({ kind: 'pin', key, pinned }));
   }
+  function cancelDelete() {
+    const id = deleting;
+    deleting = '';
+    void tick().then(() => document.getElementById('delete-' + id)?.focus());
+  }
   function remove(id: string) {
     if (deleting !== id) {
       deleting = id;
+      void tick().then(() => document.getElementById('cancel-delete')?.focus());
       return;
     }
     void run(async () => {
@@ -171,10 +183,15 @@
             <span class="text"><strong>{item.name}</strong><small>{item.url}</small></span>
           </button>
           {#if deleting === item.id}
-            <button onclick={() => (deleting = '')}>Cancel</button>
+            <button id="cancel-delete" onclick={cancelDelete}>Cancel</button>
             <button class="danger" onclick={() => remove(item.id)}>Delete</button>
           {:else}
-            <button class="icon" aria-label={'Delete ' + item.name} onclick={() => remove(item.id)}>
+            <button
+              id={'delete-' + item.id}
+              class="icon"
+              aria-label={'Delete ' + item.name}
+              onclick={() => remove(item.id)}
+            >
               <Icon name="delete" />
             </button>
           {/if}
@@ -216,9 +233,7 @@
           Suggest frequent pages
         </label>
         {#if prefs.usage && Object.keys(prefs.usage).length}
-          <button disabled={busy} onclick={() => run(() => change({ kind: 'reset' }))}>
-            Reset usage
-          </button>
+          <button disabled={busy} onclick={resetUsage}> Reset usage </button>
         {/if}
       </div>
     {/if}

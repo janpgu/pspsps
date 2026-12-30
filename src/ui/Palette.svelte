@@ -41,6 +41,7 @@
   let index = $derived(matches.ambiguous || !matches.results.length ? -1 : 0);
   const selected = $derived(matches.results[index]);
   const pinned = $derived(new Set(prefs.pins));
+  const action = $derived(selected && pinned.has(selected.key) ? 'Unpin' : 'Pin');
   const pinShortcut = navigator.platform.startsWith('Mac') ? '⌥P' : 'Alt+P';
   let announcement = $state('');
 
@@ -112,10 +113,10 @@
     onkeydown={keydown}
     placeholder="Jump to a page…"
     aria-label="Jump to a page"
-    aria-keyshortcuts="Alt+P"
+    aria-describedby="search-help"
     role="combobox"
     aria-controls="results"
-    aria-expanded="true"
+    aria-expanded={matches.results.length > 0}
     aria-autocomplete="list"
     aria-activedescendant={selected ? 'result-' + index : undefined}
     autocomplete="off"
@@ -130,6 +131,9 @@
   </button>
 </header>
 
+<span class="sr-only" id="search-help">
+  Use the arrow keys to select a page, Enter to open it, or {pinShortcut} to toggle its pin.
+</span>
 <div class="caption" role="status">
   {#if matches.chooseMarket && matches.results[0]?.service === 'Amazon'}
     <span>Choose an Amazon store</span>
@@ -142,54 +146,48 @@
 <span class="sr-only" role="status">{announcement}</span>
 <div bind:this={list} role="listbox" id="results" aria-label="Destinations">
   {#each matches.results as result, i (result.url)}
-    <div class="result" role="presentation">
-      <button
-        role="option"
-        aria-selected={index === i}
-        id={'result-' + i}
-        tabindex="-1"
-        onclick={(event) => open(result, event.ctrlKey || event.metaKey)}
-      >
-        <span class="service" data-service={result.service}>
-          <Icon name={result.service === 'Link' ? 'link' : result.service} size={19} />
-        </span>
-        <span class="text">
-          <span class="title">
-            <strong>
-              {result.title}{result.service === 'Amazon' ? ' · ' + result.detail : ''}
-            </strong>
-            {#if result.service !== 'Link'}<span>{result.service}</span>{/if}
-            <span class="meta">
-              {#if result.url.startsWith('http:')}<span class="warning">HTTP · </span>{/if}
-              {#if result.private}Private{result.detail ? ' · ' : ''}{/if}
-              {#if result.service !== 'Amazon'}{result.detail}{/if}
-            </span>
+    <button
+      role="option"
+      aria-selected={index === i}
+      id={'result-' + i}
+      tabindex="-1"
+      onclick={(event) => {
+        if (event.target instanceof Element && event.target.closest('.pin')) void pin(result);
+        else open(result, event.ctrlKey || event.metaKey);
+      }}
+    >
+      <span class="service" data-service={result.service}>
+        <Icon name={result.service === 'Link' ? 'link' : result.service} size={19} />
+      </span>
+      <span class="text">
+        <span class="title">
+          <strong>
+            {result.title}{result.service === 'Amazon' ? ' · ' + result.detail : ''}
+          </strong>
+          {#if result.service !== 'Link'}<span>{result.service}</span>{/if}
+          <span class="meta">
+            {#if result.url.startsWith('http:')}<span class="warning">HTTP · </span>{/if}
+            {#if result.private}Private{result.detail ? ' · ' : ''}{/if}
+            {#if result.service !== 'Amazon'}{result.detail}{/if}
           </span>
-
-          <span class="address">{result.url}</span>
         </span>
-        {#if index === i}<Icon name="enter" size={16} />{/if}
-      </button>
-      <button
-        class="pin"
-        tabindex="-1"
-        aria-label={(pinned.has(result.key) ? 'Unpin ' : 'Pin ') +
-          result.service +
-          ' ' +
-          result.title +
-          (result.detail ? ' · ' + result.detail : '')}
+
+        <span class="address">{result.url}</span>
+      </span>
+      {#if index === i}<Icon name="enter" size={16} />{/if}
+      {#if pinned.has(result.key)}<span class="sr-only">Pinned</span>{/if}
+      <span
+        class={{ pin: true, pinned: pinned.has(result.key) }}
+        aria-hidden="true"
         title={(pinned.has(result.key) ? 'Unpin' : 'Pin') + ' (' + pinShortcut + ')'}
-        aria-pressed={pinned.has(result.key)}
-        onmousedown={(event) => event.preventDefault()}
-        onclick={() => pin(result)}
       >
         <Icon name="pin" size={16} />
-      </button>
-    </div>
+      </span>
+    </button>
   {/each}
 </div>
 {#if !matches.results.length}
-  <div class="empty">
+  <div class="empty" role="status">
     {#if server}
       <strong>Where is {server.name} running?</strong>
       <p>Save its address once to use it from any tab.</p>
@@ -211,7 +209,19 @@
 <footer>
   <span><kbd>↑</kbd><kbd>↓</kbd> Select</span>
   {#if selected}
-    <span><kbd>{pinShortcut}</kbd> {pinned.has(selected.key) ? 'Unpin' : 'Pin'}</span>
+    <button
+      aria-label={action +
+        ' ' +
+        selected.service +
+        ' ' +
+        selected.title +
+        (selected.detail ? ' · ' + selected.detail : '')}
+      aria-keyshortcuts="Alt+P"
+      onclick={() => selected && pin(selected)}
+    >
+      <kbd>{pinShortcut}</kbd>
+      {action}
+    </button>
   {/if}
   <span><kbd><Icon name="enter" size={13} /></kbd> Open</span>
   <span><kbd>{modifier}</kbd><kbd><Icon name="enter" size={13} /></kbd> New tab</span>
