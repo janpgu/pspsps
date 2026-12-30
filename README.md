@@ -1,4 +1,4 @@
-# Jump
+# ![pspsps — Summon your shortcuts.](public/pspsps.webp)
 
 Open a page by name. Press **Alt+J** (**Control+J** on macOS), type `gmail rules`, and hit Enter to open Gmail’s filters.
 
@@ -6,20 +6,22 @@ Inside a GitHub repository, `ci` opens Actions and `releases` opens that reposit
 
 ## Install in Chrome
 
-1. Open a successful [Check and build run](https://github.com/janpgu/jump/actions) for a commit you trust. Download **jump-chrome** under **Artifacts** while signed in to GitHub.
+You can [build the extension locally](#development) or download a build from GitHub.
+
+1. Open a successful [Check and build run](https://github.com/janpgu/pspsps/actions) for a commit you trust. Download **pspsps-chrome** under **Artifacts** while signed in to GitHub.
 2. Extract the ZIP into a folder you can leave in place.
 3. Go to `chrome://extensions` and turn on **Developer mode**.
 4. Choose **Load unpacked** and select the folder containing `manifest.json`.
 
-To update, replace the files in the same folder and click **Reload** on Jump’s extension card. Removing the extension deletes your saved shortcuts.
+To update, replace the files in the same folder and click **Reload** on the pspsps extension card. Removing the extension deletes your saved shortcuts.
 
-If the shortcut is missing or still opens the toolbar popup after an update, go to `chrome://extensions/shortcuts`. Under Jump, assign your keys to **Open Jump in the center of the page**. Clear the same keys from **Activate the extension** if needed.
+If the shortcut is missing or still opens the toolbar popup after an update, go to `chrome://extensions/shortcuts`. Under pspsps, assign your keys to **Open pspsps in the center of the page**. Clear the same keys from **Activate the extension** if needed.
 
 ## Use
 
-The keyboard shortcut opens Jump in the middle of the page. On Chrome’s New Tab page and other protected pages, Jump opens a separate window centered over the browser. Your New Tab page stays in place. Window placement depends on the operating system. The toolbar button always opens the compact popup. Chrome 127 and later can also use that popup as a fallback, including on protected incognito tabs.
+The keyboard shortcut opens pspsps in the middle of the page. On Chrome’s New Tab page and other protected pages, pspsps opens a separate window centered over the browser. Your New Tab page stays in place. Window placement depends on the operating system. The toolbar button always opens the compact popup. Chrome 127 and later can also use that popup as a fallback, including on protected incognito tabs.
 
-Press Escape, click outside, or press the shortcut again to dismiss Jump.
+Press Escape, click outside, or press the shortcut again to dismiss pspsps.
 
 Press **Enter** to open the highlighted result. With Germany set as your Amazon store, `ama` selects the storefront. Keep typing `ama ord` to select Orders. For a saved SABnzbd server, `sab` selects its start page and `sab his` selects History.
 
@@ -41,11 +43,11 @@ Select **+** to save an HTTPS link, GitHub repository or server. The bookmark bu
 
 A `cancel` search opens a plan page or instructions. You finish cancellation on the provider’s site. If you subscribed through a third party, manage the subscription there. `ha cancel` opens Nabu Casa and `proxmox cancel` opens the Proxmox Shop. `portainer cancel` points to the vendor’s contact options for license enquiries.
 
-Jump uses the mailbox number in the current Gmail URL when available. Otherwise it opens mailbox zero. Check the account on the destination page before making changes.
+pspsps uses the mailbox number in the current Gmail URL when available. Otherwise it opens mailbox zero. Check the account on the destination page before making changes.
 
 ### Suggestions
 
-With the search field empty, Jump shows pins first, then pages for the current site and pages you use often. As soon as you type, only your query and the current context affect ranking.
+With the search field empty, pspsps shows pins first, then pages for the current site and pages you use often. As soon as you type, only your query and the current context affect ranking.
 
 Click the pin beside a result or press **Alt+P** (**Option+P** on macOS) to pin or unpin it. Pinning `ci` follows the current GitHub repository. Pinning `kronk ci` keeps that saved project. Amazon pins keep the selected store.
 
@@ -53,11 +55,11 @@ Private shortcuts appear on unrelated tabs only when pinned or searched for. In 
 
 ### Amazon
 
-Type `amazon de orders` or `amazon.it returns` to choose a store explicitly. Otherwise Jump uses the current Amazon store, then your saved default. With neither, it shows country choices. Opening a result never changes your default. Use **Set default** or **Saved shortcuts → Amazon default** to change it.
+Type `amazon de orders` or `amazon.it returns` to choose a store explicitly. Otherwise pspsps uses the current Amazon store, then your saved default. With neither, it shows country choices. Opening a result never changes your default. Use **Set default** or **Saved shortcuts → Amazon default** to change it.
 
 ### Self-hosted apps
 
-Type `sonarr queue`, press Enter and save the app’s base URL. Include the port and any path prefix, for example `https://nas.example.net/sonarr/`. Jump returns to your search and shows the full destination. Give each instance a distinct name if you use more than one.
+Type `sonarr queue`, press Enter and save the app’s base URL. Include the port and any path prefix, for example `https://nas.example.net/sonarr/`. pspsps returns to your search and shows the full destination. Give each instance a distinct name if you use more than one.
 
 | App                                   | Examples                                                      |
 | ------------------------------------- | ------------------------------------------------------------- |
@@ -66,15 +68,15 @@ Type `sonarr queue`, press Enter and save the app’s base URL. Include the port
 | Home Assistant, Portainer, Proxmox VE | `ha automations`, `portainer environments`, `proxmox backups` |
 | Nginx Proxy Manager, Calibre-Web      | `nginx certs`, `calibre authors`                              |
 
-Use the server root for Jellyfin, without `/web/index.html`. Some pages require admin access or depend on the app version. Jump never scans your network or needs API keys.
+Use the server root for Jellyfin, without `/web/index.html`. Some pages require admin access or depend on the app version. pspsps never scans your network or needs API keys.
 
 ## Privacy
 
-Opening Jump lets it read the active tab’s URL. The keyboard shortcut uses Chrome’s scripting permission to display the palette in an isolated extension frame on that tab. Jump has no persistent access to websites. Search runs locally against the bundled catalog and the shortcuts you save. Jump has no history access, analytics, or sync.
+Opening pspsps lets it read the active tab’s URL. The keyboard shortcut uses Chrome’s scripting permission to display the palette in an isolated extension frame on that tab. pspsps has no persistent access to websites. Search runs locally against the bundled catalog and the shortcuts you save. pspsps has no history access, analytics, or sync.
 
-Jump keeps pins and usage scores on this device. Scores use destination IDs and fade as you choose other pages. Jump doesn't save search text, timestamps or a list of visited URLs. Incognito tabs neither use nor update the scores.
+pspsps keeps pins and usage scores on this device. Scores use destination IDs and fade as you choose other pages. pspsps doesn't save search text, timestamps or a list of visited URLs. Incognito tabs neither use nor update the scores.
 
-Chrome stores saved names, URLs, pins, scores and your Amazon preference unencrypted in your profile. Only explicitly saved servers can use HTTP, which sends traffic without encryption. Prefer HTTPS. Check links for private data before saving them. Jump blocks some common credential formats but cannot detect every secret.
+Chrome stores saved names, URLs, pins, scores and your Amazon preference unencrypted in your profile. Only explicitly saved servers can use HTTP, which sends traffic without encryption. Prefer HTTPS. Check links for private data before saving them. pspsps blocks some common credential formats but cannot detect every secret.
 
 ## Development
 
@@ -85,7 +87,7 @@ npm ci
 npm run build
 ```
 
-Load `dist/` as an unpacked extension. Use `npm run dev` to rebuild on changes or `npm run zip` to create `jump-chrome.zip`.
+Load `dist/` as an unpacked extension. Use `npm run dev` to rebuild on changes or `npm run zip` to create `pspsps-chrome.zip`.
 
 ```sh
 npm run format:check
@@ -97,6 +99,8 @@ npm run test:e2e
 ```
 
 To add a destination, edit its service in `registry/` and add a search example in `tests/`. Use a direct URL, verify it in the browser, and leave out personal details. New public origins require review in `scripts/registry.ts`. For self-hosted apps, use `origin: server` and register the service ID in `src/core/types.ts`. The catalog ships with each build.
+
+The interface uses [Nunito](public/fonts/OFL.txt). The lettering in the tagline uses Caveat.
 
 Service icons include artwork from [Simple Icons](https://simpleicons.org/) (CC0 1.0). Brand names and logos belong to their respective owners.
 

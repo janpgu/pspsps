@@ -13,6 +13,11 @@ loadPopup()
       window.addEventListener('blur', dismiss);
     }
     mount(App, { target, props: { data } });
+    if (data.welcome) {
+      void chrome.storage.local.set({ welcomed: true }).catch((error) => {
+        console.warn('Could not save the welcome preference.', error);
+      });
+    }
     if (embedded) {
       // Freeze the first visible height so filtering doesn't move the search field.
       const observer = new ResizeObserver(([entry]) => {
@@ -27,15 +32,15 @@ loadPopup()
       document.addEventListener('pointerdown', (event) => {
         if (event.target === document.documentElement) dismiss();
       });
-      window.parent.postMessage('jump:ready', '*');
+      window.parent.postMessage('pspsps:ready', '*');
     }
   })
   .catch((error) => {
     if (embedded) {
-      window.parent.postMessage('jump:failed', '*');
+      window.parent.postMessage('pspsps:failed', '*');
       return;
     }
     console.error(error);
     target.setAttribute('role', 'alert');
-    target.textContent = 'Jump could not start. Reopen the extension to try again.';
+    target.textContent = 'pspsps could not start. Reopen the extension to try again.';
   });

@@ -1,18 +1,18 @@
 import { togglePalette } from './overlay';
 
-// A page can embed the public frame URL, but only a frame we just created may load Jump.
+// A page can embed the public frame URL, but only a frame we just created may load pspsps.
 const pending = new Map<number, string>();
 const windows = new Map<string, number>();
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   const tabId = sender.tab?.id;
-  if (message?.type === 'jump:window' && sender.frameId === 0) {
+  if (message?.type === 'pspsps:window' && sender.frameId === 0) {
     const source = windows.get(message.ticket);
     windows.delete(message.ticket);
     reply(source ?? null);
     return;
   }
-  if (message?.type !== 'jump:open' || tabId === undefined || !sender.frameId) return;
+  if (message?.type !== 'pspsps:open' || tabId === undefined || !sender.frameId) return;
   if (!pending.has(tabId) || pending.get(tabId) !== message.ticket) {
     reply(null);
     return;
@@ -60,7 +60,7 @@ async function openPalette(tab?: chrome.tabs.Tab) {
       if (injection?.result) return;
     } catch (error) {
       // Chrome also restricts injection on some HTTPS pages, including the Web Store.
-      console.warn('Jump could not open on this page.', error);
+      console.warn('pspsps could not open on this page.', error);
     } finally {
       if (pending.get(tabId) === ticket) pending.delete(tabId);
     }
@@ -70,7 +70,7 @@ async function openPalette(tab?: chrome.tabs.Tab) {
     try {
       if (await openWindow(tab, tabId)) return;
     } catch (error) {
-      console.warn('Jump could not create a window.', error);
+      console.warn('pspsps could not create a window.', error);
     }
   }
   if (chrome.action.openPopup) await chrome.action.openPopup({ windowId: tab?.windowId });

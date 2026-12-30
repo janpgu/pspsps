@@ -198,7 +198,7 @@
       <strong>You’re already on this page.</strong>
     {:else if matches.missingProject}
       <strong>Which GitHub repository?</strong>
-      <p>Open Jump inside a repository or save one by name.</p>
+      <p>Open pspsps inside a repository or save one by name.</p>
     {:else}
       <strong>No matching pages</strong>
       <p>Try “gmail rules” or “watch later”.</p>

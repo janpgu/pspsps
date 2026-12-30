@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { chromium, expect, test } from '@playwright/test';
 
-test('the shortcut centers Jump without exposing searches to the page', async () => {
+test('the shortcut centers pspsps without exposing searches to the page', async () => {
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
     headless: true,

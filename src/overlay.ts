@@ -1,8 +1,8 @@
 // Chrome serializes this function into the tab's isolated world. Keep it self-contained.
 export function togglePalette(url: string, ticket: string): Promise<boolean> {
-  const scope = globalThis as typeof globalThis & { dismissJump?: () => void };
-  if (scope.dismissJump) {
-    scope.dismissJump();
+  const scope = globalThis as typeof globalThis & { dismissPalette?: () => void };
+  if (scope.dismissPalette) {
+    scope.dismissPalette();
     return Promise.resolve(true);
   }
 
@@ -23,8 +23,8 @@ export function togglePalette(url: string, ticket: string): Promise<boolean> {
     shadow.adoptedStyleSheets = [styles];
     dialog.style.opacity = '0';
     frame.src = url + '#' + ticket;
-    frame.title = 'Jump';
-    dialog.setAttribute('aria-label', 'Jump');
+    frame.title = 'pspsps';
+    dialog.setAttribute('aria-label', 'pspsps');
     shadow.append(dialog);
     dialog.append(frame);
     const events = new AbortController();
@@ -39,18 +39,18 @@ export function togglePalette(url: string, ticket: string): Promise<boolean> {
     function close(success = true) {
       clearTimeout(timeout);
       events.abort();
-      delete scope.dismissJump;
+      delete scope.dismissPalette;
       dialog.close();
       host.remove();
       resolve(success);
     }
 
-    scope.dismissJump = () => close();
+    scope.dismissPalette = () => close();
     window.addEventListener(
       'message',
       (event) => {
         if (event.source !== frame.contentWindow || event.origin !== new URL(url).origin) return;
-        if (event.data === 'jump:ready') {
+        if (event.data === 'pspsps:ready') {
           dialog.style.opacity = '1';
           clearTimeout(timeout);
           // Wait for the page's focus change to finish before returning to the modal.
@@ -60,8 +60,8 @@ export function togglePalette(url: string, ticket: string): Promise<boolean> {
           focusFrame();
           resolve(true);
         }
-        if (event.data === 'jump:close') close();
-        if (event.data === 'jump:failed') close(false);
+        if (event.data === 'pspsps:close') close();
+        if (event.data === 'pspsps:failed') close(false);
       },
       { signal: events.signal },
     );

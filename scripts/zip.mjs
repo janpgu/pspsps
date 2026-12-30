@@ -8,4 +8,4 @@ for (const name of readdirSync('dist', { recursive: true, withFileTypes: true })
   const path = join(name.parentPath, name.name);
   files[relative('dist', path).replaceAll('\\', '/')] = readFileSync(path);
 }
-writeFileSync('jump-chrome.zip', zipSync(files));
+writeFileSync('pspsps-chrome.zip', zipSync(files));

@@ -105,10 +105,21 @@
 </script>
 
 <svelte:window onkeydown={keydown} />
+{#if mode === 'manage' || (mode === 'search' && data.welcome)}
+  <img
+    class="banner"
+    src="/pspsps.webp"
+    width="1456"
+    height="464"
+    alt="pspsps — Summon your shortcuts."
+  />
+{:else if mode === 'search'}
+  <img class="banner" src="/night.webp" width="1456" height="152" alt="" />
+{/if}
 {#if mode === 'search'}
   {#if !data.binding}
     <button class="notice" onclick={() => run(openShortcuts)}>
-      Assign a shortcut to open Jump in the center of the page →
+      Assign a shortcut to open pspsps in the center of the page →
     </button>
   {/if}
   <Palette

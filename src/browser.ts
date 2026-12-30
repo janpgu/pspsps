@@ -12,7 +12,7 @@ export const detached = !embedded && location.search === '?window';
 let sourceWindow: number | undefined;
 
 export function dismiss() {
-  if (embedded) window.parent.postMessage('jump:close', '*');
+  if (embedded) window.parent.postMessage('pspsps:close', '*');
   else window.close();
 }
 
@@ -20,7 +20,7 @@ async function sourceTab() {
   if (!embedded && !detached)
     return (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
   const id = await chrome.runtime.sendMessage({
-    type: detached ? 'jump:window' : 'jump:open',
+    type: detached ? 'pspsps:window' : 'pspsps:open',
     ticket: location.hash.slice(1),
   });
   if (typeof id !== 'number') throw new Error('Unrecognized frame');
@@ -35,7 +35,7 @@ export async function loadPopup() {
     chrome.storage.local.get(null),
     chrome.commands.getAll(),
   ]);
-  if (!response.ok) throw new Error('Jump could not load its destinations.');
+  if (!response.ok) throw new Error('pspsps could not load its destinations.');
   const catalog: Catalog = await response.json();
   const saved = Object.entries(data)
     .filter(([key]) => key.startsWith(prefix))
@@ -54,6 +54,7 @@ export async function loadPopup() {
     tabId: tab?.id,
     prefs,
     incognito,
+    welcome: !incognito && !data.welcomed,
   };
 }
 

@@ -1,32 +1,28 @@
 import { readFileSync } from 'node:fs';
-import { Resvg } from '@resvg/resvg-js';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import { compileCatalog } from './scripts/registry.ts';
 import pkg from './package.json' with { type: 'json' };
-const { version, description } = pkg;
+const { name, version, description } = pkg;
 
 export default defineConfig({
   plugins: [
     svelte({ configFile: false }),
     {
-      name: 'jump-extension',
+      name: 'pspsps-extension',
       apply: 'build',
       buildStart() {
         this.addWatchFile('registry');
         this.emitFile({ type: 'asset', fileName: 'LICENSE', source: readFileSync('LICENSE') });
-        this.addWatchFile('src/icon.svg');
-        const icons: Record<number, string> = {};
-        const svg = readFileSync('src/icon.svg');
-        for (const width of [16, 32, 48, 128]) {
-          const fileName = `icons/${width}.png`;
-          icons[width] = fileName;
-          const icon = new Resvg(svg, { fitTo: { mode: 'width', value: width } });
-          this.emitFile({ type: 'asset', fileName, source: icon.render().asPng() });
-        }
+        const icons = {
+          16: 'icons/16.png',
+          32: 'icons/32.png',
+          48: 'icons/48.png',
+          128: 'icons/128.png',
+        };
         const manifest: chrome.runtime.ManifestV3 = {
           manifest_version: 3,
-          name: 'Jump',
+          name,
           version,
           description,
           icons,
@@ -36,10 +32,11 @@ export default defineConfig({
           web_accessible_resources: [
             { resources: ['index.html'], matches: ['http://*/*', 'https://*/*'] },
           ],
-          action: { default_popup: 'index.html', default_title: 'Jump' },
+          action: { default_popup: 'index.html', default_title: name, default_icon: icons },
           commands: {
+            // Keep the command ID stable so Chrome retains custom bindings on update.
             'open-jump': {
-              description: 'Open Jump in the center of the page',
+              description: 'Open pspsps in the center of the page',
               suggested_key: { default: 'Alt+J', mac: 'MacCtrl+J' },
             },
           },

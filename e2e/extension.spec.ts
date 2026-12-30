@@ -1,6 +1,48 @@
 import { resolve } from 'node:path';
 import { chromium, expect, test } from '@playwright/test';
 
+test('pspsps loads its local artwork and keeps search focused across launches', async () => {
+  const context = await chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    headless: true,
+    args: ['--enable-unsafe-extension-debugging'],
+    ignoreDefaultArgs: ['--disable-extensions'],
+  });
+  try {
+    const cdp = await context.browser()!.newBrowserCDPSession();
+    const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve('dist') });
+    const page = context.pages()[0]!;
+    await page.goto('chrome-extension://' + id + '/index.html');
+    const search = page.getByRole('combobox');
+    const welcome = page.getByAltText('pspsps — Summon your shortcuts.');
+    await expect(search).toBeFocused();
+    await expect(page).toHaveTitle('pspsps');
+    await expect(welcome).toBeVisible();
+    await welcome.evaluate((img: HTMLImageElement) => img.decode());
+    await expect(search).toHaveCSS('font-family', /^Nunito/);
+    expect(
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        return document.fonts.check('500 14px Nunito');
+      }),
+    ).toBe(true);
+    const manifest = await page.evaluate(() => chrome.runtime.getManifest());
+    expect(manifest.name).toBe('pspsps');
+    expect(manifest.commands?.['open-jump']?.suggested_key).toMatchObject({
+      default: 'Alt+J',
+      mac: 'MacCtrl+J',
+    });
+    await page.reload();
+    await expect(search).toBeFocused();
+    await expect(welcome).toHaveCount(0);
+    await page.locator('img.banner').evaluate((img: HTMLImageElement) => img.decode());
+    await page.getByLabel('Saved shortcuts').click();
+    await expect(welcome).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
 test('load, save, resolve and navigate with the packaged extension', async () => {
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
