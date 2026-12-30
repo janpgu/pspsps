@@ -58,6 +58,9 @@
 >
   {#if name === 'search'}
     <circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" />
+  {:else if name === 'explore'}
+    <circle cx="12" cy="12" r="9" />
+    <path d="m16 8-2.6 5.4L8 16l2.6-5.4Z" />
   {:else if name === 'add'}
     <path d="M12 5v14M5 12h14" />
   {:else if name === 'saved'}

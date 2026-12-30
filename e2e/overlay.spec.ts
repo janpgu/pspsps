@@ -80,6 +80,22 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
         requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
       );
     });
+    await expect(palette.getByText('On GitHub')).toBeVisible();
+    await palette.getByRole('button', { name: /See all 10/ }).click();
+    const filter = palette.getByLabel('Filter shortcuts');
+    await expect(filter).toBeFocused();
+    await filter.fill('ci');
+    await filter.press('ArrowDown');
+    const actions = palette.getByRole('button', { name: /^Actions/ });
+    await expect(actions).toBeFocused();
+    await expect(actions).toContainText('https://github.com/example/project/actions');
+    await palette.getByRole('button', { name: 'Pin Actions' }).click();
+    await expect(palette.getByRole('button', { name: 'Unpin Actions' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(palette.getByRole('combobox')).toBeFocused();
+    await expect(palette.getByText('Pinned', { exact: true }).first()).toBeVisible();
+    await palette.getByRole('combobox').press('Alt+p');
+    await expect(palette.getByRole('button', { name: /^Pin GitHub Actions/ })).toBeVisible();
     const initial = await palette.evaluate(() => {
       const box = document.body.getBoundingClientRect();
       return {

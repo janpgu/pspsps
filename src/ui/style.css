@@ -56,7 +56,7 @@ body {
   flex-direction: column;
   max-height: inherit;
 }
-#app > :not(#results, .saved) {
+#app > :not(#results, .saved, .details) {
   flex: none;
 }
 .banner {
@@ -65,11 +65,7 @@ body {
   height: auto;
   background: #3c2053;
 }
-@media (max-height: 480px) {
-  :is(.overlay, .detached) .banner {
-    display: none;
-  }
-}
+
 button,
 select,
 input,
@@ -418,6 +414,13 @@ form p {
 }
 .actions {
   justify-content: space-between;
+}
+.taught {
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+  background: var(--hover);
+  border-radius: 8px;
 }
 .saved {
   padding-top: 8px;

@@ -1,7 +1,10 @@
 <script lang="ts">
-  import { tick, onMount } from 'svelte';
-  import { dismiss, loadPopup, navigate, openShortcuts } from '../browser';
-  import { readSettings, updateSettings, type Change } from '../storage';
+  import { tick, untrack } from 'svelte';
+  import { dismiss, loadPopup, navigate, openExplore, openShortcuts } from '../browser';
+  import { useLibrary } from './library.svelte';
+  import ServiceView from './ServiceView.svelte';
+  import Midnight from './Midnight.svelte';
+  import type { Result } from '../core/resolve';
   import { marketplaces } from '../core/amazon';
   import type { Service, Shortcut } from '../core/types';
   import { repository } from '../core/urls';
@@ -10,8 +13,14 @@
   import Icon from './Icon.svelte';
 
   let { data }: { data: Awaited<ReturnType<typeof loadPopup>> } = $props();
-  let settings = $derived(data.settings);
-  let { saved, defaultMarket, prefs, unavailable } = $derived(settings);
+  const library = useLibrary(untrack(() => data));
+  const { run, change, togglePin } = library;
+  const busy = $derived(library.busy);
+  const error = $derived(library.error);
+  let service = $state.raw<Service>();
+  let taught = $state('');
+  let blink = $state(false);
+  const { saved, defaultMarket, prefs, unavailable } = $derived(library.settings);
   const apps = $derived(data.catalog.services.filter((service) => service.origin === 'server'));
   let setup = $state.raw<Service>();
   let query = $state('');
@@ -19,69 +28,42 @@
   let from = $state<'search' | 'manage'>('search');
   let draft = $state.raw<Shortcut>();
   let deleting = $state('');
-  let error = $state('');
-  let busy = $state(false);
+
   let learning: HTMLInputElement | undefined = $state();
-  let market: HTMLSelectElement | undefined = $state();
   let backButton = $state<HTMLButtonElement>();
   const project = $derived(data.page && repository(data.page));
 
-  async function run(action: () => Promise<void>) {
-    if (busy) return;
-    busy = true;
-    error = '';
-    try {
-      await action();
-    } catch (cause) {
-      if (market) market.value = defaultMarket;
-      if (learning) learning.checked = prefs.usage !== null;
-      error = cause instanceof Error ? cause.message : 'The operation failed. Try again.';
-    } finally {
-      busy = false;
-    }
-  }
-
-  async function refresh() {
-    settings = readSettings(await chrome.storage.local.get(null), data.incognito);
-  }
-
-  onMount(() => {
-    function changed(changes: Record<string, chrome.storage.StorageChange>) {
-      if (
-        !busy &&
-        Object.keys(changes).some((key) => key !== 'storageVersion' && key !== 'welcomed')
-      ) {
-        void refresh().catch(() => {
-          error = 'Reopen pspsps to refresh your shortcuts.';
-        });
-      }
-    }
-    chrome.storage.local.onChanged.addListener(changed);
-    return () => chrome.storage.local.onChanged.removeListener(changed);
-  });
-
-  async function change(action: Change) {
-    await updateSettings(action);
-    await refresh();
+  function open(result: Result, newTab: boolean) {
+    void run(async () => {
+      await navigate(data.tabId, result, newTab, saved, prefs.usage !== null);
+      dismiss();
+    });
   }
 
   function show(next: 'manage' | 'search') {
     deleting = '';
-    error = '';
+    library.clearError();
+    taught = '';
+    blink = false;
     mode = next;
     if (next === 'manage') void tick().then(() => backButton?.focus());
   }
-  function edit(item?: Shortcut, server?: Service) {
+  function edit(item?: Shortcut, site?: Service) {
     deleting = '';
-    setup = server;
+    setup = site;
     from = mode === 'manage' ? 'manage' : 'search';
     draft = item;
-    error = '';
+    library.clearError();
+    taught = '';
+    blink = false;
     mode = 'edit';
   }
   function back() {
     if (deleting) cancelDelete();
-    else if (mode === 'search') dismiss();
+    else if (mode === 'search' && service) {
+      service = undefined;
+      library.clearError();
+    } else if (mode === 'search') dismiss();
     else show(mode === 'edit' ? from : 'search');
   }
   function keydown(event: KeyboardEvent) {
@@ -98,12 +80,10 @@
   function save(item: Shortcut) {
     void run(async () => {
       await change({ kind: 'save', item });
-      show(setup && item.kind === 'server' ? 'search' : 'manage');
+      show(service || (setup && item.kind === 'server') ? 'search' : 'manage');
+      blink = true;
+      if (!draft && item.kind === 'link') taught = item.name.trim().replace(/\s+/g, ' ');
     });
-  }
-  function togglePin(key: string) {
-    const pinned = !prefs.pins.includes(key);
-    return run(() => change({ kind: 'pin', key, pinned }));
   }
   function cancelDelete() {
     const id = deleting;
@@ -124,18 +104,23 @@
 </script>
 
 <svelte:window onkeydown={keydown} />
-{#if mode === 'manage' || (mode === 'search' && data.welcome)}
-  <img
-    class="banner"
-    src="/pspsps.webp"
-    width="1456"
-    height="464"
-    alt="pspsps — Summon your shortcuts."
+{#if mode === 'manage'}
+  <Midnight full {blink} />
+{/if}
+{#if mode === 'search' && service}
+  <Midnight {blink} />
+  <ServiceView
+    {service}
+    page={data.page}
+    {saved}
+    {defaultMarket}
+    pins={prefs.pins}
+    {togglePin}
+    {open}
+    {back}
+    setup={() => edit(undefined, service)}
   />
 {:else if mode === 'search'}
-  <img class="banner" src="/night.webp" width="1456" height="152" alt="" />
-{/if}
-{#if mode === 'search'}
   {#if !data.binding}
     <button class="notice" onclick={() => run(openShortcuts)}>
       Assign a shortcut to open pspsps in the center of the page →
@@ -150,8 +135,11 @@
     {togglePin}
     bind:query
     setup={(server) => edit(undefined, server)}
-    open={(result, newTab) =>
-      run(() => navigate(data.tabId, result, newTab, saved, prefs.usage !== null))}
+    {open}
+    {blink}
+    welcome={data.welcome}
+    browse={(site) => (service = site)}
+    explore={() => run(openExplore)}
     manage={() => show('manage')}
     add={() => edit()}
   />
@@ -160,13 +148,14 @@
     <button class="icon" bind:this={backButton} aria-label="Back" onclick={back}>
       <Icon name="back" />
     </button>
-    <h1>{mode === 'manage' ? 'Saved shortcuts' : draft ? 'Edit shortcut' : 'Save a shortcut'}</h1>
+    <h1>{mode === 'manage' ? 'Saved shortcuts' : draft ? 'Edit shortcut' : 'Teach pspsps'}</h1>
     {#if mode === 'manage'}<button class="primary" onclick={() => edit()}>Add shortcut</button>{/if}
   </header>
   {#if mode === 'edit'}
-    <Editor {apps} {setup} {draft} {project} page={data.page} {save} {busy} />
+    <Editor title={data.title} {apps} {setup} {draft} {project} page={data.page} {save} {busy} />
   {:else}
     <section class="saved" aria-label="Saved shortcuts">
+      {#if taught}<p class="taught" role="status">Try typing “{taught}” from any tab.</p>{/if}
       {#if unavailable}
         <p class="warning" role="status">
           {unavailable}
@@ -203,12 +192,18 @@
     <label class="market">
       Amazon default
       <select
-        bind:this={market}
         value={defaultMarket}
         disabled={busy}
         onchange={(e) => {
-          const code = e.currentTarget.value;
-          void run(() => change({ kind: 'market', code }));
+          const select = e.currentTarget;
+          const code = select.value;
+          void run(async () => {
+            try {
+              await change({ kind: 'market', code });
+            } finally {
+              select.value = library.settings.defaultMarket;
+            }
+          });
         }}
       >
         <option value="">Ask each time</option>
@@ -227,7 +222,13 @@
             disabled={busy}
             onchange={(event) => {
               const enabled = event.currentTarget.checked;
-              void run(() => change({ kind: 'learn', enabled }));
+              void run(async () => {
+                try {
+                  await change({ kind: 'learn', enabled });
+                } finally {
+                  if (learning) learning.checked = library.settings.prefs.usage !== null;
+                }
+              });
             }}
           />
           Suggest frequent pages
