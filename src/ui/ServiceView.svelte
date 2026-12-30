@@ -212,13 +212,14 @@
   }
   label input {
     flex: 1;
-    outline: none;
+    outline-offset: 3px;
     color: var(--ink);
   }
   select {
     width: 48%;
   }
   .destinations {
+    min-height: 80px;
     overflow-y: auto;
     padding: 0 8px;
     max-height: 420px;

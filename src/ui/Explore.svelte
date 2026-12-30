@@ -378,7 +378,7 @@
     flex: 1;
     font-size: 17px;
     color: var(--ink);
-    outline: none;
+    outline-offset: 3px;
   }
   nav {
     display: flex;
