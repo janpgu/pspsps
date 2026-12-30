@@ -58,10 +58,13 @@ export function createSearch(
   const index = candidates.map((item) => ({ item, ...indexTerms(item.terms) }));
   const market = currentMarket(page) ?? marketplaces.find((store) => store.code === defaultMarket);
   const here = page?.href.replace(/\/$/, '');
+  const site = candidates.find((item) => item.homepage && item.contextual);
+  const context = catalog.services.find((service) => service.name === site?.service);
   const suggested = suggestions(candidates, market, here, prefs);
   return (input: string) => {
     if (!input.trim())
       return {
+        context,
         results: suggested,
         ambiguous: false,
         alreadyHere: false,
@@ -123,6 +126,7 @@ export function createSearch(
     }
     const server = !results.length && !alreadyHere ? setupMatch?.service : undefined;
     return {
+      context: undefined,
       results,
       ambiguous: ambiguous || (alreadyHere && results.length > 0),
       alreadyHere,

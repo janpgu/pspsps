@@ -7,6 +7,7 @@
     apps,
     setup,
     page,
+    title,
     project,
     save,
     busy,
@@ -15,6 +16,7 @@
     apps: Service[];
     setup?: Service;
     page?: URL;
+    title?: string;
     project?: string;
     save: (item: Shortcut) => void;
     busy: boolean;
@@ -41,6 +43,13 @@
         : type === 'link' && page?.protocol === 'https:'
           ? page.href
           : '';
+    if (type === 'link' && url && title) {
+      name = title
+        .trim()
+        .replace(/\s+/g, ' ')
+        .slice(0, 80)
+        .replace(/[\uD800-\uDBFF]$/, '');
+    }
     if (type === 'server') selectApp(setup?.id ?? '');
     nameInput.focus();
     nameInput.select();
@@ -50,7 +59,7 @@
       ({ kind, name, url } = draft);
       if (draft.kind === 'server') service = draft.service;
       nameInput.focus();
-    } else choose(setup ? 'server' : 'link');
+    } else choose(setup?.id === 'github' ? 'project' : setup ? 'server' : 'link');
   });
   function submit(e: SubmitEvent) {
     e.preventDefault();
@@ -61,7 +70,7 @@
 </script>
 
 <form onsubmit={submit}>
-  {#if !draft}
+  {#if !draft && !setup}
     <div class="switch" role="group" aria-label="Shortcut type">
       <button type="button" aria-pressed={kind === 'link'} onclick={() => choose('link')}>
         Page
@@ -77,7 +86,12 @@
   {#if kind === 'server'}
     <label>
       App
-      <select required value={service} onchange={(event) => selectApp(event.currentTarget.value)}>
+      <select
+        required
+        disabled={!!setup}
+        value={service}
+        onchange={(event) => selectApp(event.currentTarget.value)}
+      >
         <option value="" disabled>Choose an app</option>
         {#each apps as app (app.id)}
           <option value={app.id}>{app.name}</option>

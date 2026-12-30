@@ -1,0 +1,117 @@
+import { expect, it } from 'vitest';
+import { compileCatalog } from '../scripts/registry';
+import { categories, inCategory, popular, serviceDetails, shortcuts } from '../src/core/explore';
+import { createSearch } from '../src/core/search';
+import { isServerId, type Shortcut } from '../src/core/types';
+
+const catalog = compileCatalog();
+const service = (id: string) => catalog.services.find((site) => site.id === id)!;
+const saved: Shortcut[] = [
+  { id: 'project', kind: 'project', name: 'work', url: 'https://github.com/acme/project' },
+];
+for (const site of catalog.services) {
+  if (isServerId(site.id))
+    saved.push({
+      kind: 'server',
+      service: site.id,
+      name: site.name,
+      id: site.id,
+      url: 'https://home.example/' + site.id + '/',
+    });
+}
+
+it('lists every service once across categories and gives popular cards valid targets', () => {
+  const groups = Object.keys(categories) as (keyof typeof categories)[];
+  for (const site of catalog.services)
+    expect(
+      groups.filter((group) => inCategory(site, group)),
+      site.id,
+    ).toHaveLength(1);
+  expect(new Set(popular).size).toBe(popular.length);
+  for (const id of popular) expect(service(id)).toBeDefined();
+});
+
+it('matches service names and shortcut aliases before setup', () => {
+  expect(shortcuts(service('youtube'), 'YT subs').map((d) => d.id)).toEqual([
+    'subscriptions',
+    'memberships',
+  ]);
+  expect(shortcuts(service('sabnzbd'), 'sab his').map((d) => d.id)).toEqual(['history']);
+  expect(shortcuts(service('spotify'), 'cancel').map((d) => d.id)).toEqual(['plan']);
+  expect(shortcuts(service('spotify'), 'yt')).toHaveLength(0);
+});
+
+it('teaches phrases the palette resolves to the same addresses and pin keys', () => {
+  const search = createSearch(catalog, undefined, saved, 'de');
+  for (const site of catalog.services) {
+    const details = serviceDetails(site, saved, 'de');
+    for (const { command, result } of details.rows) {
+      expect(result, command).toBeDefined();
+      const match = search(command);
+      expect.soft(match.ambiguous, command).toBe(false);
+      expect.soft(match.results[0]?.key, command).toBe(result!.key);
+      expect.soft(match.results[0]?.url, command).toBe(result!.url);
+    }
+  }
+});
+
+it('keeps global GitHub shortcuts available without inventing a repository', () => {
+  const github = service('github');
+  const empty = serviceDetails(github, [], '');
+  expect(empty.setup).toBe(true);
+  expect(empty.rows[0]?.result).toBeUndefined();
+  expect(empty.rows.find((row) => row.destination.id === 'notifications')?.result?.url).toBe(
+    'https://github.com/notifications',
+  );
+  const current = serviceDetails(github, saved, '', new URL('https://github.com/org/local/issues'));
+  expect(current.rows[0]).toMatchObject({
+    command: 'ci',
+    result: { key: 'github:actions', url: 'https://github.com/org/local/actions' },
+  });
+  expect(serviceDetails(github, saved, '').rows[0]?.command).toBe('work ci');
+});
+
+it('requires a choice for multiple servers and confines the inline view to the current instance by default', () => {
+  const instances: Shortcut[] = [
+    ...saved,
+    {
+      id: 'other',
+      kind: 'server',
+      service: 'sonarr',
+      name: 'other',
+      url: 'http://nas.example:8989/tv/',
+    },
+  ];
+  const sonarr = service('sonarr');
+  const pending = serviceDetails(sonarr, instances, '');
+  expect(pending.options).toHaveLength(2);
+  expect(pending.rows.every((row) => !row.result)).toBe(true);
+  const local = serviceDetails(
+    sonarr,
+    instances,
+    '',
+    new URL('http://nas.example:8989/tv/calendar'),
+  );
+  expect(local.selected).toBe('other');
+  expect(local.rows.find((row) => row.destination.id === 'queue')?.result).toMatchObject({
+    key: 'saved:other:sonarr:queue',
+    url: 'http://nas.example:8989/tv/activity/queue',
+  });
+  const chosen = serviceDetails(sonarr, instances, '', undefined, 'other');
+  expect(chosen.rows.map((row) => row.result?.url)).toEqual(
+    local.rows.map((row) => row.result?.url),
+  );
+  expect(chosen.rows.find((row) => row.destination.id === 'queue')?.command).toBe('other queue');
+  expect(serviceDetails(sonarr, [], '').setup).toBe(true);
+});
+
+it('keeps store selection explicit, using current site before default', () => {
+  const amazon = service('amazon');
+  expect(serviceDetails(amazon, [], '').rows[0]?.result).toBeUndefined();
+  const here = new URL('https://amazon.it/');
+  expect(serviceDetails(amazon, [], 'de', here).rows[0]?.result?.key).toBe('amazon:orders:it');
+  expect(serviceDetails(amazon, [], 'de', here, 'uk').rows[0]?.result?.key).toBe(
+    'amazon:orders:uk',
+  );
+  expect(serviceDetails(amazon, [], 'de').rows[0]?.result?.key).toBe('amazon:orders:de');
+});

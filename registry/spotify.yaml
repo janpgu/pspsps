@@ -2,11 +2,6 @@ id: spotify
 name: Spotify
 origin: https://www.spotify.com
 destinations:
-  - id: recover
-    name: Recover playlists
-    path: /account/recover-playlists/
-    aliases:
-      [restore playlist, restore playlists, deleted playlists, undelete playlist, playlist recovery]
   - id: plan
     name: Manage Premium
     path: /account/subscription/manage/
@@ -38,3 +33,8 @@ destinations:
     name: Edit profile
     path: /account/profile/
     aliases: [profile, email]
+  - id: recover
+    name: Recover playlists
+    path: /account/recover-playlists/
+    aliases:
+      [restore playlist, restore playlists, deleted playlists, undelete playlist, playlist recovery]
