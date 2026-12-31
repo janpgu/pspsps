@@ -26,3 +26,7 @@ destinations:
     path: /billing
     origin: https://app.docker.com
     aliases: [cancel, subscription]
+  - id: new-repository
+    name: New repository
+    path: /repository/create
+    aliases: [new repo, create repo]

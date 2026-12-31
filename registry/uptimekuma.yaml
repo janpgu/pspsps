@@ -25,3 +25,15 @@ destinations:
     name: General settings
     path: /settings/general
     aliases: [settings]
+  - id: new-monitor
+    name: Add monitor
+    path: /add
+    aliases: [new monitor, create monitor]
+  - id: new-status-page
+    name: New status page
+    path: /add-status-page
+    aliases: [add status page]
+  - id: new-maintenance
+    name: Schedule maintenance
+    path: /add-maintenance
+    aliases: [add maintenance, new maintenance]

@@ -31,3 +31,11 @@ destinations:
     path: /services
     origin: https://account.microsoft.com
     aliases: [cancel, microsoft 365, billing]
+  - id: compose
+    name: Compose email
+    path: /mail/0/deeplink/compose
+    aliases: [compose, new mail, new email, new message]
+  - id: new-event
+    name: New event
+    path: /calendar/0/deeplink/compose
+    aliases: [create event, new meeting]

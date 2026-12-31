@@ -27,3 +27,7 @@ destinations:
     path: /
     origin: https://cart.ebay.com
     aliases: [basket]
+  - id: new-listing
+    name: List an item
+    path: /sl/sell
+    aliases: [new listing, sell, sell item]

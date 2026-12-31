@@ -33,3 +33,33 @@ destinations:
     name: Import dashboard
     path: /dashboard/import
     aliases: [import]
+  - id: new-dashboard
+    name: New dashboard
+    path: /dashboard/new
+    aliases: [create dashboard, add dashboard]
+    hint: Editor
+  - id: new-alert
+    name: New alert rule
+    path: /alerting/new
+    aliases: [new alert, create alert]
+    hint: Editor
+  - id: new-data-source
+    name: Add data source
+    path: /connections/datasources/new
+    aliases: [new data source, add datasource]
+    hint: Admin
+  - id: new-user
+    name: Add user
+    path: /admin/users/create
+    aliases: [new user, create user]
+    hint: Server admin
+  - id: new-team
+    name: New team
+    path: /org/teams/new
+    aliases: [create team]
+    hint: Admin
+  - id: new-service-account
+    name: New service account
+    path: /org/serviceaccounts/create
+    aliases: [create service account]
+    hint: Admin

@@ -23,6 +23,7 @@ Find the service in `registry/`. For example, this entry in `registry/github.yam
 - Keep IDs stable. Pins and usage scores refer to them.
 - Keep service names and aliases unique across services. Within a service, each search phrase should identify one destination. Case, spaces and punctuation are normalized.
 - Use the shortest direct path that works in a fresh tab. Omit tracking parameters, private hostnames, tokens and account identifiers. Link to a management page for account changes.
+- For tasks, link to the form where the user reviews and submits the change. If a link opens a new blank file immediately, set `createsOnOpen: true` and add a `hint` explaining what gets created. Partial searches then require an explicit selection.
 - Use `context: repository` for GitHub repository pages, `context: profile` with `/{username}` for the saved GitHub profile, or `context: mailbox` with `/mail/u/{account}/` for Gmail. Fixed links need no context.
 - Keep Chrome’s internal addresses in `src/core/chrome.ts`. Register public HTTPS origins in `scripts/registry.ts`. For a self-hosted app, use `origin: server` and add its ID to `serverIds` in `src/core/types.ts`. Users supply the base URL.
 - Assign each public service to a category in `src/core/explore.ts`. Add its icon in `src/ui/Icon.svelte`. Use a service prefix for commands that could otherwise overlap with common searches.

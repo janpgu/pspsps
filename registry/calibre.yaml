@@ -45,3 +45,12 @@ destinations:
     name: Ratings
     path: /ratings
     aliases: [stars]
+  - id: new-user
+    name: Add user
+    path: /admin/user/new
+    aliases: [new user, create user]
+    hint: Admin
+  - id: new-shelf
+    name: New shelf
+    path: /shelf/create
+    aliases: [create shelf, add shelf]

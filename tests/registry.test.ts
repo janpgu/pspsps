@@ -56,6 +56,28 @@ it('allows profile substitution only in a GitHub username path', () => {
   ).toThrow('profile');
 });
 
+it('keeps repository paths on GitHub even with a separate host for gists', () => {
+  const action = { ...github.destinations[0], origin: 'https://gist.github.com' };
+  expect(() => validateService({ ...github, destinations: [action] })).toThrow('repository');
+});
+
+it('rejects prefilled recipients on the Gmail compose link', () => {
+  const gmail = compileCatalog().services.find((s) => s.id === 'gmail')!;
+  const compose = gmail.destinations.find((d) => d.id === 'compose')!;
+  const path = compose.path + '&to=someone@example.org';
+  expect(() => validateService({ ...gmail, destinations: [{ ...compose, path }] })).toThrow(
+    'Unsafe',
+  );
+});
+
+it('requires a visible explanation for links that create files on opening', () => {
+  const drive = compileCatalog().services.find((s) => s.id === 'drive')!;
+  const doc = drive.destinations.find((d) => d.id === 'new-document')!;
+  expect(() => validateService({ ...drive, destinations: [{ ...doc, hint: undefined }] })).toThrow(
+    'Describe',
+  );
+});
+
 it('rejects duplicate paths and ambiguous names after punctuation and case folding', () => {
   const first = github.destinations[0]!;
   const second = github.destinations[1]!;

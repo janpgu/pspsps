@@ -39,3 +39,23 @@ destinations:
     path: /
     origin: https://customers.gitlab.com
     aliases: [billing, cancel]
+  - id: new-project
+    name: New project
+    path: /projects/new
+    aliases: [new repo, create project]
+  - id: new-group
+    name: New group
+    path: /groups/new
+    aliases: [create group]
+  - id: new-snippet
+    name: New snippet
+    path: /-/snippets/new
+    aliases: [create snippet]
+  - id: new-token
+    name: New fine-grained access token
+    path: /-/user_settings/personal_access_tokens/granular/new
+    aliases: [new token, new pat, create token]
+  - id: new-legacy-token
+    name: New legacy access token
+    path: /-/user_settings/personal_access_tokens/legacy/new
+    aliases: [new legacy token, new legacy pat]

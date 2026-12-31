@@ -23,3 +23,7 @@ destinations:
     path: /
     origin: https://accountscenter.instagram.com
     aliases: [privacy, security, meta verified, cancel, subscriptions]
+  - id: new-message
+    name: New message
+    path: /direct/new/
+    aliases: [new dm, compose, send message]

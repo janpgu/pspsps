@@ -34,3 +34,15 @@ destinations:
     origin: https://accountscenter.facebook.com
     aliases: [cancel, meta verified, subscriptions]
     hint: Meta Verified
+  - id: new-group
+    name: New group
+    path: /groups/create/
+    aliases: [create group]
+  - id: new-event
+    name: New event
+    path: /events/create/
+    aliases: [create event]
+  - id: new-page
+    name: New page
+    path: /pages/create/
+    aliases: [create page]

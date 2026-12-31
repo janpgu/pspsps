@@ -67,3 +67,8 @@ destinations:
     path: '/mail/u/{account}/#settings/general'
     aliases: [signature, vacation responder]
     context: mailbox
+  - id: compose
+    name: Compose email
+    path: '/mail/u/{account}/#inbox?compose=new'
+    aliases: [compose, new mail, new email, new message]
+    context: mailbox

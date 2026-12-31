@@ -95,6 +95,9 @@ describe('ranking', () => {
       expect(gmail('gmail rules').results[0]?.url).toBe(
         'https://mail.google.com/mail/u/' + slot + '/#settings/filters',
       );
+      expect(gmail('gmail compose').results[0]?.url).toBe(
+        'https://mail.google.com/mail/u/' + slot + '/#inbox?compose=new',
+      );
     }
   });
   it('resolves a saved project before the current repository', () => {
@@ -107,11 +110,13 @@ describe('ranking', () => {
   });
   it('requests a project outside a repository', () => {
     const outside = createSearch(catalog, undefined, []);
+    expect(outside('new pr')).toMatchObject({ missingProject: true, results: [] });
     expect(outside('releases')).toMatchObject({ missingProject: true, results: [] });
     expect(outside('release calendar').results[0]?.key).toBe('crunchyroll:release-calendar');
     const saved = createSearch(catalog, undefined, [kronk]);
     expect(saved('releases').ambiguous).toBe(true);
     expect(saved('kronk releases').ambiguous).toBe(false);
+    expect(saved('kronk new release').results[0]?.url).toBe(repo + '/releases/new');
   });
   it('requires a choice for projects sharing an alias', () => {
     const duplicate = { ...kronk, id: 'b', url: 'https://github.com/fork/kronk' };
@@ -132,6 +137,75 @@ describe('ranking', () => {
     const matches = createSearch(catalog, undefined, [link])('gmail rules');
     expect(matches.results).toHaveLength(2);
     expect(matches.ambiguous).toBe(true);
+  });
+});
+
+describe('task shortcuts', () => {
+  it.each(['new meeting', 'upload', 'new project', 'new token'])(
+    'asks which service to use for %s',
+    (query) => {
+      const match = createSearch(catalog, undefined, [])(query);
+      expect(match.ambiguous).toBe(true);
+      expect(new Set(match.results.map((row) => row.service)).size).toBeGreaterThan(1);
+    },
+  );
+
+  it.each([
+    ['gh new token', 'https://github.com/settings/personal-access-tokens/new'],
+    ['gh new classic token', 'https://github.com/settings/tokens/new'],
+    ['gh new repo', 'https://github.com/new'],
+    ['gh add ssh', 'https://github.com/settings/ssh/new'],
+    ['gh new gist', 'https://gist.github.com/'],
+    ['gh new oauth app', 'https://github.com/settings/applications/new'],
+    ['gl new project', 'https://gitlab.com/projects/new'],
+    ['gl new token', 'https://gitlab.com/-/user_settings/personal_access_tokens/granular/new'],
+    ['docker new repo', 'https://hub.docker.com/repository/create'],
+    ['gcal new event', 'https://calendar.google.com/calendar/r/eventedit'],
+    ['outlook compose', 'https://outlook.live.com/mail/0/deeplink/compose'],
+    ['slack new workspace', 'https://slack.com/get-started#/createnew'],
+    ['chatgpt new chat', 'https://chatgpt.com/'],
+    ['claude new chat', 'https://claude.ai/new'],
+    ['teams schedule meeting', 'https://teams.microsoft.com/l/meeting/new'],
+    ['do new droplet', 'https://cloud.digitalocean.com/droplets/new'],
+    ['linode new server', 'https://cloud.linode.com/linodes/create'],
+    ['vultr deploy', 'https://my.vultr.com/deploy/'],
+    ['aws new bucket', 'https://s3.console.aws.amazon.com/s3/bucket/create'],
+    ['azure new vm', 'https://portal.azure.com/#create/Microsoft.VirtualMachine'],
+    ['gcp new project', 'https://console.cloud.google.com/projectcreate'],
+    ['proxmox new ticket', 'https://shop.proxmox.com/submitticket.php'],
+    ['vercel new project', 'https://vercel.com/new'],
+    ['yt upload', 'https://www.youtube.com/upload'],
+    ['tiktok upload video', 'https://www.tiktok.com/tiktokstudio/upload'],
+    ['ig new dm', 'https://www.instagram.com/direct/new/'],
+    ['linkedin compose', 'https://www.linkedin.com/messaging/compose/'],
+    ['reddit new post', 'https://www.reddit.com/submit/'],
+    ['twitter new post', 'https://x.com/compose/post'],
+    ['bsky compose', 'https://bsky.app/intent/compose'],
+    ['facebook new group', 'https://www.facebook.com/groups/create/'],
+    ['ebay sell', 'https://www.ebay.com/sl/sell'],
+    ['dropbox transfer', 'https://www.dropbox.com/transfer'],
+  ])('opens %s without prefilled account details', (query, url) => {
+    const match = search(query);
+    expect(match.ambiguous).toBe(false);
+    expect(match.results[0]?.url).toBe(url);
+  });
+
+  it.each([
+    ['docs new', 'https://docs.google.com/document/create'],
+    ['sheets new', 'https://docs.google.com/spreadsheets/create'],
+    ['slides new', 'https://docs.google.com/presentation/create'],
+    ['forms new', 'https://docs.google.com/forms/create'],
+    ['drawings new', 'https://docs.google.com/drawings/create'],
+    ['figma new', 'https://www.figma.com/new'],
+    ['figjam new', 'https://www.figma.com/jam'],
+    ['notion new', 'https://www.notion.so/new'],
+  ])('requires an explicit choice until the full command %s is typed', (query, url) => {
+    const partial = search(query.slice(0, -1));
+    expect(partial.ambiguous).toBe(true);
+    expect(partial.results.some((item) => item.url === url)).toBe(true);
+    const full = search(query);
+    expect(full.ambiguous).toBe(false);
+    expect(full.results[0]).toMatchObject({ url, detail: expect.stringContaining('Creates') });
   });
 });
 
@@ -328,6 +402,10 @@ describe('private servers', () => {
     ['proxmox', 'proxmox backups', '#v1:0:18:4:::::::21'],
     ['portainer', 'portainer environments', '#!/endpoints'],
     ['calibre', 'calibre web authors', 'author'],
+    ['grafana', 'grafana new dashboard', 'dashboard/new'],
+    ['uptimekuma', 'kuma add monitor', 'add'],
+    ['immich', 'immich add user', 'admin/users/new'],
+    ['lidarr', 'lidarr new artist', 'add/search'],
   ];
   const saved: Shortcut[] = examples.map(([service]) => ({
     id: service,
@@ -337,6 +415,20 @@ describe('private servers', () => {
     url: 'http://nas:8080/' + service + '/',
   }));
   const configured = createSearch(catalog, undefined, saved);
+  it.each([
+    ['ha new automation', 'homeassistant/config/automation/edit/new'],
+    ['jellyfin add user', 'jellyfin/web/index.html#/dashboard/users/add'],
+    ['portainer new token', 'portainer/#!/account/tokens/new'],
+    ['calibre add shelf', 'calibre/shelf/create'],
+    ['sonarr import', 'sonarr/add/import'],
+    ['radarr import', 'radarr/add/import'],
+    ['prowlarr add notification', 'prowlarr/settings/connect'],
+    ['sab add feed', 'sabnzbd/config/rss/'],
+  ])('uses the saved server for %s', (query, path) => {
+    const matches = configured(query);
+    expect(matches.ambiguous).toBe(false);
+    expect(matches.results[0]?.url).toBe('http://nas:8080/' + path);
+  });
   it.each(examples)('offers setup and preserves the %s prefix', (id, query, path) => {
     expect(search(query).server?.id).toBe(id);
     const matches = configured(query);
@@ -463,6 +555,12 @@ describe('expanded registry', () => {
     ['wiki', 'wiki'],
     ['pages', 'settings/pages'],
     ['tags', 'tags'],
+    ['new issue', 'issues/new'],
+    ['new pr', 'compare'],
+    ['new release', 'releases/new'],
+    ['add secret', 'settings/secrets/actions/new'],
+    ['new deploy key', 'settings/keys/new'],
+    ['add webhook', 'settings/hooks/new'],
   ])('scopes %s to the current or explicitly named repository', (query, path) => {
     const current = search(query);
     expect(current.ambiguous).toBe(false);

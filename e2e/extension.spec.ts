@@ -89,6 +89,14 @@ test('load, save, resolve and navigate with the packaged extension', async () =>
     ]);
     await search.fill('releases');
     await expect(helper.getByText('Which GitHub repository?')).toBeVisible();
+    await search.fill('sheets');
+    await expect(helper.getByRole('option', { selected: true })).toHaveCount(0);
+    await search.press('Enter');
+    await expect(search).toHaveValue('sheets');
+    await search.fill('sheets new');
+    await expect(helper.getByRole('option', { selected: true })).toContainText(
+      'Creates a blank file',
+    );
 
     // Chromium exposes action popups as extension views rather than ordinary tabs.
     async function popup() {
@@ -133,14 +141,23 @@ test('load, save, resolve and navigate with the packaged extension', async () =>
     expect(await second.evaluate((doc) => doc.body.innerText)).toContain(
       '/mail/u/2/#settings/filters',
     );
-    await second.evaluate((doc) => {
-      const field = doc.querySelector('input')!;
-      field.value = 'kronk releases';
-      field.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    expect(
-      await second.evaluate((doc) => doc.querySelector('[aria-selected=true]')?.textContent),
-    ).toContain(repo + '/releases');
+    for (const [command, url] of [
+      ['gmail compose', 'https://mail.google.com/mail/u/2/#inbox?compose=new'],
+      ['gh new token', 'https://github.com/settings/personal-access-tokens/new'],
+      ['kronk new release', repo + '/releases/new'],
+      ['kronk releases', repo + '/releases'],
+    ] as const) {
+      await second.evaluate((doc, query) => {
+        const field = doc.querySelector('input')!;
+        field.value = query;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      }, command);
+      expect(
+        await second.evaluate(
+          (doc) => doc.querySelector('[aria-selected=true] .address')?.textContent,
+        ),
+      ).toBe(url);
+    }
     expect(requests).toEqual([repo + '/pull/42', 'https://mail.google.com/mail/u/2/']);
     await second.evaluate((doc) =>
       doc

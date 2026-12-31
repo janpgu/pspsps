@@ -38,3 +38,12 @@ destinations:
     origin: https://docs.aws.amazon.com
     aliases: [cancel, marketplace cancel]
     hint: Instructions
+  - id: new-bucket
+    name: Create S3 bucket
+    path: /s3/bucket/create
+    origin: https://s3.console.aws.amazon.com
+    aliases: [new bucket, new s3 bucket, create bucket]
+  - id: launch-instance
+    name: Launch EC2 instance
+    path: '/ec2/home#LaunchInstances:'
+    aliases: [new instance, new ec2, launch instance]

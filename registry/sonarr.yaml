@@ -9,7 +9,7 @@ destinations:
   - id: add
     name: Add series
     path: /add/new
-    aliases: [add, search]
+    aliases: [add, search, new series, add show, new show]
   - id: queue
     name: Queue
     path: /activity/queue
@@ -64,3 +64,7 @@ destinations:
     name: Blocklist
     path: /activity/blocklist
     aliases: [blocked]
+  - id: import
+    name: Import series
+    path: /add/import
+    aliases: [import, library import, import shows]

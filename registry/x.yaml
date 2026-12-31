@@ -54,3 +54,7 @@ destinations:
     name: Blocked accounts
     path: /settings/blocked/all
     aliases: [blocked]
+  - id: new-post
+    name: New post
+    path: /compose/post
+    aliases: [compose, new tweet, tweet, create post]

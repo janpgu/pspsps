@@ -75,3 +75,7 @@ destinations:
     name: Privacy settings
     path: /account_privacy
     aliases: [privacy]
+  - id: upload
+    name: Upload video
+    path: /upload
+    aliases: [upload, new video]

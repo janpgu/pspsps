@@ -37,3 +37,7 @@ destinations:
     origin: https://help.openai.com
     aliases: [cancel, cancel plus, billing, subscription, unsubscribe]
     hint: Instructions
+  - id: new-chat
+    name: New chat
+    path: /
+    aliases: [new conversation, start chat]

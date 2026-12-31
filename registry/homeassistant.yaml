@@ -70,3 +70,18 @@ destinations:
   - id: profile
     name: Profile
     path: /profile/general
+  - id: new-automation
+    name: New automation
+    path: /config/automation/edit/new
+    aliases: [create automation, add automation]
+    hint: Admin
+  - id: new-script
+    name: New script
+    path: /config/script/edit/new
+    aliases: [create script, add script]
+    hint: Admin
+  - id: new-scene
+    name: New scene
+    path: /config/scene/edit/new
+    aliases: [create scene, add scene]
+    hint: Admin

@@ -24,3 +24,7 @@ destinations:
     name: Moderation
     path: /moderation
     aliases: [blocked]
+  - id: new-post
+    name: New post
+    path: /intent/compose
+    aliases: [compose, create post]

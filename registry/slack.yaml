@@ -23,3 +23,7 @@ destinations:
     path: /admin/billing
     aliases: [cancel, subscription]
     hint: Workspace owner
+  - id: new-workspace
+    name: New workspace
+    path: '/get-started#/createnew'
+    aliases: [create workspace]

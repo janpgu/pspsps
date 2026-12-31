@@ -7,6 +7,7 @@ export interface Destination {
   path: string;
   context?: 'repository' | 'mailbox' | 'profile';
   hint?: string;
+  createsOnOpen?: boolean;
   origin?: string;
 }
 

@@ -41,7 +41,8 @@ destinations:
     aliases: [backup]
   - id: notifications
     name: Notifications
-    path: /settings/notifications
+    path: /settings/connect
+    aliases: [connect, add notification]
   - id: general-settings
     name: General settings
     path: /settings/general

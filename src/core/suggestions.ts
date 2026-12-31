@@ -65,6 +65,8 @@ export function suggestions(
   const pinned = new Set(pins);
   const items = candidates
     .flatMap((item) => {
+      // Only suggest immediate file creation when the user has pinned it.
+      if (item.destination?.createsOnOpen && !pinned.has(item.key)) return [];
       if (!item.amazon) return [item];
       // An explicit pin keeps the chosen store, even when there is no default.
       return marketplaces

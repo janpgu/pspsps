@@ -1,5 +1,8 @@
 import { resolve } from 'node:path';
 import { chromium, expect, test, type Frame } from '@playwright/test';
+import { compileCatalog } from '../scripts/registry';
+
+const github = compileCatalog().services.find((site) => site.id === 'github')!;
 
 test('the shortcut centers pspsps without exposing searches to the page', async () => {
   const context = await chromium.launchPersistentContext('', {
@@ -81,7 +84,7 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
       );
     });
     await expect(palette.getByText('On GitHub')).toBeVisible();
-    await palette.getByRole('button', { name: /See all 35/ }).click();
+    await palette.getByRole('button', { name: 'See all ' + github.destinations.length }).click();
     const filter = palette.getByLabel('Filter shortcuts');
     await expect(filter).toBeFocused();
     await filter.fill('ci');

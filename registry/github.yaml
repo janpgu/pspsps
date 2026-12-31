@@ -173,3 +173,96 @@ destinations:
     path: '/{owner}/{repo}/settings/keys'
     context: repository
     hint: Admin
+  - id: new-token
+    name: New fine-grained personal access token
+    path: /settings/personal-access-tokens/new
+    aliases:
+      [new token, create token, new pat, create personal access token, new fine grained token]
+  - id: new-classic-token
+    name: New classic token
+    path: /settings/tokens/new
+    aliases: [new classic pat, create classic token]
+  - id: new-ssh-key
+    name: Add SSH key
+    path: /settings/ssh/new
+    aliases: [add ssh, new ssh, new ssh key]
+  - id: new-gpg-key
+    name: Add GPG key
+    path: /settings/gpg/new
+    aliases: [add gpg, new gpg key]
+  - id: new-repository
+    name: New repository
+    path: /new
+    aliases: [new repo, create repo, create repository]
+  - id: import-repository
+    name: Import repository
+    path: /new/import
+    aliases: [import repo]
+  - id: new-gist
+    name: New gist
+    path: /
+    origin: https://gist.github.com
+    aliases: [create gist]
+  - id: new-organization
+    name: New organization
+    path: /organizations/plan
+    aliases: [new org, create organization]
+    hint: Choose a plan
+  - id: new-codespace
+    name: New codespace
+    path: /codespaces/new
+    aliases: [create codespace]
+  - id: new-app
+    name: New GitHub App
+    path: /settings/apps/new
+    aliases: [new app, register app]
+  - id: new-oauth-app
+    name: New OAuth app
+    path: /settings/applications/new
+    aliases: [new oauth, register oauth app]
+  - id: new-issue
+    name: New issue
+    path: '/{owner}/{repo}/issues/new'
+    aliases: [create issue, open issue, report bug]
+    context: repository
+  - id: new-release
+    name: New release
+    path: '/{owner}/{repo}/releases/new'
+    aliases: [create release, draft release]
+    context: repository
+    hint: Write access
+  - id: compare
+    name: Compare branches
+    path: '/{owner}/{repo}/compare'
+    aliases: [compare, new pr, new pull request, create pull request]
+    context: repository
+  - id: new-milestone
+    name: New milestone
+    path: '/{owner}/{repo}/milestones/new'
+    aliases: [create milestone]
+    context: repository
+    hint: Write access
+  - id: new-discussion
+    name: New discussion
+    path: '/{owner}/{repo}/discussions/new'
+    aliases: [start discussion]
+    context: repository
+    hint: When enabled
+  - id: new-secret
+    name: Add repository secret
+    path: '/{owner}/{repo}/settings/secrets/actions/new'
+    aliases: [add secret, new secret, new repository secret]
+    context: repository
+    hint: Admin
+  - id: new-webhook
+    name: Add webhook
+    path: '/{owner}/{repo}/settings/hooks/new'
+    aliases: [new webhook, add hook]
+    context: repository
+    hint: Admin
+  - id: new-deploy-key
+    name: Add deploy key
+    path: '/{owner}/{repo}/settings/keys/new'
+    aliases: [new deploy key]
+    context: repository
+    hint: Admin

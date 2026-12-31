@@ -29,3 +29,7 @@ destinations:
     origin: https://docs.vultr.com
     aliases: [cancel]
     hint: Instructions
+  - id: deploy
+    name: Deploy a server
+    path: /deploy/
+    aliases: [deploy, new instance, new server, new vps]

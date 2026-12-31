@@ -38,3 +38,7 @@ destinations:
     name: Premium
     path: /settings/premium
     aliases: [subscription, subscriptions]
+  - id: new-post
+    name: New post
+    path: /submit/
+    aliases: [submit, create post]
