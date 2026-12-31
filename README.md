@@ -74,6 +74,19 @@ Choose **See all** for the current site or click the **compass** to browse [the 
 
 **Inside a GitHub repository**, try `issues`, `webhooks`, `secrets`, `deployments` or `dependabot`. Add a saved project name to use the same commands anywhere. For example, `kronk wiki` targets Kronk’s wiki. Some pages depend on repository settings or your role.
 
+### Start a task
+
+`gh tokens` lists your tokens. `gh new token` opens GitHub’s form for a fine-grained token. You choose the repositories and permissions on GitHub.
+
+| Type                                     | What opens                              |
+| ---------------------------------------- | --------------------------------------- |
+| `new issue`, `new release`, `add secret` | Forms for the current GitHub repository |
+| `gmail compose`, `gcal new event`        | A blank email or calendar event         |
+| `do new droplet`, `azure new vm`         | Server setup in your cloud account      |
+| `ha new automation`, `kuma add monitor`  | Editors on your saved servers           |
+
+Some sites create a file as soon as the page opens. For example, `sheets new` creates a blank spreadsheet. Type the full command or select the result yourself. Pressing Enter after just `sheets` won’t create a file.
+
 Use **↑** and **↓** to select a result. **Enter** opens it in the current tab. **Ctrl+Enter** (**⌘+Enter** on macOS) opens a new tab. Press **Esc** to go back or close the palette.
 
 <details>

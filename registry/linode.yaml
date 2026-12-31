@@ -36,3 +36,27 @@ destinations:
     origin: https://techdocs.akamai.com
     aliases: [cancel]
     hint: Instructions
+  - id: new-linode
+    name: New Linode
+    path: /linodes/create
+    aliases: [new server, new vps, create linode]
+  - id: new-domain
+    name: Add domain
+    path: /domains/create
+    aliases: [new domain, add dns]
+  - id: new-volume
+    name: New volume
+    path: /volumes/create
+    aliases: [create volume]
+  - id: new-cluster
+    name: New Kubernetes cluster
+    path: /kubernetes/create
+    aliases: [new cluster, new k8s]
+  - id: new-firewall
+    name: New firewall
+    path: /firewalls/create
+    aliases: [create firewall]
+  - id: new-ticket
+    name: New support ticket
+    path: /support/tickets/new
+    aliases: [new ticket, contact support]

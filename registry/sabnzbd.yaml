@@ -17,7 +17,7 @@ destinations:
   - id: servers
     name: Servers
     path: /config/server/
-    aliases: [providers]
+    aliases: [providers, add server, new server]
   - id: folders
     name: Folders
     path: /config/folders/
@@ -28,7 +28,7 @@ destinations:
   - id: schedule
     name: Scheduling
     path: /config/scheduling/
-    aliases: [schedule]
+    aliases: [schedule, add schedule]
   - id: switches
     name: Switches
     path: /config/switches/
@@ -38,3 +38,7 @@ destinations:
   - id: notifications
     name: Notifications
     path: /config/notify/
+  - id: rss
+    name: RSS feeds
+    path: /config/rss/
+    aliases: [rss, add feed, new feed]

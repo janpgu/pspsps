@@ -27,3 +27,38 @@ destinations:
     name: Storage
     path: /drive/quota
     aliases: [quota, disk space]
+  - id: new-document
+    name: New document
+    path: /document/create
+    origin: https://docs.google.com
+    aliases: [docs new, new doc, create document]
+    hint: Creates a blank file
+    createsOnOpen: true
+  - id: new-spreadsheet
+    name: New spreadsheet
+    path: /spreadsheets/create
+    origin: https://docs.google.com
+    aliases: [sheets new, new sheet, create spreadsheet]
+    hint: Creates a blank file
+    createsOnOpen: true
+  - id: new-presentation
+    name: New presentation
+    path: /presentation/create
+    origin: https://docs.google.com
+    aliases: [slides new, new slides, create presentation]
+    hint: Creates a blank file
+    createsOnOpen: true
+  - id: new-form
+    name: New form
+    path: /forms/create
+    origin: https://docs.google.com
+    aliases: [forms new, create form]
+    hint: Creates a blank file
+    createsOnOpen: true
+  - id: new-drawing
+    name: New drawing
+    path: /drawings/create
+    origin: https://docs.google.com
+    aliases: [drawings new, create drawing]
+    hint: Creates a blank file
+    createsOnOpen: true

@@ -11,7 +11,7 @@ destinations:
   - id: schedule
     name: Schedule a meeting
     path: /l/meeting/new
-    aliases: [new meeting, schedule, create meeting]
+    aliases: [new meeting, schedule, create meeting, schedule meeting]
     hint: Opens the meeting form
   - id: personal
     name: Personal account

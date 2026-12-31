@@ -51,3 +51,8 @@ destinations:
     path: '/web/index.html#/dashboard/networking'
     aliases: [network]
     hint: Admin
+  - id: new-user
+    name: Add user
+    path: '/web/index.html#/dashboard/users/add'
+    aliases: [new user, create user]
+    hint: Admin

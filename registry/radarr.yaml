@@ -9,7 +9,7 @@ destinations:
   - id: add
     name: Add movie
     path: /add/new
-    aliases: [add, search]
+    aliases: [add, search, new movie, add film]
   - id: queue
     name: Queue
     path: /activity/queue
@@ -64,3 +64,7 @@ destinations:
     name: Blocklist
     path: /activity/blocklist
     aliases: [blocked]
+  - id: import
+    name: Import movies
+    path: /add/import
+    aliases: [import, library import, import films]

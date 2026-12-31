@@ -19,4 +19,4 @@ destinations:
   - id: upload
     name: Upload
     path: /tiktokstudio/upload
-    aliases: [studio]
+    aliases: [studio, upload video, new video]

@@ -29,3 +29,10 @@ destinations:
     origin: https://www.notion.com
     aliases: [cancel, subscription]
     hint: Instructions
+  - id: new-page
+    name: New page
+    path: /new
+    origin: https://www.notion.so
+    aliases: [notion new, create page]
+    hint: Creates a blank page
+    createsOnOpen: true

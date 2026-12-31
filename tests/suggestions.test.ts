@@ -21,6 +21,15 @@ function key(query: string) {
 }
 
 describe('suggestions', () => {
+  it('only suggests immediate file creation when pinned', () => {
+    const sheet = key('sheets new');
+    const usage = { [sheet]: 10 };
+    for (const url of [undefined, 'https://docs.google.com/spreadsheets/']) {
+      expect(lookup({ usage }, url)('').results.some((row) => row.key === sheet)).toBe(false);
+      expect(lookup({ usage, pins: [sheet] }, url)('').results[0]?.key).toBe(sheet);
+    }
+  });
+
   it('orders pins, current-site pages and frequent destinations before defaults', () => {
     const pin = key('spotify');
     const frequent = key('linkedin messages');

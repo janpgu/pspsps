@@ -37,3 +37,15 @@ destinations:
     origin: https://docs.cloud.google.com
     aliases: [cancel]
     hint: Instructions
+  - id: new-project
+    name: New project
+    path: /projectcreate
+    aliases: [create project]
+  - id: new-vm
+    name: New VM instance
+    path: /compute/instancesAdd
+    aliases: [new vm, new instance, create vm]
+  - id: new-service-account
+    name: New service account
+    path: /projectselector/iam-admin/serviceaccounts/create
+    aliases: [create service account]

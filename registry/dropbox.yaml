@@ -26,3 +26,11 @@ destinations:
     name: Plan
     path: /account/plan
     aliases: [billing, cancel, subscription]
+  - id: transfer
+    name: Transfer files
+    path: /transfer
+    aliases: [transfer, new transfer]
+  - id: requests
+    name: File requests
+    path: /requests
+    aliases: [request files]

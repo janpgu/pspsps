@@ -53,14 +53,14 @@ const origins = new Map<string, string[]>([
   ['discord', ['https://discord.com']],
   ['disney', ['https://www.disneyplus.com']],
   ['docker', ['https://hub.docker.com', 'https://app.docker.com']],
-  ['drive', ['https://drive.google.com']],
+  ['drive', ['https://drive.google.com', 'https://docs.google.com']],
   ['dropbox', ['https://www.dropbox.com']],
   ['ebay', ['https://www.ebay.com', 'https://cart.ebay.com']],
   ['epic', ['https://www.epicgames.com', 'https://store.epicgames.com']],
   ['figma', ['https://www.figma.com', 'https://help.figma.com']],
   ['facebook', ['https://www.facebook.com', 'https://accountscenter.facebook.com']],
   ['galaxus', ['https://www.galaxus.ch', 'https://cockpit.galaxus.ch']],
-  ['github', ['https://github.com']],
+  ['github', ['https://github.com', 'https://gist.github.com']],
   ['gitlab', ['https://gitlab.com', 'https://customers.gitlab.com']],
   ['gmail', ['https://mail.google.com']],
   ['gog', ['https://www.gog.com']],
@@ -103,7 +103,15 @@ const origins = new Map<string, string[]>([
     ],
   ],
   ['netflix', ['https://www.netflix.com']],
-  ['notion', ['https://www.notion.com', 'https://app.notion.com', 'https://calendar.notion.so']],
+  [
+    'notion',
+    [
+      'https://www.notion.com',
+      'https://www.notion.so',
+      'https://app.notion.com',
+      'https://calendar.notion.so',
+    ],
+  ],
   ['npm', ['https://www.npmjs.com', 'https://docs.npmjs.com', 'https://status.npmjs.org']],
   ['outlook', ['https://outlook.live.com', 'https://account.microsoft.com']],
   [
@@ -161,7 +169,12 @@ const literal =
 const fixedPaths = new Map<string, string[]>([
   [
     'proxmox-shop',
-    ['/clientarea.php?action=services', '/clientarea.php?action=invoices', '/supporttickets.php'],
+    [
+      '/clientarea.php?action=services',
+      '/clientarea.php?action=invoices',
+      '/supporttickets.php',
+      '/submitticket.php',
+    ],
   ],
   [
     'cloudflare',
@@ -172,7 +185,15 @@ const fixedPaths = new Map<string, string[]>([
       '/?to=/:account/billing',
     ],
   ],
-  ['azure', ['/#browse/Microsoft.Compute/VirtualMachines']],
+  [
+    'azure',
+    [
+      '/#browse/Microsoft.Compute/VirtualMachines',
+      '/#create/Microsoft.VirtualMachine',
+      '/#create/Microsoft.ResourceGroup',
+    ],
+  ],
+  ['gmail', ['/mail/u/0/#inbox?compose=new']],
   ['vercel', ['/~/projects']],
   ['youtube', ['/playlist?list=WL', '/playlist?list=LL']],
 ]);
@@ -193,6 +214,7 @@ const schema = z.strictObject({
         path: z.string(),
         context: z.enum(['repository', 'mailbox', 'profile']).optional(),
         hint: label.optional(),
+        createsOnOpen: z.literal(true).optional(),
         origin: z.string().optional(),
       }),
     )
@@ -237,14 +259,15 @@ export function validateService(input: unknown): Service {
   checkNames(destinations, service.id);
   const routes = new Set<string>();
   const seen = new Set<string>();
-  for (const { id, path, context, origin: alternate } of destinations) {
+  for (const { id, path, context, origin: alternate, createsOnOpen, hint } of destinations) {
+    if (createsOnOpen && !hint) throw new Error('Describe what opening this shortcut creates');
     if (alternate !== undefined && !allowed?.includes(alternate))
       throw new Error('Unapproved destination origin');
     if (seen.has(id)) throw new Error(`Duplicate destination: ${id}`);
     seen.add(id);
     let route = path;
     if (context === 'repository') {
-      if (service.id !== 'github' || !path.startsWith('/{owner}/{repo}/'))
+      if (service.id !== 'github' || !path.startsWith('/{owner}/{repo}/') || alternate)
         throw new Error('Invalid repository path');
       route = path.replace('/{owner}/{repo}/', '/owner/repo/');
     } else if (context === 'profile') {
@@ -256,7 +279,7 @@ export function validateService(input: unknown): Service {
         throw new Error('Invalid mailbox path');
       route = path.replace('{account}', '0');
     }
-    if (!literal.test(route) && !fixedPaths.get(service.id)?.includes(path)) {
+    if (!literal.test(route) && !fixedPaths.get(service.id)?.includes(route)) {
       throw new Error(`Unsafe or unsupported path: ${path}`);
     }
     const base = origin === 'server' ? 'https://server.invalid' : (alternate ?? origin);

@@ -25,3 +25,11 @@ destinations:
     path: /
     origin: https://azure.status.microsoft
     aliases: [outages]
+  - id: new-vm
+    name: New virtual machine
+    path: '/#create/Microsoft.VirtualMachine'
+    aliases: [new vm, create vm]
+  - id: new-group
+    name: New resource group
+    path: '/#create/Microsoft.ResourceGroup'
+    aliases: [new group, create resource group]

@@ -9,7 +9,7 @@ destinations:
   - id: new-project
     name: New project
     path: /new
-    aliases: [import]
+    aliases: [import, create project, new deployment]
   - id: account-settings
     name: Account settings
     path: /account/settings

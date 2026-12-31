@@ -14,3 +14,7 @@ destinations:
     name: Support tickets
     path: /supporttickets.php
     aliases: [tickets]
+  - id: new-ticket
+    name: New support ticket
+    path: /submitticket.php
+    aliases: [new ticket, proxmox new ticket, contact support]

@@ -36,3 +36,12 @@ destinations:
     path: '/#!/settings/authentication'
     aliases: [auth]
     hint: Admin
+  - id: new-token
+    name: New access token
+    path: '/#!/account/tokens/new'
+    aliases: [new token, create token, add access token]
+  - id: new-group
+    name: New environment group
+    path: '/#!/groups/new'
+    aliases: [new group, add group]
+    hint: Admin

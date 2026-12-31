@@ -22,3 +22,7 @@ destinations:
     path: /calendar/u/0/r/settings
     aliases: [preferences]
     hint: Default Google account
+  - id: new-event
+    name: New event
+    path: /calendar/r/eventedit
+    aliases: [create event, add event, new meeting]

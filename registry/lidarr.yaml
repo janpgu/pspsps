@@ -9,7 +9,7 @@ destinations:
   - id: add-artist
     name: Add artist
     path: /add/search
-    aliases: [add, search]
+    aliases: [add, search, new artist]
   - id: calendar
     name: Calendar
     path: /calendar

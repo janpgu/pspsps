@@ -51,3 +51,7 @@ destinations:
     name: Feed
     path: /feed/
     aliases: [home]
+  - id: new-message
+    name: New message
+    path: /messaging/compose/
+    aliases: [compose, send message]

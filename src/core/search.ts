@@ -129,8 +129,8 @@ export function createSearch(
         Number(b.item.contextual) - Number(a.item.contextual) ||
         Number(!!a.item.amazon) - Number(!!b.item.amazon),
     );
-    // A typo match like "release calendar" must not capture an exact "releases" request.
-    if (matches[0]?.rank === 1 && missing.some((terms) => terms.includes(query)))
+    // An exact repository command like "new pr" takes priority over "new project".
+    if (matches[0]?.rank !== 5 && missing.some((terms) => terms.includes(query)))
       matches.length = 0;
     preferLearned(matches, query, prefs);
 
@@ -151,12 +151,14 @@ export function createSearch(
     const missingProfile = profileTerms.includes(query) && !matches[0]?.item.terms.includes(query);
     const results: Result[] = [];
     const seen = new Set<string>();
-    let ambiguous = false;
+    const top = matches[0];
+    // Partial input like "sheets" can preview a blank file, but must not create one on Enter.
+    let ambiguous = !!top?.item.destination?.createsOnOpen && top.rank !== 5;
     let alreadyHere = false;
     let chooseMarket = false;
-    const top = matches[0];
     for (const { item, rank, choice } of matches) {
       if (offerSetup || missingProfile) break;
+      if (top?.rank === 5 && rank === 1) break;
       if (item.amazon && !store && chooseMarket) continue;
       if (chooseMarket && top?.item.amazon && rank < top.rank) break;
       const variants = item.amazon ? (store ? [store] : marketplaces) : [undefined];

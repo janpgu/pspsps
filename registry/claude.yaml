@@ -22,3 +22,7 @@ destinations:
     name: Settings
     path: /settings/profile
     aliases: [profile, preferences]
+  - id: new-chat
+    name: New chat
+    path: /new
+    aliases: [new conversation, start chat]
