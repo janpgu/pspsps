@@ -5,6 +5,7 @@ aliases: [nabucasa]
 destinations:
   - id: subscription
     name: Home Assistant Link
+    command: cancel
     path: /
     aliases:
       [
@@ -23,6 +24,7 @@ destinations:
     aliases: [help]
   - id: documentation
     name: Documentation
+    command: docs
     path: /hc/en-us/categories/24734619902749
     origin: https://support.nabucasa.com
     aliases: [setup, docs]

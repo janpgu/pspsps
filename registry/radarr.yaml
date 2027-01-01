@@ -28,6 +28,7 @@ destinations:
     aliases: [wanted]
   - id: clients
     name: Download clients
+    command: clients
     path: /settings/downloadclients
     aliases: [clients]
   - id: indexers
@@ -39,10 +40,12 @@ destinations:
     aliases: [config]
   - id: status
     name: System status
+    command: status
     path: /system/status
     aliases: [status, health]
   - id: events
     name: Events
+    command: logs
     path: /system/events
     aliases: [logs]
   - id: profiles
@@ -66,5 +69,6 @@ destinations:
     aliases: [blocked]
   - id: import
     name: Import movies
+    command: import
     path: /add/import
     aliases: [import, library import, import films]

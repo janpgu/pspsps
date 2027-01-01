@@ -139,12 +139,12 @@ export function serviceDetails(
     const candidate = candidates.find((item) => item.destination === destination);
     const result = candidate && amazon ? market && forMarket(candidate, market) : candidate;
     const scope = result?.projectAlias ?? prefix;
-    const name = normalize(destination.name);
+    const shortCommand = normalize(destination.command ?? destination.name);
     const command =
-      !result?.projectAlias && !serverName && name.startsWith(scope + ' ')
-        ? name
-        : scope + ' ' + name;
-    return { destination, result, command, shortCommand: name };
+      !result?.projectAlias && !serverName && shortCommand.startsWith(scope + ' ')
+        ? shortCommand
+        : scope + ' ' + shortCommand;
+    return { destination, result, command, shortCommand };
   });
   const example =
     rows.find(({ shortCommand }) => shortCommand === 'billing') ??

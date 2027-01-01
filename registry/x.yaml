@@ -25,6 +25,7 @@ destinations:
     aliases: [account, preferences]
   - id: premium
     name: Manage Premium
+    command: cancel
     path: /i/premium
     aliases: [cancel, cancel premium, premium cancel, subscription, blue, billing]
   - id: explore
@@ -36,6 +37,7 @@ destinations:
     path: /i/lists
   - id: connected-apps
     name: Connected apps
+    command: apps
     path: /settings/connected_apps
     aliases: [apps]
   - id: sessions
@@ -44,14 +46,17 @@ destinations:
     aliases: [devices]
   - id: privacy-and-safety
     name: Privacy and safety
+    command: privacy
     path: /settings/privacy_and_safety
     aliases: [privacy]
   - id: muted-accounts
     name: Muted accounts
+    command: muted
     path: /settings/muted/all
     aliases: [muted]
   - id: blocked-accounts
     name: Blocked accounts
+    command: blocked
     path: /settings/blocked/all
     aliases: [blocked]
   - id: new-post

@@ -11,6 +11,7 @@ destinations:
     path: /search
   - id: stats
     name: Indexer statistics
+    command: stats
     path: /indexers/stats
     aliases: [stats]
   - id: history
@@ -18,18 +19,22 @@ destinations:
     path: /history
   - id: apps
     name: Applications
+    command: apps
     path: /settings/applications
     aliases: [apps, sync]
   - id: clients
     name: Download clients
+    command: clients
     path: /settings/downloadclients
     aliases: [clients]
   - id: status
     name: System status
+    command: status
     path: /system/status
     aliases: [status, health]
   - id: events
     name: Events
+    command: logs
     path: /system/events
     aliases: [logs]
   - id: tasks
@@ -45,5 +50,6 @@ destinations:
     aliases: [connect, add notification]
   - id: general-settings
     name: General settings
+    command: settings
     path: /settings/general
     aliases: [settings]

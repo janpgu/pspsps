@@ -29,6 +29,7 @@ destinations:
     aliases: [audit]
   - id: billing
     name: Billing
+    command: cancel
     path: /admin/billing
     aliases: [plan, cancel, subscription]
     hint: Admin

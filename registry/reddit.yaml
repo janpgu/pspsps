@@ -4,6 +4,7 @@ origin: https://www.reddit.com
 destinations:
   - id: saved
     name: Saved posts
+    command: saved
     path: /user/me/saved/
     aliases: [saved, bookmarks]
   - id: messages
@@ -20,6 +21,7 @@ destinations:
     aliases: [inbox]
   - id: account
     name: Account settings
+    command: cancel
     path: /settings/account
     aliases: [account, cancel, cancel premium]
   - id: history
@@ -32,6 +34,7 @@ destinations:
     aliases: [tracking]
   - id: profile-settings
     name: Profile settings
+    command: profile
     path: /settings/profile
     aliases: [profile]
   - id: premium

@@ -5,6 +5,7 @@ aliases: [cf]
 destinations:
   - id: api-tokens
     name: API tokens
+    command: tokens
     path: /profile/api-tokens
     aliases: [tokens, api keys]
   - id: profile
@@ -21,6 +22,7 @@ destinations:
     aliases: [sites, zones]
   - id: workers-and-pages
     name: Workers and Pages
+    command: workers
     path: /?to=/:account/workers-and-pages
     aliases: [workers, pages]
   - id: r2-storage
@@ -29,6 +31,7 @@ destinations:
     aliases: [buckets]
   - id: billing
     name: Billing
+    command: cancel
     path: /?to=/:account/billing
     aliases: [invoices, cancel]
     hint: Admin

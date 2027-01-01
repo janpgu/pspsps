@@ -9,6 +9,7 @@ destinations:
     aliases: [my list]
   - id: account-and-settings
     name: Account and settings
+    command: cancel
     path: /settings
     aliases: [cancel, subscription]
   - id: purchases

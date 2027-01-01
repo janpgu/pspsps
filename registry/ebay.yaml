@@ -4,6 +4,7 @@ origin: https://www.ebay.com
 destinations:
   - id: purchase-history
     name: Purchase history
+    command: orders
     path: /mye/myebay/v2/purchase
     aliases: [orders]
   - id: watchlist
@@ -29,5 +30,6 @@ destinations:
     aliases: [basket]
   - id: new-listing
     name: List an item
+    command: sell
     path: /sl/sell
     aliases: [new listing, sell, sell item]

@@ -12,6 +12,7 @@ destinations:
     path: /#history-tab
   - id: general
     name: General settings
+    command: settings
     path: /config/general/
     aliases: [settings, config]
   - id: servers
@@ -40,5 +41,6 @@ destinations:
     path: /config/notify/
   - id: rss
     name: RSS feeds
+    command: rss
     path: /config/rss/
     aliases: [rss, add feed, new feed]

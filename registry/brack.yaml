@@ -4,10 +4,12 @@ origin: https://www.brack.ch
 destinations:
   - id: account
     name: My account
+    command: cancel
     path: /mein-konto/uebersicht
     aliases: [konto, account, orders, bestellungen, plus cancel, cancel]
   - id: return
     name: Request a return
+    command: returns
     path: /auftrag-anlegen
     aliases: [returns, retouren, rma, warranty]
   - id: policy
@@ -16,6 +18,7 @@ destinations:
     aliases: [refund policy, rückgabe]
   - id: plus
     name: BRACK Plus
+    command: plus
     path: /brack-plus
     aliases: [membership, plus]
   - id: contact

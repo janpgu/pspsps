@@ -14,6 +14,7 @@ destinations:
     aliases: [help]
   - id: documentation
     name: Documentation
+    command: docs
     path: /
     origin: https://docs.npmjs.com
     aliases: [docs]
@@ -24,6 +25,7 @@ destinations:
     aliases: [outages]
   - id: downgrade-guide
     name: Downgrade guide
+    command: cancel
     path: /downgrading-to-a-free-user-account-plan/
     origin: https://docs.npmjs.com
     aliases: [cancel, subscription]

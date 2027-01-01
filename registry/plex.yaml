@@ -12,10 +12,12 @@ destinations:
     aliases: [access]
   - id: authorized-devices
     name: Authorized devices
+    command: devices
     path: '/desktop/#!/settings/devices'
     aliases: [devices]
   - id: plex-pass-guide
     name: Plex Pass guide
+    command: cancel
     path: /articles/201580107-plex-subscription-management/
     origin: https://support.plex.tv
     aliases: [cancel, subscription, billing]

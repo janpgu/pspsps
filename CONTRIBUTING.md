@@ -15,12 +15,15 @@ Find the service in `registry/`. For example, this entry in `registry/github.yam
 ```yaml
 - id: actions
   name: Actions
+  command: ci
   path: '/{owner}/{repo}/actions'
   aliases: [ci, workflows, builds, continuous integration]
   context: repository
 ```
 
 - Keep IDs stable. Pins and usage scores refer to them.
+- Explore uses the destination name by default. Set `command` only when an existing alias is easier to type or remember. Use the exact alias without a service prefix. For example, `command: ci` shows `github ci` under **Actions**. The name and all aliases still work in search.
+- Use the same command for the same task across services. Prefer `cancel` when it identifies a single destination. If several subscriptions share that alias, use a specific phrase such as `one cancel` or `play cancel`.
 - Keep service names and aliases unique across services. Within a service, each search phrase should identify one destination. Case, spaces and punctuation are normalized.
 - Use the shortest direct path that works in a fresh tab. Omit tracking parameters, private hostnames, tokens and account identifiers. Link to a management page for account changes.
 - For tasks, link to the form where the user reviews and submits the change. If a link opens a new blank file immediately, set `createsOnOpen: true` and add a `hint` explaining what gets created. Partial searches then require an explicit selection.

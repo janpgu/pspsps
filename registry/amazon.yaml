@@ -12,10 +12,12 @@ destinations:
     aliases: [refunds, retouren, resi]
   - id: prime
     name: Prime membership
+    command: cancel
     path: /gp/primecentral
     aliases: [prime, cancel, prime cancel, cancel prime, end prime, amazon prime video cancel]
   - id: subscriptions
     name: Memberships and subscriptions
+    command: subscriptions
     path: /yourmembershipsandsubscriptions
     aliases: [subscriptions, channels, cancel subscriptions]
   - id: addresses
@@ -24,6 +26,7 @@ destinations:
     aliases: [shipping addresses]
   - id: account
     name: Your account
+    command: account
     path: /gp/css/homepage.html
     aliases: [account, settings]
   - id: cart

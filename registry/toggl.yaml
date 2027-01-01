@@ -23,6 +23,7 @@ destinations:
     aliases: [settings]
   - id: subscription-guide
     name: Subscription guide
+    command: cancel
     path: /en-us/article/how-to-cancel-a-subscription-1duduj7/
     origin: https://support.toggl.com
     aliases: [cancel, billing]

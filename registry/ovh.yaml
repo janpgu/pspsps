@@ -35,6 +35,7 @@ destinations:
     aliases: [help]
   - id: renewals
     name: Renewals
+    command: cancel
     path: '/#/dedicated/billing/autorenew'
     origin: https://manager.eu.ovhcloud.com
     aliases: [billing, cancel]

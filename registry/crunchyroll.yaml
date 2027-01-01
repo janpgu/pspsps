@@ -12,6 +12,7 @@ destinations:
     aliases: [watched]
   - id: membership
     name: Membership
+    command: cancel
     path: /account/membership
     aliases: [cancel, subscription, premium]
   - id: account

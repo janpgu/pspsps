@@ -68,6 +68,34 @@ test('preview commands without navigating or sending queries', async ({ page }) 
   expect(requests.filter((url) => !url.startsWith(base + 'assets/'))).toEqual([]);
 });
 
+test('try abbreviated searches from Explore in the demo', async ({ page }) => {
+  const directory = page.locator('#shortcuts');
+  const input = page.getByRole('textbox', { name: 'Try a shortcut' });
+  for (const [command, address] of [
+    ['gm dra', 'mail.google.com/mail/u/0/#drafts'],
+    ['spot lib', 'open.spotify.com/collection'],
+  ] as const) {
+    await directory.getByRole('button', { name: command, exact: true }).click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue(command);
+    await expect(page.locator('.result')).toContainText(address);
+    await expect(page).toHaveURL(base);
+  }
+});
+
+test('use the advertised Spotify command in the hint, row and preview', async ({ page }) => {
+  const directory = page.locator('#shortcuts');
+  await directory.getByRole('button', { name: /^Spotify/ }).click();
+  await expect(directory).toContainText(
+    'On Spotify, type “cancel”. From another site, type “spotify cancel”.',
+  );
+  const premium = directory.getByRole('button', { name: /^Manage Premium/ });
+  await expect(premium).toContainText('spotify cancel');
+  await premium.click();
+  await expect(page.getByRole('textbox')).toHaveValue('spotify cancel');
+  await expect(page.locator('.result')).toContainText('spotify.com/account/subscription/manage/');
+});
+
 test('browse a category, filter tasks and try a destination', async ({ page }) => {
   const grid = page.locator('.grid');
   await page.getByLabel('Category').selectOption('Self-hosted');
@@ -103,10 +131,10 @@ test('explain short commands and preview full GitHub commands across pages', asy
     await expect(page.getByRole('textbox')).toHaveValue(name + ' billing');
     await expect(page.locator('.result')).toContainText('github.com/settings/billing/summary');
   }
-  await expect(directory.getByRole('button', { name: /^Actions/ })).toContainText('github actions');
+  await expect(directory.getByRole('button', { name: /^Actions/ })).toContainText('github ci');
   await directory.getByRole('button', { name: 'Next page' }).click();
   await expect(directory.getByRole('button', { name: /^Plans and licensing/ })).toContainText(
-    'github plans and licensing',
+    'github cancel',
   );
   await directory.getByRole('button', { name: /^Billing/ }).click();
   await expect(page.getByRole('textbox')).toHaveValue('github billing');

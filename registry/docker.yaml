@@ -5,6 +5,7 @@ aliases: [docker, dockerhub]
 destinations:
   - id: repositories
     name: Repositories
+    command: repos
     path: /repositories
     aliases: [repos, images]
   - id: explore
@@ -18,15 +19,18 @@ destinations:
     aliases: [profile]
   - id: personal-access-tokens
     name: Personal access tokens
+    command: tokens
     path: /settings/personal-access-tokens
     origin: https://app.docker.com
     aliases: [tokens]
   - id: billing
     name: Billing
+    command: cancel
     path: /billing
     origin: https://app.docker.com
     aliases: [cancel, subscription]
   - id: new-repository
     name: New repository
+    command: new repo
     path: /repository/create
     aliases: [new repo, create repo]

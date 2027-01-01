@@ -48,7 +48,11 @@ In a GitHub repository, `ci` opens that project’s Actions. Save the repo as `k
 
 Choose **See all** for the current site or click the **compass** to browse [the shortcut directory](https://janpgu.github.io/pspsps/#shortcuts). In Explore, search by task or filter by category. Pick a service to see what to type, pin a favorite or open a page in a new tab.
 
+You can type just the first few letters of each word. Try `gm dra` for Gmail Drafts or `spot lib` for Spotify Library. Select either example in the website directory to preview the result.
+
 Explore lists aliases under each service name. You can use any of them in place of the full name, so `gh billing` and `git billing` both open GitHub Billing. Select an alias in the website directory to preview a command.
+
+The title tells you which page opens. The command underneath shows what to type. For example, `spotify cancel` opens **Manage Premium**, where you can review your plan. You can also search for `spotify manage premium`.
 
 ![Explore with a search field, category filters and popular services including YouTube, Spotify, GitHub, Gmail, Amazon and Netflix.](docs/explore.webp)
 

@@ -24,15 +24,18 @@ destinations:
     aliases: [contacts]
   - id: deleted-items
     name: Deleted items
+    command: trash
     path: /mail/0/deleteditems
     aliases: [trash]
   - id: microsoft-subscriptions
     name: Microsoft subscriptions
+    command: cancel
     path: /services
     origin: https://account.microsoft.com
     aliases: [cancel, microsoft 365, billing]
   - id: compose
     name: Compose email
+    command: compose
     path: /mail/0/deeplink/compose
     aliases: [compose, new mail, new email, new message]
   - id: new-event

@@ -12,6 +12,7 @@ destinations:
     aliases: [spaces, all projects]
   - id: issues
     name: Issue search
+    command: issues
     path: /issues/
     aliases: [issues, tickets, search, work items, jql]
   - id: dashboards

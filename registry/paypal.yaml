@@ -12,6 +12,7 @@ destinations:
     aliases: [cards, banks]
   - id: automatic-payments
     name: Automatic payments
+    command: cancel
     path: /myaccount/autopay/
     aliases: [subscriptions, cancel, recurring payments]
   - id: account-settings
@@ -20,5 +21,6 @@ destinations:
     aliases: [profile]
   - id: resolution-center
     name: Resolution Center
+    command: disputes
     path: /disputes/
     aliases: [disputes]

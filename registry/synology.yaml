@@ -5,5 +5,6 @@ aliases: [synology, dsm]
 destinations:
   - id: dsm-desktop
     name: DSM desktop
+    command: desktop
     path: /
     aliases: [desktop, nas]

@@ -5,6 +5,7 @@ aliases: [disney plus, disneyplus]
 destinations:
   - id: account
     name: Account
+    command: cancel
     path: /account
     aliases: [cancel, cancel subscription, subscription, unsubscribe, billing, settings, membership]
   - id: watchlist
@@ -13,6 +14,7 @@ destinations:
     aliases: [my list, saved]
   - id: profiles
     name: Edit profiles
+    command: profiles
     path: /profiles/select/edit
     aliases: [profiles, manage profiles]
   - id: movies

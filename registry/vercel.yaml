@@ -32,6 +32,7 @@ destinations:
     aliases: [outages]
   - id: pro-plan-guide
     name: Pro plan guide
+    command: cancel
     path: /docs/plans/pro-plan
     aliases: [billing, cancel]
     hint: Instructions

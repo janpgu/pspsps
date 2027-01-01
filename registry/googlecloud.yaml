@@ -29,10 +29,12 @@ destinations:
     aliases: [invoices]
   - id: logs-explorer
     name: Logs Explorer
+    command: logging
     path: /logs/query
     aliases: [logging]
   - id: close-billing-guide
     name: Close billing guide
+    command: cancel
     path: /billing/docs/how-to/close-or-reopen-billing-account
     origin: https://docs.cloud.google.com
     aliases: [cancel]
@@ -43,6 +45,7 @@ destinations:
     aliases: [create project]
   - id: new-vm
     name: New VM instance
+    command: new vm
     path: /compute/instancesAdd
     aliases: [new vm, new instance, create vm]
   - id: new-service-account

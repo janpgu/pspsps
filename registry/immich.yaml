@@ -34,6 +34,7 @@ destinations:
     aliases: [places]
   - id: account-settings
     name: Account settings
+    command: settings
     path: /user-settings
     aliases: [settings]
   - id: new-user
@@ -43,6 +44,7 @@ destinations:
     hint: Admin
   - id: new-library
     name: Add external library
+    command: add library
     path: /admin/library-management/new
     aliases: [new library, add library]
     hint: Admin

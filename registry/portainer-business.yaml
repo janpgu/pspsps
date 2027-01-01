@@ -4,11 +4,13 @@ origin: https://www.portainer.io
 destinations:
   - id: license
     name: License enquiries
+    command: cancel
     path: /contact
     aliases: [cancel, portainer cancel, portainer billing, portainer license]
     hint: Contact only
   - id: documentation
     name: Documentation
+    command: docs
     path: /
     origin: https://docs.portainer.io
     aliases: [docs, portainer docs]

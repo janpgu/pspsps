@@ -5,6 +5,7 @@ aliases: [gh, git]
 destinations:
   - id: actions
     name: Actions
+    command: ci
     path: '/{owner}/{repo}/actions'
     aliases: [ci, workflows, builds, continuous integration]
     context: repository
@@ -15,6 +16,7 @@ destinations:
     context: repository
   - id: pulls
     name: Pull requests
+    command: pr
     path: '/{owner}/{repo}/pulls'
     aliases: [pr, prs, pulls, reviews]
     context: repository
@@ -30,6 +32,7 @@ destinations:
     context: repository
   - id: settings
     name: Repository settings
+    command: repo settings
     path: '/{owner}/{repo}/settings'
     aliases: [settings, repo settings]
     context: repository
@@ -49,6 +52,7 @@ destinations:
     aliases: [invoices, usage]
   - id: plans
     name: Plans and licensing
+    command: cancel
     path: /settings/billing/licensing
     aliases: [subscriptions, cancel, cancel pro, cancel copilot, copilot cancel, downgrade]
   - id: profile
@@ -58,18 +62,22 @@ destinations:
     context: profile
   - id: starred-repositories
     name: Starred repositories
+    command: stars
     path: /stars
     aliases: [stars, my stars]
   - id: your-repositories
     name: Your repositories
+    command: repos
     path: /settings/repositories
     aliases: [repos, my repos, repositories, manage repositories]
   - id: ssh-and-gpg-keys
     name: SSH and GPG keys
+    command: ssh
     path: /settings/keys
     aliases: [ssh keys, ssh, gpg keys]
   - id: personal-access-tokens
     name: Personal access tokens
+    command: tokens
     path: /settings/personal-access-tokens
     aliases: [tokens, pat, fine grained tokens]
   - id: classic-tokens
@@ -78,6 +86,7 @@ destinations:
     aliases: [classic pat]
   - id: organizations
     name: Organizations
+    command: orgs
     path: /settings/organizations
     aliases: [orgs]
   - id: sessions
@@ -86,6 +95,7 @@ destinations:
     aliases: [devices, logins]
   - id: connected-applications
     name: Connected applications
+    command: apps
     path: /settings/applications
     aliases: [apps, oauth]
   - id: security-log
@@ -94,10 +104,12 @@ destinations:
     aliases: [audit log]
   - id: email-settings
     name: Email settings
+    command: email
     path: /settings/emails
     aliases: [email]
   - id: repository-secrets
     name: Repository secrets
+    command: secrets
     path: '/{owner}/{repo}/settings/secrets/actions'
     aliases: [secrets, repo secrets]
     context: repository
@@ -122,6 +134,7 @@ destinations:
     hint: Admin
   - id: dependabot-alerts
     name: Dependabot alerts
+    command: dependabot
     path: '/{owner}/{repo}/security/dependabot'
     aliases: [dependabot, vulnerabilities]
     context: repository
@@ -140,6 +153,7 @@ destinations:
     hint: When enabled
   - id: activity
     name: Repository activity
+    command: activity
     path: '/{owner}/{repo}/activity'
     aliases: [activity, recent changes]
     context: repository
@@ -175,6 +189,7 @@ destinations:
     hint: Admin
   - id: new-token
     name: New fine-grained personal access token
+    command: new token
     path: /settings/personal-access-tokens/new
     aliases:
       [new token, create token, new pat, create personal access token, new fine grained token]
@@ -184,18 +199,22 @@ destinations:
     aliases: [new classic pat, create classic token]
   - id: new-ssh-key
     name: Add SSH key
+    command: add ssh
     path: /settings/ssh/new
     aliases: [add ssh, new ssh, new ssh key]
   - id: new-gpg-key
     name: Add GPG key
+    command: add gpg
     path: /settings/gpg/new
     aliases: [add gpg, new gpg key]
   - id: new-repository
     name: New repository
+    command: new repo
     path: /new
     aliases: [new repo, create repo, create repository]
   - id: import-repository
     name: Import repository
+    command: import repo
     path: /new/import
     aliases: [import repo]
   - id: new-gist
@@ -205,6 +224,7 @@ destinations:
     aliases: [create gist]
   - id: new-organization
     name: New organization
+    command: new org
     path: /organizations/plan
     aliases: [new org, create organization]
     hint: Choose a plan
@@ -214,6 +234,7 @@ destinations:
     aliases: [create codespace]
   - id: new-app
     name: New GitHub App
+    command: new app
     path: /settings/apps/new
     aliases: [new app, register app]
   - id: new-oauth-app
@@ -233,6 +254,7 @@ destinations:
     hint: Write access
   - id: compare
     name: Compare branches
+    command: compare
     path: '/{owner}/{repo}/compare'
     aliases: [compare, new pr, new pull request, create pull request]
     context: repository
@@ -250,6 +272,7 @@ destinations:
     hint: When enabled
   - id: new-secret
     name: Add repository secret
+    command: add secret
     path: '/{owner}/{repo}/settings/secrets/actions/new'
     aliases: [add secret, new secret, new repository secret]
     context: repository

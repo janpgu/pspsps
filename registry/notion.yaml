@@ -25,6 +25,7 @@ destinations:
     hint: Instructions
   - id: change-plan
     name: Change plan
+    command: cancel
     path: /help/upgrade-or-downgrade-your-plan
     origin: https://www.notion.com
     aliases: [cancel, subscription]

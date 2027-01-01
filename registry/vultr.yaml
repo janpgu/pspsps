@@ -25,11 +25,13 @@ destinations:
     aliases: [outages]
   - id: account-closure-guide
     name: Account closure guide
+    command: cancel
     path: /support/platform/profile/can-i-delete-or-close-my-vultr-account
     origin: https://docs.vultr.com
     aliases: [cancel]
     hint: Instructions
   - id: deploy
     name: Deploy a server
+    command: new server
     path: /deploy/
     aliases: [deploy, new instance, new server, new vps]

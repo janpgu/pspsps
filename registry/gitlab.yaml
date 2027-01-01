@@ -12,6 +12,7 @@ destinations:
     path: /dashboard/groups
   - id: merge-requests
     name: Merge requests
+    command: mr
     path: /dashboard/merge_requests
     aliases: [mr, mrs]
   - id: issues
@@ -20,14 +21,17 @@ destinations:
     aliases: [tickets]
   - id: to-do-list
     name: To-do list
+    command: todos
     path: /dashboard/todos
     aliases: [todos]
   - id: ssh-keys
     name: SSH keys
+    command: ssh
     path: /-/user_settings/ssh_keys
     aliases: [ssh]
   - id: access-tokens
     name: Access tokens
+    command: tokens
     path: /-/user_settings/personal_access_tokens
     aliases: [tokens, pat]
   - id: profile
@@ -36,6 +40,7 @@ destinations:
     aliases: [settings]
   - id: subscriptions
     name: Subscriptions
+    command: cancel
     path: /
     origin: https://customers.gitlab.com
     aliases: [billing, cancel]
@@ -53,9 +58,11 @@ destinations:
     aliases: [create snippet]
   - id: new-token
     name: New fine-grained access token
+    command: new token
     path: /-/user_settings/personal_access_tokens/granular/new
     aliases: [new token, new pat, create token]
   - id: new-legacy-token
     name: New legacy access token
+    command: new legacy token
     path: /-/user_settings/personal_access_tokens/legacy/new
     aliases: [new legacy token, new legacy pat]

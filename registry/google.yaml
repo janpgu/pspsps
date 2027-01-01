@@ -9,6 +9,7 @@ destinations:
     aliases: [2fa, two factor authentication, sign in]
   - id: passwords
     name: Password Manager
+    command: passwords
     path: /
     aliases: [passwords, saved passwords]
     origin: https://passwords.google.com
@@ -19,37 +20,44 @@ destinations:
     origin: https://one.google.com
   - id: devices
     name: Your devices
+    command: devices
     path: /device-activity
     origin: https://myaccount.google.com
     aliases: [devices, sessions, logins]
   - id: connections
     name: Third-party connections
+    command: connected apps
     path: /connections
     origin: https://myaccount.google.com
     aliases: [connected apps, permissions]
   - id: privacy
     name: Data and privacy
+    command: privacy
     path: /data-and-privacy
     origin: https://myaccount.google.com
     aliases: [privacy]
   - id: payments
     name: Payments and subscriptions
+    command: payments
     path: /payments-and-subscriptions
     origin: https://myaccount.google.com
     aliases: [payments, billing]
   - id: one
     name: Google One settings
+    command: one cancel
     path: /settings
     aliases:
       [cancel, one cancel, cancel one, gmail cancel, drive cancel, one subscription, manage storage]
     origin: https://one.google.com
   - id: play
     name: Play subscriptions
+    command: play cancel
     path: /store/account/subscriptions
     aliases: [play cancel, cancel play, google play cancel, cancel, play store subscriptions]
     origin: https://play.google.com
   - id: personal-info
     name: Personal info
+    command: profile
     path: /personal-info
     origin: https://myaccount.google.com
     aliases: [profile]

@@ -27,6 +27,7 @@ destinations:
     aliases: [wanted]
   - id: download-clients
     name: Download clients
+    command: clients
     path: /settings/downloadclients
     aliases: [clients]
   - id: indexers
