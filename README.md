@@ -4,7 +4,7 @@
   <strong>Open pages by name in Chrome.</strong> Try <kbd>Alt</kbd> + <kbd>J</kbd> → <code>gmail rules</code> → <kbd>Enter</kbd> for Gmail’s filters.
 </p>
 
-https://github.com/user-attachments/assets/e38d2565-266d-413a-955f-368186e47168
+https://github.com/user-attachments/assets/c9ed4e04-68cc-4a7d-9e18-f2981436211e
 
 <p align="center">
   <a href="https://janpgu.github.io/pspsps/">Try it in your browser</a> ·

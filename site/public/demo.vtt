@@ -5,30 +5,40 @@ WEBVTT
 Looking for filters in Gmail settings.
 
 00:06.000 --> 00:09.700
-Press Alt + J, type “gmail rules”
+In Gmail, press Alt + J, type “rules”
 and press Enter to open Filters.
 
-00:10.000 --> 00:12.800
-“yt subscriptions” opens YouTube subscriptions.
+00:10.000 --> 00:11.580
+“youtube subscriptions”
 
-00:13.000 --> 00:15.800
-“netflix history” opens viewing activity.
+00:11.580 --> 00:13.070
+“amazon orders”
 
-00:16.000 --> 00:19.700
+00:13.070 --> 00:14.650
+“netflix history”
+
+00:14.650 --> 00:16.630
+“youtube cancel” opens Paid memberships.
+
+00:16.630 --> 00:18.650
 “spotify cancel” opens the plan page.
 
-00:20.000 --> 00:22.800
+00:18.650 --> 00:22.650
 On GitHub, “ci” opens the repository’s workflows.
 
-00:23.000 --> 00:25.800
-“sonarr queue” opens the saved server’s queue.
+00:22.650 --> 00:26.600
+On your own servers, try “sonarr queue”
+or “ha automations”.
 
-00:26.000 --> 00:31.800
+00:26.600 --> 00:31.180
 Save “tv” as an alias for Jellyfin
 and pin a shortcut with Alt + P.
 
-00:32.000 --> 00:35.800
-Explore the shortcuts or add your own.
+00:31.180 --> 00:33.500
+Try “gm dra” for Gmail Drafts.
+
+00:33.500 --> 00:35.800
+Explore 750+ shortcuts or add your own.
 
 00:36.000 --> 00:39.000
 pspsps. Summon your shortcuts.
