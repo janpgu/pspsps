@@ -68,6 +68,21 @@ test('preview commands without navigating or sending queries', async ({ page }) 
   expect(requests.filter((url) => !url.startsWith(base + 'assets/'))).toEqual([]);
 });
 
+test('try abbreviated searches from Explore in the demo', async ({ page }) => {
+  const directory = page.locator('#shortcuts');
+  const input = page.getByRole('textbox', { name: 'Try a shortcut' });
+  for (const [command, address] of [
+    ['gm dra', 'mail.google.com/mail/u/0/#drafts'],
+    ['spot lib', 'open.spotify.com/collection'],
+  ] as const) {
+    await directory.getByRole('button', { name: command, exact: true }).click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue(command);
+    await expect(page.locator('.result')).toContainText(address);
+    await expect(page).toHaveURL(base);
+  }
+});
+
 test('use the advertised Spotify command in the hint, row and preview', async ({ page }) => {
   const directory = page.locator('#shortcuts');
   await directory.getByRole('button', { name: /^Spotify/ }).click();

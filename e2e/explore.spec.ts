@@ -55,6 +55,13 @@ test('examples preview a search, Explore filters the local catalog and shares pi
     const cards = page.getByRole('link');
     await expect(cards).toHaveCount(services.length);
     const search = page.getByLabel('Search services and shortcuts');
+    await expect(
+      page.getByText('Try gm dra for Gmail Drafts or spot lib for Spotify Library.'),
+    ).toBeVisible();
+    await search.fill('gm dra');
+    await expect(cards).toHaveText([/Gmail.*Drafts/s]);
+    await search.fill('spot lib');
+    await expect(cards).toHaveText([/Spotify.*Library/s]);
     await search.fill('spotify cancel');
     await expect(cards).toHaveCount(1);
     await search.press('Enter');

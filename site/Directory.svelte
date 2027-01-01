@@ -5,6 +5,7 @@
   import type { Result } from '../src/core/resolve';
   import type { Service } from '../src/core/types';
   import Icon from '../src/ui/Icon.svelte';
+  import PrefixTip from '../src/ui/PrefixTip.svelte';
   import { services, total, examples } from './catalog';
 
   let { ontry }: { ontry: (command: string, result?: Result) => void } = $props();
@@ -69,7 +70,10 @@
 
 <section id="shortcuts">
   <h2>Explore shortcuts</h2>
-  <p>{total} shortcuts across {services.length} services.</p>
+  <p>
+    {total} shortcuts across {services.length} services.
+    <span class="tip"><PrefixTip {services} {ontry} /></span>
+  </p>
   <div class="filters">
     <label>
       <Icon name="search" /><input
@@ -183,6 +187,12 @@
   p {
     margin: 1cqw 0 2.8cqw;
     color: #e4cee9;
+  }
+  .tip {
+    display: block;
+    margin-top: 0.4em;
+    font-size: 1rem;
+    text-wrap: balance;
   }
   .filters,
   label,

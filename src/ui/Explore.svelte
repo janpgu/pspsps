@@ -11,6 +11,7 @@
   import Editor from './Editor.svelte';
   import Icon from './Icon.svelte';
   import Midnight from './Midnight.svelte';
+  import PrefixTip from './PrefixTip.svelte';
   import ServiceView from './ServiceView.svelte';
 
   let { data }: { data: Awaited<ReturnType<typeof loadExplore>> } = $props();
@@ -190,7 +191,7 @@
     {/if}
   {:else}
     <h1>Explore shortcuts</h1>
-    <p class="subtitle">Choose a service to see what you can type in pspsps.</p>
+    <p class="subtitle"><PrefixTip {services} /></p>
     {#if prefs.services?.some((entry) => entry.hidden)}
       <p>Manage hidden services in Saved shortcuts → Aliases &amp; hidden services.</p>
     {/if}

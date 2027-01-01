@@ -42,6 +42,14 @@ it('matches service names and shortcut aliases before setup', () => {
 });
 
 it.each([
+  ['gm dra', 'gmail:drafts'],
+  ['spot lib', 'spotify:library'],
+])('resolves the Explore example "%s" without an active site or saved shortcuts', (query, key) => {
+  const search = createSearch(catalog, undefined, []);
+  expect(search(query).results.map((result) => result.key)).toEqual([key]);
+});
+
+it.each([
   ['spotify', 'Manage Premium', 'cancel'],
   ['github', 'Actions', 'ci'],
   ['github', 'Pull requests', 'pr'],
