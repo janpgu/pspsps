@@ -75,6 +75,33 @@ it('resolves short examples on their own sites, including repositories and saved
   }
 });
 
+it('uses the same destination for each service alias in the demo', () => {
+  const page = new URL('https://github.com/janpgu/pspsps');
+  const lookup = createSearch(catalog, page, saved, 'de', undefined, 'octocat');
+  for (const site of catalog.services) {
+    const { aliases } = serviceDetails(site, saved, 'de', page, undefined, 'octocat');
+    for (const { name, command } of aliases) {
+      const match = lookup(command);
+      const full = lookup(site.name + command.slice(name.length));
+      expect(match.ambiguous, command).toBe(false);
+      expect(match.results[0]?.service, command).toBe(site.name);
+      expect(match.results[0]?.key, command).toBe(full.results[0]?.key);
+    }
+  }
+});
+
+it('includes the custom alias in See all without repeating existing names', () => {
+  const onGithub = (alias: string) => {
+    const prefs = { pins: [], usage: {}, services: [{ id: 'github', alias, hidden: false }] };
+    const page = new URL('https://github.com/');
+    const { context } = createSearch(catalog, page, [], '', prefs)('');
+    return serviceDetails(context!, [], '', page).aliases.map(({ name }) => name);
+  };
+  expect(onGithub('my git')).toEqual(['gh', 'git', 'my git']);
+  expect(onGithub('GH')).toEqual(['gh', 'git']);
+  expect(onGithub('GitHub')).toEqual(['gh', 'git']);
+});
+
 it('keeps global GitHub shortcuts available without inventing a repository', () => {
   const github = service('github');
   const empty = serviceDetails(github, [], '');

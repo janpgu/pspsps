@@ -155,11 +155,22 @@ export function serviceDetails(
         command !== shortCommand,
     );
   const site = market?.domain ?? serverName ?? service.name;
+  const seen = new Set([normalize(service.name)]);
+  const aliases = service.aliases
+    .filter((alias) => {
+      const key = normalize(alias);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map((name) => ({ name, command: example ? name + ' ' + example.shortCommand : name }));
+  const alternative = aliases[0] && !market && !serverName ? ` or “${aliases[0].command}”` : '';
   return {
     rows,
+    aliases,
     hint:
       service.id !== 'chrome' && example?.result
-        ? `On ${site}, type “${example.shortCommand}”. From another site, type “${example.command}”.`
+        ? `On ${site}, type “${example.shortCommand}”. From another site, type “${example.command}”${alternative}.`
         : undefined,
     options,
     selected,

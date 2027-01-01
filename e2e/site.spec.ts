@@ -76,6 +76,7 @@ test('browse a category, filter tasks and try a destination', async ({ page }) =
   const search = page.getByRole('searchbox');
   await search.fill('sonarr queue');
   await grid.getByRole('button', { name: /Sonarr/ }).click();
+  await expect(page.getByRole('group', { name: 'Service aliases' })).toHaveCount(0);
   await grid.getByRole('button', { name: /Queue/ }).click();
   await expect(page.getByRole('textbox')).toHaveValue('sonarr queue');
   await expect(page.locator('.result')).toContainText('sonarr.example.org/activity/queue');
@@ -91,8 +92,17 @@ test('explain short commands and preview full GitHub commands across pages', asy
   const directory = page.locator('#shortcuts');
   await directory.getByRole('button', { name: /^GitHub/ }).click();
   await expect(directory).toContainText(
-    'On GitHub, type “billing”. From another site, type “github billing”.',
+    'On GitHub, type “billing”. From another site, type “github billing” or “gh billing”.',
   );
+  const aliases = directory.getByRole('group', { name: 'Service aliases' });
+  for (const name of ['gh', 'git']) {
+    const chip = aliases.getByRole('button', { name: 'Try ' + name + ' billing' });
+    await expect(chip).toHaveText(name);
+    await chip.click();
+    await expect(page.getByRole('textbox')).toBeFocused();
+    await expect(page.getByRole('textbox')).toHaveValue(name + ' billing');
+    await expect(page.locator('.result')).toContainText('github.com/settings/billing/summary');
+  }
   await expect(directory.getByRole('button', { name: /^Actions/ })).toContainText('github actions');
   await directory.getByRole('button', { name: 'Next page' }).click();
   await expect(directory.getByRole('button', { name: /^Plans and licensing/ })).toContainText(

@@ -89,7 +89,25 @@
     </div>
   </div>
   {#if selected}
-    <button class="back" bind:this={back} onclick={close}>← All services / {selected.name}</button>
+    <div class="service-heading">
+      <button class="back" bind:this={back} onclick={close}>
+        ← All services / {selected.name}
+      </button>
+      {#if details?.aliases.length}
+        <div class="aliases" role="group" aria-label="Service aliases">
+          Aliases
+          {#each details.aliases as { name, command }}
+            <button
+              title={'Try ' + command}
+              aria-label={'Try ' + command}
+              onclick={() => ontry(command)}
+            >
+              {name}
+            </button>
+          {/each}
+        </div>
+      {/if}
+    </div>
     {#if details?.hint}
       <p class="hint">
         {details.hint}
@@ -223,10 +241,32 @@
   option {
     background: #281838;
   }
-  .back {
-    display: block;
+  .service-heading,
+  .aliases {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .service-heading {
     padding-top: 1em;
+    gap: 0.5em 1.25em;
+  }
+  .back {
     color: var(--gold);
+  }
+  .aliases {
+    gap: 0.5em;
+    color: #e4cee9;
+    font-size: 1rem;
+  }
+  .aliases button {
+    padding: 0.15em 0.65em;
+    border: 1px solid #9375a4;
+    border-radius: 0.5em;
+    background: #1e132eb0;
+  }
+  .aliases button:hover {
+    border-color: var(--gold);
   }
   .hint {
     text-align: left;

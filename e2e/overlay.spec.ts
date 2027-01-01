@@ -88,7 +88,9 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
     const filter = palette.getByLabel('Filter shortcuts');
     await expect(filter).toBeFocused();
     await expect(
-      palette.getByText('On GitHub, type “billing”. From another site, type “github billing”.'),
+      palette.getByText(
+        'On GitHub, type “billing”. From another site, type “github billing” or “gh billing”.',
+      ),
     ).toBeVisible();
     await filter.fill('ci');
     await filter.press('ArrowDown');

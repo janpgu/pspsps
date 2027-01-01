@@ -82,6 +82,14 @@
       {service.destinations.length === 1 ? 'shortcut' : 'shortcuts'}
     </span>
   </header>
+  {#if details.aliases.length}
+    <div class="aliases" role="group" aria-label="Service aliases">
+      Aliases
+      {#each details.aliases as { name }}
+        <span class="phrase">{name}</span>
+      {/each}
+    </div>
+  {/if}
   <div class="tools">
     <label>
       <Icon name="search" size={16} />
@@ -198,6 +206,7 @@
     overflow-wrap: anywhere;
   }
   header,
+  .aliases,
   .hint,
   .setup {
     font-size: 13px;
@@ -205,6 +214,16 @@
   }
   h1 {
     color: var(--ink);
+  }
+  .aliases {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 16px 0;
+  }
+  .aliases .phrase {
+    max-width: 100%;
   }
   .tools,
   .setup,

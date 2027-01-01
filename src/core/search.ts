@@ -94,7 +94,7 @@ export function createSearch(
   const here = page?.href.replace(/\/$/, '');
   const hereWithSlash = here + '/';
   const site = candidates.find((item) => item.homepage && item.contextual);
-  const context = catalog.services.find((service) => service.name === site?.service);
+  const context = visible.services.find((service) => service.name === site?.service);
   const suggested = suggestions(candidates, market, here, prefs);
   return (input: string) => {
     if (!input.trim())
