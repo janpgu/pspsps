@@ -94,7 +94,7 @@ export function createSearch(
   const here = page?.href.replace(/\/$/, '');
   const hereWithSlash = here + '/';
   const site = candidates.find((item) => item.homepage && item.contextual);
-  const context = catalog.services.find((service) => service.name === site?.service);
+  const context = visible.services.find((service) => service.name === site?.service);
   const suggested = suggestions(candidates, market, here, prefs);
   return (input: string) => {
     if (!input.trim())
@@ -152,6 +152,11 @@ export function createSearch(
     const results: Result[] = [];
     const seen = new Set<string>();
     const top = matches[0];
+    // Only a task typed on its own can break a tie. A shared service alias
+    // such as "npm" may still identify more than one destination.
+    const local = top?.rank === 5 && top.item.contextual && top.item.destination;
+    const localTask =
+      local && [local.name, ...local.aliases].some((name) => normalize(name) === query);
     // Partial input like "sheets" can preview a blank file, but must not create one on Enter.
     let ambiguous = !!top?.item.destination?.createsOnOpen && top.rank !== 5;
     let alreadyHere = false;
@@ -172,13 +177,8 @@ export function createSearch(
           if (query && rank === top?.rank) alreadyHere = true;
           continue;
         }
-        // A repository command such as "issues" is scoped to the current repo.
-        // A matching saved shortcut still requires an explicit choice.
-        const otherSite =
-          top?.item.destination?.context === 'repository' &&
-          top.item.contextual &&
-          item.service !== top.item.service &&
-          !item.private;
+        // A saved name or another local match still needs an explicit choice.
+        const otherSite = localTask && !item.contextual && (!item.private || !!item.destination);
         if (
           query &&
           !otherSite &&

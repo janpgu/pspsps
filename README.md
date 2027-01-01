@@ -37,7 +37,9 @@ On Chrome’s New Tab page and other protected pages, pspsps opens a separate wi
 
 ## Explore shortcuts
 
-On YouTube, **Alt+J** brings up Subscriptions and Watch Later. In a GitHub repository, `ci` opens that project’s Actions. Save the repo as `kronk` and `kronk releases` works from any tab.
+On GitHub, press **Alt+J**, type `billing` and press **Enter** to open GitHub Billing. From another site, type `github billing`. You can leave out the service name when the task has one exact match on the current site. If a saved link has the same name, pspsps asks you to choose.
+
+In a GitHub repository, `ci` opens that project’s Actions. Save the repo as `kronk` and `kronk releases` works from any tab.
 
 <p align="center">
   <img src="docs/youtube.webp" width="48%" alt="Dark palette on YouTube with Watch Later selected and a link to all 15 YouTube shortcuts.">
@@ -45,6 +47,8 @@ On YouTube, **Alt+J** brings up Subscriptions and Watch Later. In a GitHub repos
 </p>
 
 Choose **See all** for the current site or click the **compass** to browse [the shortcut directory](https://janpgu.github.io/pspsps/#shortcuts). In Explore, search by task or filter by category. Pick a service to see what to type, pin a favorite or open a page in a new tab.
+
+Explore lists aliases under each service name. You can use any of them in place of the full name, so `gh billing` and `git billing` both open GitHub Billing. Select an alias in the website directory to preview a command.
 
 ![Explore with a search field, category filters and popular services including YouTube, Spotify, GitHub, Gmail, Amazon and Netflix.](docs/explore.webp)
 

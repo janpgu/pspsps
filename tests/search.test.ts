@@ -11,6 +11,38 @@ const page = new URL(repo + '/pull/43');
 const search = createSearch(catalog, page, []);
 
 describe('ranking', () => {
+  it.each([
+    ['https://github.com/', 'github:billing'],
+    [page.href, 'github:billing'],
+    ['https://dash.cloudflare.com/', 'cloudflare:billing'],
+    ['https://open.spotify.com/album/123', 'spotify:plan'],
+  ])('selects the exact billing shortcut on %s', (url, key) => {
+    const lookup = createSearch(catalog, new URL(url), []);
+    const match = lookup('billing');
+    expect(match.ambiguous).toBe(false);
+    expect(match.results[0]?.key).toBe(key);
+    expect(match.results.some((item) => item.key === 'docker:billing')).toBe(true);
+    expect(lookup('github billing').results[0]?.key).toBe('github:billing');
+    expect(lookup('github billing').ambiguous).toBe(false);
+  });
+  it('keeps ties explicit without a single exact local task', () => {
+    expect(createSearch(catalog, new URL('https://example.org/'), [])('billing').ambiguous).toBe(
+      true,
+    );
+    expect(search('bill').ambiguous).toBe(true);
+    const google = createSearch(catalog, new URL('https://www.google.com/'), []);
+    expect(google('cancel').ambiguous).toBe(true);
+    const saved = createSearch(catalog, page, [
+      { id: 'custom', kind: 'link', name: 'billing', url: 'https://example.org/' },
+    ]);
+    expect(saved('billing').ambiguous).toBe(true);
+  });
+  it('never sends Enter to another site when the current tab is already on Billing', () => {
+    const billing = new URL('https://github.com/settings/billing/summary');
+    const match = createSearch(catalog, billing, [])('billing');
+    expect(match).toMatchObject({ alreadyHere: true, ambiguous: true });
+    expect(match.results.every((item) => item.url !== billing.href)).toBe(true);
+  });
   const examples: [string, string[]][] = [
     [
       repo + '/actions',
@@ -248,8 +280,10 @@ describe('registry', () => {
     expect(matches.results[0]?.url).toBe(url);
     expect(matches.ambiguous).toBe(false);
   });
-  it('requires a choice for generic cancel and Google billing', () => {
-    expect(search('cancel').ambiguous).toBe(true);
+  it('uses the local cancel alias but requires a choice for generic and Google cancellation', () => {
+    expect(createSearch(catalog, undefined, [])('cancel').ambiguous).toBe(true);
+    expect(search('cancel').ambiguous).toBe(false);
+    expect(search('cancel').results[0]?.key).toBe('github:plans');
     expect(search('google cancel').ambiguous).toBe(true);
   });
   it('omits the current page and never substitutes another match on Enter', () => {
@@ -447,6 +481,10 @@ describe('private servers', () => {
     expect(lookup('sonarr queue').ambiguous).toBe(true);
     expect(lookup('tv queue').results[0]?.url).toBe(tv.url + 'activity/queue');
     expect(lookup('').results.every((row) => !row.private)).toBe(true);
+    const local = createSearch(catalog, new URL(tv.url), [...saved, tv]);
+    expect(local('queue').ambiguous).toBe(false);
+    expect(local('queue').results[0]?.url).toBe(tv.url + 'activity/queue');
+    expect(local('sonarr queue').ambiguous).toBe(true);
   });
 });
 

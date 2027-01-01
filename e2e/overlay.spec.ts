@@ -87,6 +87,11 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
     await palette.getByRole('button', { name: 'See all ' + github.destinations.length }).click();
     const filter = palette.getByLabel('Filter shortcuts');
     await expect(filter).toBeFocused();
+    await expect(
+      palette.getByText(
+        'On GitHub, type “billing”. From another site, type “github billing” or “gh billing”.',
+      ),
+    ).toBeVisible();
     await filter.fill('ci');
     await filter.press('ArrowDown');
     const actions = palette.getByRole('button', { name: /^Actions/ });
@@ -237,6 +242,14 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
     await page.keyboard.type('eases');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('https://github.com/example/project/releases');
+
+    const billing = await open();
+    await billing.getByRole('combobox').fill('billing');
+    await expect(billing.getByRole('option', { selected: true })).toContainText(
+      'github.com/settings/billing/summary',
+    );
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL('https://github.com/settings/billing/summary');
 
     await worker.evaluate(async () => {
       await chrome.storage.local.clear();

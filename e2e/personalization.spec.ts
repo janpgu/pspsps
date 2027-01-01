@@ -40,6 +40,11 @@ test('aliases, visibility and repeated choices persist and can be undone', async
     await explore.goto(root + 'explore.html');
     await explore.getByRole('searchbox').fill('cloud invoices');
     await expect(explore.locator('#card-hetzner')).toBeVisible();
+    await explore.locator('#card-hetzner').click();
+    const aliases = explore.getByRole('group', { name: 'Service aliases' });
+    await expect(aliases.getByText('hetzner cloud', { exact: true })).toBeVisible();
+    await expect(aliases.getByText('cloud', { exact: true })).toBeVisible();
+    await explore.getByRole('button', { name: 'Back' }).click();
     await explore.getByRole('searchbox').fill('tiktok');
     await expect(explore.locator('#card-tiktok')).toHaveCount(0);
     await page.bringToFront();

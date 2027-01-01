@@ -1,8 +1,8 @@
 import { currentMarket, marketplaces } from './amazon';
 import { normalize, matchWords } from './matching';
-import { resolve, type Candidate } from './resolve';
+import { resolve } from './resolve';
 import { forMarket } from './suggestions';
-import type { Destination, Service, Shortcut } from './types';
+import type { Service, Shortcut } from './types';
 import { onServer, repository } from './urls';
 
 export const popular = ['youtube', 'spotify', 'github', 'gmail', 'amazon', 'netflix'];
@@ -93,21 +93,6 @@ export function shortcuts(service: Service, query: string) {
   });
 }
 
-function phrase(service: Service, destination: Destination, result?: Candidate, prefix?: string) {
-  const name = normalize(destination.name);
-  if (service.id === 'google' && destination.aliases.includes('cancel')) {
-    return 'google ' + destination.id + ' cancel';
-  }
-  if (destination.context === 'repository') {
-    const action = destination.id === 'actions' ? 'ci' : name;
-    return result?.projectAlias ? result.projectAlias + ' ' + action : action;
-  }
-  const site = prefix ?? (service.id === 'youtube' ? 'yt' : normalize(service.name));
-  if (destination.aliases.includes('cancel')) return site + ' cancel';
-  if (name.startsWith(site + ' ')) return name;
-  return site + ' ' + (destination.id === 'filters' && service.id === 'gmail' ? 'rules' : name);
-}
-
 // Only pass one instance into the palette resolver. An unchosen scope has no navigable URL.
 export function serviceDetails(
   service: Service,
@@ -138,26 +123,55 @@ export function serviceDetails(
         ? instances[0]?.id
         : undefined;
   const selected = options.find((option) => option.value === (choice ?? fallback))?.value ?? '';
-  const market = marketplaces.find((store) => store.code === selected);
+  const market = amazon ? marketplaces.find((store) => store.code === selected) : undefined;
   const { candidates } = resolve(
     { version: 1, services: [service] },
     page,
     instances.filter((item) => item.id === selected),
     username,
   );
-  const prefix =
-    amazon && market
-      ? 'amazon ' + market.code
-      : server && instances.length > 1
-        ? normalize(instances.find((item) => item.id === selected)?.name ?? service.name)
-        : undefined;
+  const serverName =
+    server && instances.length > 1
+      ? instances.find((item) => item.id === selected)?.name
+      : undefined;
+  const prefix = market ? 'amazon ' + market.code : normalize(serverName ?? service.name);
   const rows = service.destinations.map((destination) => {
     const candidate = candidates.find((item) => item.destination === destination);
     const result = candidate && amazon ? market && forMarket(candidate, market) : candidate;
-    return { destination, result, command: phrase(service, destination, result, prefix) };
+    const scope = result?.projectAlias ?? prefix;
+    const name = normalize(destination.name);
+    const command =
+      !result?.projectAlias && !serverName && name.startsWith(scope + ' ')
+        ? name
+        : scope + ' ' + name;
+    return { destination, result, command, shortCommand: name };
   });
+  const example =
+    rows.find(({ shortCommand }) => shortCommand === 'billing') ??
+    rows.find(
+      ({ destination, command, shortCommand }) =>
+        !destination.createsOnOpen &&
+        destination.context !== 'repository' &&
+        command !== shortCommand,
+    );
+  const site = market?.domain ?? serverName ?? service.name;
+  const seen = new Set([normalize(service.name)]);
+  const aliases = service.aliases
+    .filter((alias) => {
+      const key = normalize(alias);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map((name) => ({ name, command: example ? name + ' ' + example.shortCommand : name }));
+  const alternative = aliases[0] && !market && !serverName ? ` or “${aliases[0].command}”` : '';
   return {
     rows,
+    aliases,
+    hint:
+      service.id !== 'chrome' && example?.result
+        ? `On ${site}, type “${example.shortCommand}”. From another site, type “${example.command}”${alternative}.`
+        : undefined,
     options,
     selected,
     label: amazon ? 'Amazon store' : server ? 'Server' : 'Repository',

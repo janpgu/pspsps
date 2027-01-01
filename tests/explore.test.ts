@@ -55,6 +55,53 @@ it('teaches phrases the palette resolves to the same addresses and pin keys', ()
   }
 });
 
+it('resolves short examples on their own sites, including repositories and saved servers', () => {
+  for (const site of catalog.services) {
+    if (site.id === 'chrome') continue;
+    const url =
+      site.id === 'github'
+        ? 'https://github.com/acme/project'
+        : site.origin === 'server'
+          ? 'https://home.example/' + site.id
+          : site.origin;
+    const page = new URL(url + '/example');
+    const lookup = createSearch(catalog, page, saved, 'de', undefined, 'octocat');
+    const details = serviceDetails(site, saved, 'de', page, undefined, 'octocat');
+    for (const { shortCommand, command, result } of details.rows) {
+      const match = lookup(shortCommand);
+      expect.soft(match.ambiguous, command).toBe(false);
+      expect.soft(match.results[0]?.key, command).toBe(result?.key);
+    }
+  }
+});
+
+it('uses the same destination for each service alias in the demo', () => {
+  const page = new URL('https://github.com/janpgu/pspsps');
+  const lookup = createSearch(catalog, page, saved, 'de', undefined, 'octocat');
+  for (const site of catalog.services) {
+    const { aliases } = serviceDetails(site, saved, 'de', page, undefined, 'octocat');
+    for (const { name, command } of aliases) {
+      const match = lookup(command);
+      const full = lookup(site.name + command.slice(name.length));
+      expect(match.ambiguous, command).toBe(false);
+      expect(match.results[0]?.service, command).toBe(site.name);
+      expect(match.results[0]?.key, command).toBe(full.results[0]?.key);
+    }
+  }
+});
+
+it('includes the custom alias in See all without repeating existing names', () => {
+  const onGithub = (alias: string) => {
+    const prefs = { pins: [], usage: {}, services: [{ id: 'github', alias, hidden: false }] };
+    const page = new URL('https://github.com/');
+    const { context } = createSearch(catalog, page, [], '', prefs)('');
+    return serviceDetails(context!, [], '', page).aliases.map(({ name }) => name);
+  };
+  expect(onGithub('my git')).toEqual(['gh', 'git', 'my git']);
+  expect(onGithub('GH')).toEqual(['gh', 'git']);
+  expect(onGithub('GitHub')).toEqual(['gh', 'git']);
+});
+
 it('keeps global GitHub shortcuts available without inventing a repository', () => {
   const github = service('github');
   const empty = serviceDetails(github, [], '');
@@ -65,10 +112,14 @@ it('keeps global GitHub shortcuts available without inventing a repository', () 
   );
   const current = serviceDetails(github, saved, '', new URL('https://github.com/org/local/issues'));
   expect(current.rows[0]).toMatchObject({
-    command: 'ci',
+    command: 'github actions',
     result: { key: 'github:actions', url: 'https://github.com/org/local/actions' },
   });
-  expect(serviceDetails(github, saved, '').rows[0]?.command).toBe('work ci');
+  expect(current.rows.every(({ command }) => command.startsWith('github '))).toBe(true);
+  expect(current.rows.find(({ destination }) => destination.id === 'plans')?.command).toBe(
+    'github plans and licensing',
+  );
+  expect(serviceDetails(github, saved, '').rows[0]?.command).toBe('work actions');
 });
 
 it('requires a choice for multiple servers and confines the inline view to the current instance by default', () => {
