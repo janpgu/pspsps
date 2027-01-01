@@ -30,10 +30,11 @@
       .map((service) => ({ service, entries: shortcuts(service, query) }))
       .filter(({ entries }) => entries.length),
   );
+  const details = $derived(selected && examples(selected));
   const rows = $derived.by(() => {
-    if (!selected) return matches;
+    if (!details) return matches;
     const entries = matches.find((m) => m.service === selected)?.entries;
-    return examples(selected).filter((row) => entries?.includes(row.destination));
+    return details.rows.filter((row) => entries?.includes(row.destination));
   });
   const limit = $derived(selected ? 6 : narrow.current ? 8 : 9);
   const start = $derived(Math.min(page, Math.max(0, Math.ceil(rows.length / limit) - 1)) * limit);
@@ -89,6 +90,15 @@
   </div>
   {#if selected}
     <button class="back" bind:this={back} onclick={close}>← All services / {selected.name}</button>
+    {#if details?.hint}
+      <p class="hint">
+        {details.hint}
+        {#if selected.id === 'github'}
+          <br />For repository shortcuts, open the repository first or use its saved name, like
+          “kronk issues”.
+        {/if}
+      </p>
+    {/if}
   {/if}
   <div class={['grid', { detail: selected }]} bind:this={grid}>
     {#each rows.slice(start, start + limit) as row}
@@ -217,6 +227,11 @@
     display: block;
     padding-top: 1em;
     color: var(--gold);
+  }
+  .hint {
+    text-align: left;
+    margin: 0.5em 0 0;
+    font-size: 1rem;
   }
   .grid {
     display: grid;

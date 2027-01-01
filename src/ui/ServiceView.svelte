@@ -120,6 +120,7 @@
       </select>
     {/if}
   </div>
+  {#if details.hint}<p class="hint">{details.hint}</p>{/if}
   {#if details.setup && !readOnly}
     <div class="setup">
       <span>
@@ -192,7 +193,12 @@
     flex-direction: column;
     min-height: 0;
   }
+  .hint {
+    margin: 0 16px 10px;
+    overflow-wrap: anywhere;
+  }
   header,
+  .hint,
   .setup {
     font-size: 13px;
     color: var(--muted);

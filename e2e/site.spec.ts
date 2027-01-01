@@ -87,6 +87,22 @@ test('browse a category, filter tasks and try a destination', async ({ page }) =
   await expect(grid.getByRole('button', { name: /Gmail/ })).toBeVisible();
 });
 
+test('explain short commands and preview full GitHub commands across pages', async ({ page }) => {
+  const directory = page.locator('#shortcuts');
+  await directory.getByRole('button', { name: /^GitHub/ }).click();
+  await expect(directory).toContainText(
+    'On GitHub, type “billing”. From another site, type “github billing”.',
+  );
+  await expect(directory.getByRole('button', { name: /^Actions/ })).toContainText('github actions');
+  await directory.getByRole('button', { name: 'Next page' }).click();
+  await expect(directory.getByRole('button', { name: /^Plans and licensing/ })).toContainText(
+    'github plans and licensing',
+  );
+  await directory.getByRole('button', { name: /^Billing/ }).click();
+  await expect(page.getByRole('textbox')).toHaveValue('github billing');
+  await expect(page.locator('.result')).toContainText('github.com/settings/billing/summary');
+});
+
 test('respect reduced motion and keep the preview readable across screen sizes', async ({
   page,
 }) => {

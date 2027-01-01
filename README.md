@@ -37,7 +37,9 @@ On Chrome’s New Tab page and other protected pages, pspsps opens a separate wi
 
 ## Explore shortcuts
 
-On YouTube, **Alt+J** brings up Subscriptions and Watch Later. In a GitHub repository, `ci` opens that project’s Actions. Save the repo as `kronk` and `kronk releases` works from any tab.
+On GitHub, press **Alt+J**, type `billing` and press **Enter** to open GitHub Billing. From another site, type `github billing`. You can leave out the service name when the task has one exact match on the current site. If a saved link has the same name, pspsps asks you to choose.
+
+In a GitHub repository, `ci` opens that project’s Actions. Save the repo as `kronk` and `kronk releases` works from any tab.
 
 <p align="center">
   <img src="docs/youtube.webp" width="48%" alt="Dark palette on YouTube with Watch Later selected and a link to all 15 YouTube shortcuts.">

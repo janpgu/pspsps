@@ -27,5 +27,5 @@ const market = 'de';
 const profile = 'janpgu';
 export const search = createSearch(catalog, page, saved, market, undefined, profile);
 export function examples(service: Service) {
-  return serviceDetails(service, saved, market, page, undefined, profile).rows;
+  return serviceDetails(service, saved, market, page, undefined, profile);
 }
