@@ -5,6 +5,7 @@ aliases: [appletv, apple tv plus]
 destinations:
   - id: subscription-guide
     name: Subscription guide
+    command: cancel
     path: /en-us/118428
     origin: https://support.apple.com
     aliases: [account, cancel, subscription]

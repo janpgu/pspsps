@@ -20,6 +20,7 @@ destinations:
     aliases: [settings]
   - id: account-center
     name: Account center
+    command: cancel
     path: /
     origin: https://accountscenter.instagram.com
     aliases: [privacy, security, meta verified, cancel, subscriptions]

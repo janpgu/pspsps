@@ -9,6 +9,7 @@ destinations:
     aliases: [monitors]
   - id: status-pages
     name: Status pages
+    command: status
     path: /manage-status-page
     aliases: [status]
   - id: maintenance
@@ -23,6 +24,7 @@ destinations:
     path: /settings/security
   - id: general-settings
     name: General settings
+    command: settings
     path: /settings/general
     aliases: [settings]
   - id: new-monitor
@@ -35,5 +37,6 @@ destinations:
     aliases: [add status page]
   - id: new-maintenance
     name: Schedule maintenance
+    command: add maintenance
     path: /add-maintenance
     aliases: [add maintenance, new maintenance]

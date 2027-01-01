@@ -50,6 +50,8 @@ Choose **See all** for the current site or click the **compass** to browse [the 
 
 Explore lists aliases under each service name. You can use any of them in place of the full name, so `gh billing` and `git billing` both open GitHub Billing. Select an alias in the website directory to preview a command.
 
+The title tells you which page opens. The command underneath shows what to type. For example, `spotify cancel` opens **Manage Premium**, where you can review your plan. You can also search for `spotify manage premium`.
+
 ![Explore with a search field, category filters and popular services including YouTube, Spotify, GitHub, Gmail, Amazon and Netflix.](docs/explore.webp)
 
 **Wrong destination?** Find the shortcut in Explore and click the flag beside it. Review the draft on GitHub before posting. Leave out private URLs and account details.

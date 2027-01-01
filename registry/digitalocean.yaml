@@ -13,6 +13,7 @@ destinations:
     aliases: [db]
   - id: kubernetes
     name: Kubernetes
+    command: k8s
     path: /kubernetes/clusters
     aliases: [k8s]
   - id: spaces
@@ -28,6 +29,7 @@ destinations:
     path: /networking/firewalls
   - id: api-tokens
     name: API tokens
+    command: tokens
     path: /account/api/tokens
     aliases: [tokens, api keys]
   - id: billing
@@ -36,6 +38,7 @@ destinations:
     aliases: [invoices, payments]
   - id: account-deactivation
     name: Account deactivation
+    command: cancel
     path: /platform/accounts/deactivate/
     origin: https://docs.digitalocean.com
     aliases: [cancel]
@@ -51,14 +54,17 @@ destinations:
     aliases: [create droplet, new server, new vps]
   - id: new-database
     name: New database cluster
+    command: new database
     path: /databases/new
     aliases: [new database, create database, new db]
   - id: new-kubernetes
     name: New Kubernetes cluster
+    command: new k8s
     path: /kubernetes/clusters/new
     aliases: [new cluster, new k8s]
   - id: new-space
     name: New Spaces bucket
+    command: new bucket
     path: /spaces/new
     aliases: [new bucket, new space]
   - id: new-firewall

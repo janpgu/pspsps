@@ -12,6 +12,7 @@ destinations:
     aliases: [games]
   - id: subscriptions
     name: Subscriptions
+    command: cancel
     path: /subscriptions
     aliases: [subs, cancel]
   - id: drops-inventory

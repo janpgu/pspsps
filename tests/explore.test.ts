@@ -41,6 +41,35 @@ it('matches service names and shortcut aliases before setup', () => {
   expect(shortcuts(service('spotify'), 'yt')).toHaveLength(0);
 });
 
+it.each([
+  ['spotify', 'Manage Premium', 'cancel'],
+  ['github', 'Actions', 'ci'],
+  ['github', 'Pull requests', 'pr'],
+  ['github', 'Billing', 'billing'],
+  ['github', 'Notifications', 'notifications'],
+  ['gmail', 'Filters', 'rules'],
+  ['youtube', 'Watch history', 'history'],
+  ['chrome', 'Extension shortcuts', 'shortcuts'],
+])(
+  'shows the preferred example for %s / %s without renaming the page',
+  (id, name, shortCommand) => {
+    const { rows } = serviceDetails(service(id), [], '');
+    const row = rows.find(({ destination }) => destination.name === name);
+    expect(row).toMatchObject({ shortCommand, command: id + ' ' + shortCommand });
+  },
+);
+
+it('shows cancel consistently and distinguishes services with multiple cancellation pages', () => {
+  for (const site of catalog.services) {
+    const cancellations = site.destinations.filter((d) => d.aliases.includes('cancel'));
+    if (cancellations.length === 1) expect(cancellations[0]?.command, site.id).toBe('cancel');
+  }
+  const { rows } = serviceDetails(service('google'), [], '');
+  expect(
+    rows.filter((row) => row.destination.aliases.includes('cancel')).map((row) => row.command),
+  ).toEqual(['google one cancel', 'google play cancel']);
+});
+
 it('teaches phrases the palette resolves to the same addresses and pin keys', () => {
   const search = createSearch(catalog, undefined, saved, 'de', undefined, 'octocat');
   for (const site of catalog.services) {
@@ -112,14 +141,14 @@ it('keeps global GitHub shortcuts available without inventing a repository', () 
   );
   const current = serviceDetails(github, saved, '', new URL('https://github.com/org/local/issues'));
   expect(current.rows[0]).toMatchObject({
-    command: 'github actions',
+    command: 'github ci',
     result: { key: 'github:actions', url: 'https://github.com/org/local/actions' },
   });
   expect(current.rows.every(({ command }) => command.startsWith('github '))).toBe(true);
   expect(current.rows.find(({ destination }) => destination.id === 'plans')?.command).toBe(
-    'github plans and licensing',
+    'github cancel',
   );
-  expect(serviceDetails(github, saved, '').rows[0]?.command).toBe('work actions');
+  expect(serviceDetails(github, saved, '').rows[0]?.command).toBe('work ci');
 });
 
 it('requires a choice for multiple servers and confines the inline view to the current instance by default', () => {

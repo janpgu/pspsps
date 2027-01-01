@@ -20,6 +20,7 @@ destinations:
     path: /firewalls
   - id: kubernetes
     name: Kubernetes
+    command: k8s
     path: /kubernetes
     aliases: [k8s]
   - id: billing
@@ -32,6 +33,7 @@ destinations:
     aliases: [keys]
   - id: stop-billing-guide
     name: Stop billing guide
+    command: cancel
     path: /cloud-computing/docs/stop-further-billing
     origin: https://techdocs.akamai.com
     aliases: [cancel]
@@ -50,6 +52,7 @@ destinations:
     aliases: [create volume]
   - id: new-cluster
     name: New Kubernetes cluster
+    command: new k8s
     path: /kubernetes/create
     aliases: [new cluster, new k8s]
   - id: new-firewall
@@ -58,5 +61,6 @@ destinations:
     aliases: [create firewall]
   - id: new-ticket
     name: New support ticket
+    command: new ticket
     path: /support/tickets/new
     aliases: [new ticket, contact support]

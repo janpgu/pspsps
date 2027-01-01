@@ -210,6 +210,7 @@ const schema = z.strictObject({
       z.strictObject({
         id,
         name: label,
+        command: label.optional(),
         aliases: z.array(label).default([]),
         path: z.string(),
         context: z.enum(['repository', 'mailbox', 'profile']).optional(),
@@ -221,9 +222,14 @@ const schema = z.strictObject({
     .nonempty(),
 });
 
-function checkNames(entries: { id: string; name: string; aliases: string[] }[], scope: string) {
+function checkNames(
+  entries: { id: string; name: string; aliases: string[]; command?: string }[],
+  scope: string,
+) {
   const seen = new Map<string, string>();
-  for (const { id, name, aliases } of entries) {
+  for (const { id, name, aliases, command } of entries) {
+    if (command !== undefined && !aliases.includes(command))
+      throw new Error(`Preferred command for ${scope}/${id} must be an existing alias: ${command}`);
     for (const term of [name, ...aliases]) {
       const key = normalize(term);
       if (!key) throw new Error(`Empty search term in ${scope}: ${term}`);
@@ -240,6 +246,7 @@ function checkNames(entries: { id: string; name: string; aliases: string[] }[], 
         if (
           scope === 'google' &&
           key === 'cancel' &&
+          !entries.some((entry) => entry.command && normalize(entry.command) === key) &&
           [id, previous].sort().join(',') === 'one,play'
         )
           continue;
@@ -305,6 +312,7 @@ export function compileCatalog(): Catalog {
   for (const id of [...origins.keys(), ...serverIds]) {
     if (!services.some((service) => service.id === id)) throw new Error('Missing service: ' + id);
   }
+  checkNames(chromeService.destinations, chromeService.id);
   services.push(chromeService);
   checkNames(services, 'services');
   return { version: 1, services };

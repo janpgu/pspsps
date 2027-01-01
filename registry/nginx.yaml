@@ -5,10 +5,12 @@ aliases: [nginx, npm]
 destinations:
   - id: proxy
     name: Proxy hosts
+    command: hosts
     path: /nginx/proxy
     aliases: [hosts, proxies]
   - id: certificates
     name: Certificates
+    command: certs
     path: /certificates
     aliases: [certs, ssl, tls]
   - id: access
@@ -17,6 +19,7 @@ destinations:
     aliases: [acl, access]
   - id: redirects
     name: Redirection hosts
+    command: redirects
     path: /nginx/redirection
     aliases: [redirects]
   - id: streams
@@ -24,6 +27,7 @@ destinations:
     path: /nginx/stream
   - id: audit
     name: Audit log
+    command: logs
     path: /audit-log
     aliases: [logs]
   - id: users

@@ -20,5 +20,6 @@ destinations:
     aliases: [sessions]
   - id: create-pin
     name: Create pin
+    command: new pin
     path: /pin-creation-tool/
     aliases: [new pin]

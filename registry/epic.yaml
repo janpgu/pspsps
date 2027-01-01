@@ -9,6 +9,7 @@ destinations:
     aliases: [profile]
   - id: transactions
     name: Transactions
+    command: orders
     path: /account/transactions
     aliases: [orders, purchases]
   - id: connections
@@ -17,6 +18,7 @@ destinations:
     aliases: [linked accounts]
   - id: subscriptions
     name: Subscriptions
+    command: cancel
     path: /account/subscriptions
     aliases: [cancel]
   - id: free-games

@@ -12,6 +12,7 @@ destinations:
     aliases: [query]
   - id: alert-rules
     name: Alert rules
+    command: alerts
     path: /alerting/list
     aliases: [alerts]
   - id: data-sources
@@ -31,6 +32,7 @@ destinations:
     path: /plugins
   - id: import-dashboard
     name: Import dashboard
+    command: import
     path: /dashboard/import
     aliases: [import]
   - id: new-dashboard
@@ -40,6 +42,7 @@ destinations:
     hint: Editor
   - id: new-alert
     name: New alert rule
+    command: new alert
     path: /alerting/new
     aliases: [new alert, create alert]
     hint: Editor

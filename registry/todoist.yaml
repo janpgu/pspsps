@@ -27,6 +27,7 @@ destinations:
     aliases: [preferences]
   - id: subscription-guide
     name: Subscription guide
+    command: cancel
     path: /help/account-and-billing/billing/cancel-a-todoist-subscription-08AmJLVkC
     origin: https://www.todoist.com
     aliases: [cancel, billing]

@@ -20,6 +20,7 @@ destinations:
     aliases: [integrations]
   - id: billing
     name: Billing
+    command: cancel
     path: /admin/billing
     aliases: [cancel, subscription]
     hint: Workspace owner

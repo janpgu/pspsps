@@ -19,18 +19,21 @@ destinations:
     path: /templates/
   - id: billing-guide
     name: Change or cancel a plan
+    command: cancel
     path: /hc/en-us/articles/360046216313-Upgrade-or-downgrade-your-plan
     origin: https://help.figma.com
     aliases: [cancel, downgrade, billing, subscription]
     hint: Instructions
   - id: new-design
     name: New design file
+    command: new file
     path: /new
     aliases: [figma new, new design, new file]
     hint: Creates a blank file
     createsOnOpen: true
   - id: new-board
     name: New FigJam board
+    command: new figjam
     path: /jam
     aliases: [figjam new, new board, new figjam]
     hint: Creates a blank board

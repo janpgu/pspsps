@@ -4,6 +4,7 @@ origin: https://mail.google.com
 destinations:
   - id: filters
     name: Filters
+    command: rules
     path: '/mail/u/{account}/#settings/filters'
     aliases: [filters and blocked addresses, rules, email rules, blocked senders, gmail settings]
     context: mailbox
@@ -14,6 +15,7 @@ destinations:
     context: mailbox
   - id: forwarding
     name: Forwarding and POP/IMAP
+    command: forwarding
     path: '/mail/u/{account}/#settings/fwdandpop'
     aliases: [forwarding, forward, imap, pop]
     context: mailbox
@@ -59,6 +61,7 @@ destinations:
     context: mailbox
   - id: accounts-and-import
     name: Accounts and Import
+    command: accounts
     path: '/mail/u/{account}/#settings/accounts'
     aliases: [accounts, import]
     context: mailbox
@@ -69,6 +72,7 @@ destinations:
     context: mailbox
   - id: compose
     name: Compose email
+    command: compose
     path: '/mail/u/{account}/#inbox?compose=new'
     aliases: [compose, new mail, new email, new message]
     context: mailbox

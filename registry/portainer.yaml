@@ -21,6 +21,7 @@ destinations:
     hint: Admin
   - id: account
     name: My account
+    command: account
     path: /#!/account
     aliases: [profile, account]
   - id: teams
@@ -38,10 +39,12 @@ destinations:
     hint: Admin
   - id: new-token
     name: New access token
+    command: new token
     path: '/#!/account/tokens/new'
     aliases: [new token, create token, add access token]
   - id: new-group
     name: New environment group
+    command: new group
     path: '/#!/groups/new'
     aliases: [new group, add group]
     hint: Admin

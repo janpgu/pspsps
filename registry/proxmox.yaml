@@ -5,6 +5,7 @@ aliases: [proxmox, pve]
 destinations:
   - id: summary
     name: Datacenter summary
+    command: dashboard
     path: /#v1:0:18:4:::::::5
     aliases: [dashboard, summary, datacenter]
   - id: storage

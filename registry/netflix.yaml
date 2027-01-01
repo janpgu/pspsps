@@ -8,6 +8,7 @@ destinations:
     aliases: [settings, membership, plan]
   - id: activity
     name: Viewing activity
+    command: history
     path: /settings/viewed
     aliases: [watch history, history, watched]
   - id: list
@@ -16,18 +17,22 @@ destinations:
     aliases: [watchlist, saved]
   - id: profiles
     name: Manage profiles
+    command: profiles
     path: /ManageProfiles
     aliases: [profiles]
   - id: billing
     name: Billing details
+    command: billing
     path: /BillingActivity
     aliases: [billing, payment history, invoices]
   - id: devices
     name: Manage access and devices
+    command: devices
     path: /manageaccountaccess
     aliases: [devices, sessions]
   - id: cancel
     name: Cancel membership
+    command: cancel
     path: /cancelplan
     aliases: [cancel, unsubscribe, end subscription, cancel subscription]
     hint: Review on Netflix

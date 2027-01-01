@@ -78,6 +78,24 @@ it('requires a visible explanation for links that create files on opening', () =
   );
 });
 
+it('requires a preferred command to be an alias of its own destination', () => {
+  const actions = github.destinations.find((d) => d.id === 'actions')!;
+  const validate = (command: string) =>
+    validateService({ ...github, destinations: [{ ...actions, command }] });
+  expect(validate('workflows').destinations[0]?.command).toBe('workflows');
+  expect(() => validate('github ci')).toThrow('existing alias');
+  expect(() => validate('pr')).toThrow('existing alias');
+  expect(() => validate(' ')).toThrow();
+});
+
+it('never advertises the shared Google cancellation alias as a unique shortcut', () => {
+  const google = compileCatalog().services.find((s) => s.id === 'google')!;
+  const destinations = google.destinations.map((d) =>
+    d.id === 'one' ? { ...d, command: 'cancel' } : d,
+  );
+  expect(() => validateService({ ...google, destinations })).toThrow('Conflicting alias');
+});
+
 it('rejects duplicate paths and ambiguous names after punctuation and case folding', () => {
   const first = github.destinations[0]!;
   const second = github.destinations[1]!;

@@ -9,10 +9,12 @@ destinations:
     aliases: [groups]
   - id: virtual-machines
     name: Virtual machines
+    command: vm
     path: '/#browse/Microsoft.Compute/VirtualMachines'
     aliases: [vm, servers]
   - id: subscriptions
     name: Subscriptions
+    command: cancel
     path: '/#blade/Microsoft_Azure_Billing/SubscriptionsBlade'
     aliases: [billing, cancel]
   - id: microsoft-entra
@@ -27,9 +29,11 @@ destinations:
     aliases: [outages]
   - id: new-vm
     name: New virtual machine
+    command: new vm
     path: '/#create/Microsoft.VirtualMachine'
     aliases: [new vm, create vm]
   - id: new-group
     name: New resource group
+    command: new group
     path: '/#create/Microsoft.ResourceGroup'
     aliases: [new group, create resource group]

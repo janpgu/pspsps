@@ -4,6 +4,7 @@ origin: https://www.spotify.com
 destinations:
   - id: plan
     name: Manage Premium
+    command: cancel
     path: /account/subscription/manage/
     aliases:
       [
@@ -19,6 +20,7 @@ destinations:
       ]
   - id: apps
     name: Connected apps
+    command: apps
     path: /account/apps/
     aliases: [apps, authorized apps, permissions]
   - id: account
@@ -27,10 +29,12 @@ destinations:
     aliases: [settings]
   - id: receipts
     name: Order history
+    command: receipts
     path: /account/order-history/
     aliases: [receipts, payments, invoices]
   - id: profile
     name: Edit profile
+    command: profile
     path: /account/profile/
     aliases: [profile, email]
   - id: recover
@@ -45,6 +49,7 @@ destinations:
     aliases: [music]
   - id: liked-songs
     name: Liked songs
+    command: likes
     path: /collection/tracks
     origin: https://open.spotify.com
     aliases: [likes, favorite songs]
@@ -55,6 +60,7 @@ destinations:
     aliases: [up next, spotify queue]
   - id: privacy-settings
     name: Privacy settings
+    command: privacy
     path: /account/privacy/
     aliases: [privacy]
   - id: notifications

@@ -4,14 +4,17 @@ origin: https://store.steampowered.com
 destinations:
   - id: account-details
     name: Account details
+    command: account
     path: /account/
     aliases: [account]
   - id: purchase-history
     name: Purchase history
+    command: orders
     path: /account/history/
     aliases: [orders, purchases]
   - id: subscriptions
     name: Subscriptions
+    command: cancel
     path: /account/subscriptions/
     aliases: [cancel]
   - id: licenses

@@ -12,10 +12,12 @@ destinations:
     aliases: [my projects]
   - id: recents
     name: Recent chats
+    command: chats
     path: /recents
     aliases: [chats, history, conversations, recents]
   - id: billing
     name: Billing
+    command: cancel
     path: /settings/billing
     aliases: [plan, subscription, cancel, cancel pro, unsubscribe]
   - id: settings

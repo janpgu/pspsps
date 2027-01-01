@@ -16,6 +16,7 @@ destinations:
     aliases: [repair, defect, garantie]
   - id: lists
     name: Shopping lists
+    command: lists
     path: /en/shopping-lists
     aliases: [wishlist, lists, merkliste]
   - id: cart
@@ -28,6 +29,7 @@ destinations:
     aliases: [konto, settings]
   - id: connect
     name: Cancel digitec connect
+    command: cancel
     path: /hc/en-us/articles/4404066051218-Termination-deadlines-and-minimum-contract-period
     aliases: [cancel, connect cancel]
     hint: Instructions

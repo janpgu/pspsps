@@ -5,10 +5,12 @@ aliases: [drive]
 destinations:
   - id: my-drive
     name: My Drive
+    command: files
     path: /drive/my-drive
     aliases: [files]
   - id: shared-with-me
     name: Shared with me
+    command: shared
     path: /drive/shared-with-me
     aliases: [shared]
   - id: recent
@@ -29,6 +31,7 @@ destinations:
     aliases: [quota, disk space]
   - id: new-document
     name: New document
+    command: new doc
     path: /document/create
     origin: https://docs.google.com
     aliases: [docs new, new doc, create document]
@@ -36,6 +39,7 @@ destinations:
     createsOnOpen: true
   - id: new-spreadsheet
     name: New spreadsheet
+    command: new sheet
     path: /spreadsheets/create
     origin: https://docs.google.com
     aliases: [sheets new, new sheet, create spreadsheet]
@@ -43,6 +47,7 @@ destinations:
     createsOnOpen: true
   - id: new-presentation
     name: New presentation
+    command: new slides
     path: /presentation/create
     origin: https://docs.google.com
     aliases: [slides new, new slides, create presentation]

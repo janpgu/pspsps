@@ -13,6 +13,7 @@ destinations:
     aliases: [files, uploads]
   - id: gpts
     name: Explore GPTs
+    command: gpts
     path: /gpts
     aliases: [gpts, gpt store]
   - id: mine
@@ -33,6 +34,7 @@ destinations:
     aliases: [preferences]
   - id: billing-guide
     name: Cancel a subscription
+    command: cancel
     path: /en/articles/7232927-canceling-your-chatgpt-subscription
     origin: https://help.openai.com
     aliases: [cancel, cancel plus, billing, subscription, unsubscribe]

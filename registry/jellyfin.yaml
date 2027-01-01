@@ -35,6 +35,7 @@ destinations:
     hint: Admin
   - id: tasks
     name: Scheduled tasks
+    command: tasks
     path: /web/index.html#/dashboard/tasks
     aliases: [tasks, jobs]
     hint: Admin

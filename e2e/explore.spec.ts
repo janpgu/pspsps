@@ -62,7 +62,7 @@ test('examples preview a search, Explore filters the local catalog and shares pi
     await expect(filter).toHaveValue('spotify cancel');
     const premium = page.getByRole('button', { name: /^Manage Premium/ });
     await expect(premium).toBeVisible();
-    await expect(premium).toContainText('spotify manage premium');
+    await expect(premium).toContainText('spotify cancel');
     await page.getByRole('button', { name: 'Pin Manage Premium' }).click();
     await expect(page.getByRole('button', { name: 'Unpin Manage Premium' })).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();

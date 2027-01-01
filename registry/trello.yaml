@@ -12,6 +12,7 @@ destinations:
     aliases: [my cards]
   - id: account-settings
     name: Account settings
+    command: settings
     path: /u/me/account
     aliases: [settings]
   - id: profile
@@ -23,6 +24,7 @@ destinations:
     path: /templates
   - id: billing-guide
     name: Billing guide
+    command: cancel
     path: /trello/docs/change-or-cancel-your-trello-plan/
     origin: https://support.atlassian.com
     aliases: [cancel, subscription]

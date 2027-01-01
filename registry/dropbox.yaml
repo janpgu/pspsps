@@ -12,6 +12,7 @@ destinations:
     aliases: [sharing]
   - id: deleted-files
     name: Deleted files
+    command: trash
     path: /deleted_files
     aliases: [trash]
   - id: settings
@@ -24,10 +25,12 @@ destinations:
     aliases: [devices]
   - id: plan
     name: Plan
+    command: cancel
     path: /account/plan
     aliases: [billing, cancel, subscription]
   - id: transfer
     name: Transfer files
+    command: transfer
     path: /transfer
     aliases: [transfer, new transfer]
   - id: requests

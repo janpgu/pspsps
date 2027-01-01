@@ -25,6 +25,7 @@ destinations:
     aliases: [mail]
   - id: certified-email
     name: Certified email
+    command: pec
     path: /
     origin: https://webmail.pec.it
     aliases: [pec]
@@ -35,6 +36,7 @@ destinations:
     aliases: [help, assistenza, tickets]
   - id: automatic-renewals
     name: Automatic renewals
+    command: cancel
     path: /gestione-pagamenti-fatture/metodi-pagamento/rinnovo-automatico
     origin: https://guide.aruba.it
     aliases: [cancel, rinnovo]

@@ -30,6 +30,7 @@ destinations:
     aliases: [messenger]
   - id: accounts-center
     name: Accounts Center
+    command: cancel
     path: /
     origin: https://accountscenter.facebook.com
     aliases: [cancel, meta verified, subscriptions]

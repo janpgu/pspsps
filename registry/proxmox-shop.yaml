@@ -4,6 +4,7 @@ origin: https://shop.proxmox.com
 destinations:
   - id: subscriptions
     name: My services
+    command: cancel
     path: /clientarea.php?action=services
     aliases: [cancel, proxmox cancel, pve cancel, proxmox subscription, proxmox billing]
   - id: invoices
@@ -12,9 +13,11 @@ destinations:
     aliases: [bills]
   - id: support-tickets
     name: Support tickets
+    command: tickets
     path: /supporttickets.php
     aliases: [tickets]
   - id: new-ticket
     name: New support ticket
+    command: new ticket
     path: /submitticket.php
     aliases: [new ticket, proxmox new ticket, contact support]

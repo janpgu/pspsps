@@ -3,6 +3,7 @@ import type { Preferences } from './suggestions';
 export interface Destination {
   id: string;
   name: string;
+  command?: string;
   aliases: string[];
   path: string;
   context?: 'repository' | 'mailbox' | 'profile';

@@ -9,18 +9,22 @@ destinations:
     aliases: [job search]
   - id: messages
     name: Messaging
+    command: messages
     path: /messaging/
     aliases: [messages, dms, inbox]
   - id: network
     name: My Network
+    command: network
     path: /mynetwork/
     aliases: [network]
   - id: saved
     name: Saved posts
+    command: saved
     path: /my-items/saved-posts/
     aliases: [bookmarks, saved]
   - id: settings
     name: Settings and privacy
+    command: settings
     path: /psettings/
     aliases: [settings, privacy, account]
   - id: notifications
@@ -29,6 +33,7 @@ destinations:
     aliases: [alerts]
   - id: premium
     name: Manage Premium
+    command: cancel
     path: /premium/manage/
     aliases: [cancel, cancel premium, premium cancel, subscription, billing, unsubscribe]
   - id: connections
