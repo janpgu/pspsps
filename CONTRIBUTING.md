@@ -77,4 +77,6 @@ Review the notes and the listing comparison against the latest stable GitHub rel
 
 Run `npm run dev:site` for the landing page. Restart it after editing registry YAML. The demo uses the extension’s search code with a sample GitHub tab, saved project and example servers. Selecting a result previews its address.
 
-Install Chromium as described in [Run the checks](#run-the-checks). `npm run build:site` produces a static site in `site/dist/` and renders its 1200 × 630 link preview from the same artwork and search results. The extension build stays in `dist/`. To publish, select GitHub Actions as the repository’s Pages source and run **Publish website** from `main`.
+Install Chromium as described in [Run the checks](#run-the-checks). `npm run build:site` produces a static site in `site/dist/` and renders its 1200 × 630 link preview from the same artwork and search results. The extension build stays in `dist/`.
+
+With GitHub Actions selected as the repository’s Pages source, the [Publish website workflow](.github/workflows/pages.yml) builds, tests and deploys the site when its source or build inputs change on `main`. Update the workflow’s path filters if the site starts using files outside those paths. To redeploy manually, run **Actions → Publish website** from `main`. Website deployments never submit the extension to the Chrome Web Store.
