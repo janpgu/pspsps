@@ -185,7 +185,7 @@ npm ci
 npm run build
 ```
 
-Load `dist/` as an unpacked extension. Use `npm run dev` to rebuild on changes, then reload the extension in Chrome. Run `npm run zip` to create `pspsps-chrome.zip` and an identical versioned ZIP.
+Load `dist/` as an unpacked extension. Use `npm run dev` to rebuild on changes, then reload the extension in Chrome. Run `npm run zip` to create `pspsps-chrome.zip` and an identical versioned ZIP. Use `RC_NUMBER=1 npm run zip` to build only a versioned [release candidate](CONTRIBUTING.md#prepare-a-release) for testing.
 
 See [Contributing](CONTRIBUTING.md) to add a destination or run the checks. Report security issues [privately](SECURITY.md).
 

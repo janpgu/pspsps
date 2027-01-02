@@ -6,6 +6,10 @@ on:
         description: Prepare a draft GitHub release from main
         type: boolean
         default: false
+      rc:
+        description: RC number (e.g. 1 for -rc.1, leave blank for stable)
+        type: string
+        default: ''
   pull_request:
   push:
     branches: [main]
@@ -19,6 +23,8 @@ permissions:
 
 jobs:
   chrome:
+    env:
+      RC_NUMBER: ${{ inputs.rc }}
     outputs:
       version: ${{ steps.package.outputs.version }}
     runs-on: ubuntu-latest
@@ -36,7 +42,8 @@ jobs:
       - run: npm run verify
       - run: npm run benchmark
       - id: package
-        run: node -p '"version=" + require("./package.json").version' >> "$GITHUB_OUTPUT"
+        run: |
+          node -p '"version=" + (require("./dist/manifest.json").version_name ?? require("./package.json").version)' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pspsps-${{ steps.package.outputs.version }}-chrome
@@ -47,20 +54,24 @@ jobs:
         if: inputs.draft && github.ref == 'refs/heads/main'
         env:
           VERSION: ${{ steps.package.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           zip="pspsps-${VERSION}-chrome.zip"
-          cmp pspsps-chrome.zip "$zip"
           unzip -tq "$zip"
-          sha256sum "$zip" pspsps-chrome.zip > SHA256SUMS
+          mkdir release-files
+          cp "$zip" release-files/
+          if [[ -z "$RC_NUMBER" ]]; then
+            cmp pspsps-chrome.zip "$zip"
+            cp pspsps-chrome.zip release-files/
+          fi
+          (cd release-files && sha256sum *.zip > SHA256SUMS)
+          node scripts/release-report.ts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.draft && github.ref == 'refs/heads/main'
         with:
           name: release-files
           if-no-files-found: error
-          path: |
-            pspsps-${{ steps.package.outputs.version }}-chrome.zip
-            pspsps-chrome.zip
-            SHA256SUMS
+          path: release-files/
 
   draft:
     if: github.event_name == 'workflow_dispatch' && inputs.draft && github.ref == 'refs/heads/main'
@@ -79,7 +90,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.chrome.outputs.version }}
         run: |
-          [[ "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          [[ "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+(-rc[.][1-9][0-9]*)?$ ]]
           tag="v$VERSION"
           zip="pspsps-${VERSION}-chrome.zip"
           sha256sum --check SHA256SUMS
@@ -89,6 +100,11 @@ jobs:
             echo "::error::A tag or release for $tag already exists."
             exit 1
           fi
-          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "pspsps $tag" \
-            --generate-notes --notes "Download **$zip** and follow the [Chrome installation instructions](https://github.com/$GH_REPO/blob/$GITHUB_SHA/README.md#install-in-chrome)." \
-            "$zip" pspsps-chrome.zip SHA256SUMS
+          options=()
+          notes="Download **$zip** and follow the [Chrome installation instructions](https://github.com/$GH_REPO/blob/$GITHUB_SHA/README.md#install-in-chrome)."
+          if [[ "$VERSION" == *-rc.* ]]; then
+            options+=(--prerelease)
+            notes="Release candidate for testing. Extract **$zip** and load it unpacked in a separate Chrome profile."
+          fi
+          gh release create "$tag" --draft "${options[@]}" --target "$GITHUB_SHA" \
+            --title "pspsps $tag" --generate-notes --notes "$notes" *.zip SHA256SUMS

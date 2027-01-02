@@ -64,11 +64,14 @@ Edit `artwork/icon-small.svg` for 16–24 px and `artwork/icon.svg` for larger s
 
 ## Prepare a release
 
-Update the version in the package manifest and lockfile together. Once the version change is on `main`, open **Actions → Check and build → Run workflow**, select `main` and check **Prepare a draft GitHub release from main**.
+Set the target version in the package manifest and lockfile together, for example `0.9.7`. Once it is on `main`, open **Actions → Check and build → Run workflow** on `main`.
 
-The workflow runs the full checks and prepares an unpublished release for that commit. It attaches identical versioned and stable Chrome ZIPs, plus `SHA256SUMS`. An existing tag or release for the version stops the draft step. Review the generated notes and download the three assets into one directory. Run `sha256sum --check SHA256SUMS` there and test a clean install and an upgrade before publishing manually.
+- **Test a candidate** by entering `1` for **RC number**. The artifact is labeled `0.9.7-rc.1`. Chrome uses numeric version `0.9.7` and displays the candidate label through `version_name`. Use a separate Chrome profile and load the extracted folder unpacked. Increment the RC number for each new candidate.
+- **Build stable** by leaving **RC number** blank. Rebuild from the tested code so the final manifest has no candidate label.
 
-Publishing a stable GitHub release triggers [Chrome Web Store submission](docs/chrome-web-store.md). Google publishes the update automatically after approval. Drafts and prereleases stay on GitHub. Keep the store listing and permission explanations current in the Developer Dashboard.
+Check **Prepare a draft GitHub release from main** to attach the versioned ZIP and `SHA256SUMS` to an unpublished release. Candidates are marked as prereleases. Stable releases also include the identical `pspsps-chrome.zip`. Existing tags and releases cannot be reused. Without the checkbox, download the build artifact from the Actions run.
+
+Review the notes and the listing comparison against the latest stable GitHub release in the Actions summary. Download all draft assets into one directory and run `sha256sum --check SHA256SUMS`. Test a clean install and an upgrade before publishing on GitHub. [Chrome Web Store submission](docs/chrome-web-store.md) is a separate manual workflow.
 
 ## Website
 

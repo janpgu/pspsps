@@ -1,32 +1,32 @@
 name: Chrome Web Store
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: Published GitHub release tag (e.g. v0.9.6)
+        description: Published stable GitHub release tag (e.g. v0.9.7)
         type: string
         required: true
-      check_only:
-        description: Verify the release and Google access without uploading or submitting
-        type: boolean
-        default: true
+      mode:
+        description: Store action (Submit and publish goes live automatically after approval)
+        type: choice
+        required: true
+        default: Dry run
+        options:
+          - Dry run
+          - Upload only
+          - Submit for review
+          - Submit and publish
 
 permissions:
   contents: read
 
 jobs:
   submit:
-    if: >-
-      github.repository == 'janpgu/pspsps' &&
-      ((github.event_name == 'release' && !github.event.release.prerelease) ||
-       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    if: github.repository == 'janpgu/pspsps' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       id-token: write
-    # Google trusts only the reusable workflow on main, even for tag-triggered runs.
     uses: janpgu/pspsps/.github/workflows/submit-chrome.yml@main
     with:
-      tag: ${{ github.event.release.tag_name || inputs.tag }}
-      check_only: ${{ github.event_name == 'workflow_dispatch' && inputs.check_only }}
+      tag: ${{ inputs.tag }}
+      mode: ${{ inputs.mode }}

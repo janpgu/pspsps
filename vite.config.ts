@@ -2,8 +2,11 @@ import { readFileSync } from 'node:fs';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import { compileCatalog } from './scripts/registry.ts';
+import { releaseVersion } from './scripts/release-version.ts';
 import pkg from './package.json' with { type: 'json' };
 const { name, version, description } = pkg;
+
+const label = releaseVersion(version, process.env.RC_NUMBER);
 
 export default defineConfig({
   plugins: [
@@ -26,6 +29,7 @@ export default defineConfig({
           manifest_version: 3,
           name,
           version,
+          version_name: label === version ? undefined : label,
           description,
           icons,
           minimum_chrome_version: '110',
