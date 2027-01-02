@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
+import { writeReport } from './release-report.ts';
+import { releaseVersion } from './release-version.ts';
 
 const item = 'iihdpefjbajeenmkgdnaaodkkbcogllk';
+const modes = ['Dry run', 'Upload only', 'Submit for review', 'Submit and publish'] as const;
+export type Mode = (typeof modes)[number];
 
 type StoreStatus = {
   publishedItemRevisionStatus?: { distributionChannels?: { crxVersion: string }[] };
@@ -29,9 +33,12 @@ export async function submitChrome(
   token: string,
   version: string,
   zip: Buffer<ArrayBuffer>,
-  checkOnly: boolean,
+  mode: Mode,
   request = fetch,
+  report?: (live: string) => void,
 ) {
+  if (!modes.includes(mode)) throw new Error('Choose a Chrome Web Store action.');
+  releaseVersion(version);
   const path = `/v2/publishers/${publisher}/items/${item}`;
   async function api(endpoint: string, body?: string | Buffer<ArrayBuffer>) {
     const headers = new Headers({ Authorization: `Bearer ${token}` });
@@ -59,7 +66,8 @@ export async function submitChrome(
   const status: StoreStatus = await api(`${path}:fetchStatus`);
   const versions = checkStatus(status);
   console.log(`Chrome Web Store: ${versions.join(', ')}. GitHub release: ${version}.`);
-  if (checkOnly) return 'Verified access. No upload or submission requested.';
+  for (const live of new Set(versions)) report?.(live);
+  if (mode === 'Dry run') return 'Verified access. No upload or submission requested.';
   if (status.lastAsyncUploadState === 'IN_PROGRESS')
     throw new Error('Another upload is in progress.');
   if (versions.some((current) => current.localeCompare(version, 'en', { numeric: true }) >= 0))
@@ -76,21 +84,38 @@ export async function submitChrome(
     state = progress.lastAsyncUploadState;
   }
   if (state !== 'SUCCEEDED') throw new Error(`Chrome upload did not complete (${state}).`);
+  if (mode === 'Upload only')
+    return `Uploaded ${version} as a draft. Review the listing and submit in the Developer Dashboard.`;
 
+  const staged = mode === 'Submit for review';
   const result = await api(
     `${path}:publish`,
-    JSON.stringify({ publishType: 'DEFAULT_PUBLISH', blockOnWarnings: true }),
+    JSON.stringify({
+      publishType: staged ? 'STAGED_PUBLISH' : 'DEFAULT_PUBLISH',
+      blockOnWarnings: true,
+    }),
   );
-  if (!['PENDING_REVIEW', 'PUBLISHED'].includes(result.state))
+  if (!['PENDING_REVIEW', staged ? 'STAGED' : 'PUBLISHED'].includes(result.state))
     throw new Error(`Unexpected Chrome submission state: ${result.state}`);
   return `Chrome Web Store ${version}: ${result.state}`;
 }
 
 if (import.meta.main) {
-  const { CWS_PUBLISHER_ID, CWS_TOKEN, TAG, CHECK_ONLY } = process.env;
-  if (!CWS_PUBLISHER_ID || !CWS_TOKEN || !TAG || !['true', 'false'].includes(CHECK_ONLY ?? ''))
+  const { CWS_PUBLISHER_ID, CWS_TOKEN, TAG, MODE } = process.env;
+  const mode = modes.find((value) => value === MODE);
+  if (!CWS_PUBLISHER_ID || !CWS_TOKEN || !TAG?.startsWith('v') || !mode)
     throw new Error('Missing publishing configuration.');
-  const version = TAG.slice(1);
-  const zip = readFileSync(`pspsps-${version}-chrome.zip`);
-  console.log(await submitChrome(CWS_PUBLISHER_ID, CWS_TOKEN, version, zip, CHECK_ONLY === 'true'));
+  const version = releaseVersion(TAG.slice(1));
+  const path = `pspsps-${version}-chrome.zip`;
+  console.log(
+    await submitChrome(
+      CWS_PUBLISHER_ID,
+      CWS_TOKEN,
+      version,
+      readFileSync(path),
+      mode,
+      fetch,
+      (live) => writeReport(path, `v${live}`, 'the published Chrome version'),
+    ),
+  );
 }
