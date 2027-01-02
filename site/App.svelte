@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { siGithub } from 'simple-icons';
+  import { siGithub, siGooglechrome } from 'simple-icons';
   import { tick } from 'svelte';
   import Directory from './Directory.svelte';
   import Observatory from './Observatory.svelte';
@@ -47,10 +47,13 @@
         You know the page you want.<br />You just can’t remember where it’s buried.
       </p>
       <Palette bind:this={palette} />
-      <a class="install" href={repo + '#install-in-chrome'}>
+      <a
+        class="install"
+        href="https://chromewebstore.google.com/detail/pspsps/iihdpefjbajeenmkgdnaaodkkbcogllk"
+      >
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d={siGithub.path} />
-        </svg> Install from GitHub
+          <path d={siGooglechrome.path} />
+        </svg> Add to Chrome
       </a>
       <p class="benefits">Free and open source for Chrome</p>
     </div>

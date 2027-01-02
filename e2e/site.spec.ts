@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import axe from 'axe-core';
 
 const base = 'https://example.org/pspsps/';
+const store = 'https://chromewebstore.google.com/detail/pspsps/iihdpefjbajeenmkgdnaaodkkbcogllk';
 test.use({ channel: 'chromium', reducedMotion: 'reduce' });
 test.beforeEach(async ({ page }) => {
   await page.route('**/*', (route) => {
@@ -12,6 +13,26 @@ test.beforeEach(async ({ page }) => {
     return route.fulfill({ path: resolve('site/dist', file) });
   });
   await page.goto(base);
+});
+
+test('install from the Chrome Web Store and keep the repository in navigation', async ({
+  page,
+}) => {
+  await expect(page.getByRole('link', { name: 'Add to Chrome' })).toHaveAttribute('href', store);
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/janpgu/pspsps',
+  );
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('link directly to the Chrome Web Store', async ({ page }) => {
+    await expect(page.getByRole('link', { name: /Chrome Web Store/ })).toHaveAttribute(
+      'href',
+      store,
+    );
+  });
 });
 
 test('serve the declared favicon sizes from the deployed site', async ({ page }) => {
@@ -80,6 +101,30 @@ test('preview commands without navigating or sending queries', async ({ page }) 
   await expect(input).toHaveValue('gmail rules');
   expect(page.url()).toBe(base);
   expect(requests.filter((url) => !url.startsWith(base + 'assets/'))).toEqual([]);
+});
+
+test('preview a local prefix immediately and wait for a choice on partial creation commands', async ({
+  page,
+}) => {
+  const input = page.getByRole('textbox');
+  const dialog = page.getByRole('dialog');
+  await input.fill('bill');
+  await input.press('Enter');
+  await expect(dialog).toContainText('github.com/settings/billing/summary');
+  await page.keyboard.press('Escape');
+  await input.fill('sheets');
+  await expect(page.locator('.result')).toContainText('↑ ↓');
+  await input.press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(dialog).toContainText('docs.google.com/spreadsheets/create');
+  await page.keyboard.press('Escape');
+  await input.fill('new');
+  await expect(page.locator('.result')).toContainText('↑ ↓');
+  await page.locator('.result').click();
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(base);
 });
 
 test('try abbreviated searches from Explore in the demo', async ({ page }) => {
@@ -187,10 +232,7 @@ test('respect reduced motion and keep the preview readable across screen sizes',
 test('load the demo on demand and keep the directory accessible on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 720 });
   await expect(page.locator('video')).toHaveAttribute('preload', 'none');
-  await expect(page.getByRole('link', { name: 'Install from GitHub' })).toHaveAttribute(
-    'href',
-    'https://github.com/janpgu/pspsps#install-in-chrome',
-  );
+  await expect(page.getByRole('link', { name: 'Add to Chrome' })).toBeVisible();
   await page.evaluate(axe.source);
   const violations = await page.evaluate(async () => {
     const report = await window.axe.run({
