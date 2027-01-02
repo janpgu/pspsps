@@ -8,10 +8,11 @@
   let input: HTMLInputElement;
   let preview: HTMLDialogElement;
   let query = $state('gmail rules');
-  let position = $state(0);
   let picked = $state<Result>();
-  const matches = $derived(search(query).results);
-  const result = $derived(picked ?? matches[position]);
+  const matches = $derived(search(query));
+  let position = $derived(matches.ambiguous ? -1 : 0);
+  // Keep the first option available for a click while Enter waits for a selection.
+  const result = $derived(picked ?? matches.results[Math.max(position, 0)]);
 
   export function focus() {
     const { top, bottom } = palette.getBoundingClientRect();
@@ -22,8 +23,8 @@
 
   export async function tryCommand(value: string, destination?: Result) {
     query = value;
-    position = 0;
     picked = destination;
+    position = 0;
     await tick();
     focus();
   }
@@ -31,15 +32,19 @@
   function keydown(event: KeyboardEvent) {
     if (event.isComposing) return;
     if (event.key === 'Escape') input.blur();
-    if (event.key === 'Enter' && result) {
+    if (event.key === 'Enter' && result && position >= 0) {
       event.preventDefault();
       preview.showModal();
       return;
     }
-    if (!matches.length || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const count = matches.results.length;
+    if (!count || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
     event.preventDefault();
+    const previous = event.key === 'ArrowUp';
+    const next =
+      position < 0 ? (previous ? count - 1 : 0) : (position + (previous ? -1 : 1) + count) % count;
     picked = undefined;
-    position = (position + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
+    position = next;
   }
 </script>
 
@@ -55,10 +60,7 @@
       spellcheck="false"
       placeholder="Jump to a page…"
       onfocus={() => input.select()}
-      oninput={() => {
-        picked = undefined;
-        position = 0;
-      }}
+      oninput={() => (picked = undefined)}
       onkeydown={keydown}
     />
     <kbd>Alt</kbd><kbd>J</kbd>
@@ -81,7 +83,12 @@
           'Try “yt subscriptions” or browse shortcuts below.'}
       </span>
     </span>
-    {#if result}<Icon name="enter" />{/if}
+    {#if result && position < 0}
+      <span class="sr-only">Use the arrow keys to select a result or click to preview.</span>
+      <kbd aria-hidden="true">↑ ↓</kbd>
+    {:else if result}
+      <Icon name="enter" />
+    {/if}
   </button>
 </div>
 <div class="examples">

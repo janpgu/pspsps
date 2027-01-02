@@ -1,5 +1,24 @@
 name: Publish website
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'public/fonts/**'
+      - 'public/icons/**'
+      - 'docs/pspsps.mp4'
+      - 'registry/**'
+      - 'src/core/**'
+      - 'src/ui/Icon.svelte'
+      - 'src/ui/PrefixTip.svelte'
+      - 'scripts/registry.ts'
+      - 'scripts/share.mjs'
+      - 'vite.site.config.ts'
+      - 'tsconfig.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/pages.yml'
 
 permissions:
   contents: read
@@ -24,6 +43,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium --no-shell
       - run: npm run build:site
+      - run: npx playwright test e2e/site.spec.ts
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site/dist

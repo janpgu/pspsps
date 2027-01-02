@@ -4,27 +4,32 @@
   <strong>Open pages by name in Chrome.</strong> Try <kbd>Alt</kbd> + <kbd>J</kbd> → <code>gmail rules</code> → <kbd>Enter</kbd> for Gmail’s filters.
 </p>
 
-https://github.com/user-attachments/assets/c9ed4e04-68cc-4a7d-9e18-f2981436211e
-
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/pspsps/iihdpefjbajeenmkgdnaaodkkbcogllk"><strong>Add to Chrome</strong></a> ·
   <a href="https://janpgu.github.io/pspsps/">Try it in your browser</a> ·
-  <a href="#install-in-chrome">Install in Chrome</a> ·
   <a href="#explore-shortcuts">Explore shortcuts</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="docs/pspsps.mp4?raw=true">Download demo (39s)</a>
 </p>
 
+https://github.com/user-attachments/assets/c9ed4e04-68cc-4a7d-9e18-f2981436211e
+
 ## Install in Chrome
 
-The [demo](https://janpgu.github.io/pspsps/) shows you where each shortcut leads. To open those pages from any tab, install the free, open-source extension.
+[Open pspsps in the Chrome Web Store](https://chromewebstore.google.com/detail/pspsps/iihdpefjbajeenmkgdnaaodkkbcogllk) and choose **Add to Chrome**. Press **Alt+J** (**Control+J** on macOS) to open the palette. On first launch, click an example to preview the destination before opening it.
+
+**Switching from an unpacked copy?** [Export a backup](#back-up-and-restore) first. Disable the unpacked copy, install the store version and restore your backup there. Check your shortcuts before removing the old copy.
+
+<details>
+<summary>Install or update manually from GitHub</summary>
 
 1. Download **pspsps-chrome.zip** from [the latest release](https://github.com/janpgu/pspsps/releases/latest) and extract it into a folder you can leave in place.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Choose **Load unpacked** and select the folder containing `manifest.json`.
 
-Press **Alt+J** (**Control+J** on macOS). On first launch, click an example to preview the destination before opening it.
-
 **Updating an unpacked copy?** Extract the ZIP into the same folder, then click **Reload** on the pspsps card at `chrome://extensions`. Chrome can keep running the previous version until you reload it. Removing the extension deletes your saved shortcuts.
+
+</details>
 
 <details>
 <summary>Fixing the keyboard shortcut</summary>
@@ -44,7 +49,7 @@ When several sites match equally well, pspsps selects the best match on the curr
 In a GitHub repository, `ci` opens that project’s Actions. Save the repo as `kronk` and `kronk releases` works from any tab.
 
 <p align="center">
-  <img src="docs/youtube.webp" width="48%" alt="Dark palette on YouTube with Watch Later selected and a link to all 15 YouTube shortcuts.">
+  <img src="docs/youtube.webp" width="48%" alt="Dark palette on YouTube with Watch Later selected and a link to all YouTube shortcuts.">
   <img src="docs/project.webp" width="48%" alt="Light palette showing Releases, Actions and other destinations for a repository saved as kronk.">
 </p>
 
