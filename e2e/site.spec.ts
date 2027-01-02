@@ -14,6 +14,20 @@ test.beforeEach(async ({ page }) => {
   await page.goto(base);
 });
 
+test('serve the declared favicon sizes from the deployed site', async ({ page }) => {
+  const icons = await page.locator('link[rel="icon"]').evaluateAll(async (links) =>
+    Promise.all(
+      links.map(async (link) => {
+        const image = new Image();
+        image.src = (link as HTMLLinkElement).href;
+        await image.decode();
+        return [link.getAttribute('sizes'), image.naturalWidth, image.naturalHeight];
+      }),
+    ),
+  );
+  expect(icons).toEqual([16, 32, 128].map((size) => [`${size}x${size}`, size, size]));
+});
+
 test('publish a full-size link preview in the static page metadata', async ({ page }) => {
   const canonical = 'https://janpgu.github.io/pspsps/';
   const preview = await page.evaluate(async () => {
