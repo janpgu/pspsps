@@ -5,13 +5,14 @@
     </clipPath>
   </defs>
   <g clip-path="url(#tile)">
-    <path fill="#8754cd" d="M0 0H16V16H0Z"/>
-    <path fill="#160f23" d="M1 8Q.8 5 1.5 3Q1.8 2.2 2.6 2.7L5.5 4.7Q7 4 8.3 4L10.6 1.2Q11.2.5 11.8 1.3Q13 3 13.5 4.7C16 7 16 11 13 13.6L14.6 16H0L2.4 13.6Q0 11.5 1 8Z"/>
-    <g fill="#ffda68">
+    <path fill="#59346d" d="M0 0H16V16H0Z"/>
+    <path fill="#151019" d="M1 8Q.8 5 1.5 3Q1.8 2.2 2.6 2.7L5.5 4.7Q7 4 8.3 4L10.6 1.2Q11.2.5 11.8 1.3Q13 3 13.5 4.7C16 7 16 11 13 13.6L14.6 16H0L2.4 13.6Q0 11.5 1 8Z"/>
+    <path d="M1 8Q.8 5 1.5 3Q1.8 2.2 2.6 2.7L5.5 4.7Q7 4 8.3 4L10.6 1.2" fill="none" stroke="#854399" stroke-width=".75"/>
+    <g fill="#ffdd7c">
       <circle cx="5.5" cy="9" r="2.65"/>
       <circle cx="11.5" cy="7" r="2.55"/>
     </g>
-    <g fill="#160f23">
+    <g fill="#151019">
       <circle cx="6.3" cy="8" r="1.45"/>
       <circle cx="12.3" cy="6" r="1.4"/>
     </g>
