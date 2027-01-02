@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="sky" x2="0.35" y2="1">
+      <stop stop-color="#9061dc"/>
+      <stop offset="1" stop-color="#54278d"/>
+    </linearGradient>
+    <linearGradient id="fur" x2="0" y2="1">
+      <stop stop-color="#221630"/>
+      <stop offset="1" stop-color="#100c1b"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffe68b"/>
+      <stop offset="1" stop-color="#ffca51"/>
+    </linearGradient>
+    <clipPath id="tile">
+      <rect width="128" height="128" rx="27"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path fill="url(#sky)" d="M0 0H128V128H0Z"/>
+    <path fill="url(#fur)" d="M5 84Q4 76 9 63Q7 46 12 27Q14 21 20 24Q35 31 44 40Q56 35 67 34Q74 19 86 8Q90 4 94 9Q105 23 109 40C132 60 126 95 105 109Q114 120 115 131H0Q4 119 20 109Q8 99 5 84Z"/>
+    <path fill="#824296" d="M18 53Q17 44 20 34Q28 38 34 44Q25 47 18 53M79 33Q83 25 90 18Q95 26 97 35Q88 32 79 33Z"/>
+    <g fill="url(#gold)">
+      <circle cx="45" cy="73" r="20"/>
+      <circle cx="91" cy="60" r="19"/>
+    </g>
+    <g fill="#191124">
+      <circle cx="51" cy="65" r="11"/>
+      <circle cx="97" cy="52.5" r="10.5"/>
+    </g>
+    <g fill="#fffbed">
+      <circle cx="54" cy="61" r="3.3"/>
+      <circle cx="100" cy="49" r="3.1"/>
+    </g>
+    <g fill="none" stroke="#fff4dd" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="4" d="M65 85C67 91 74 89 73 83C75 89 83 86 81 80"/>
+      <path stroke-width="4" d="M6 88L21 85M10 100L24 94M113 61L125 57M114 70L126 71"/>
+    </g>
+  </g>
+</svg>

@@ -38,6 +38,18 @@ test('pspsps loads its local artwork and keeps search focused across launches', 
     ).toBe(true);
     const manifest = await page.evaluate(() => chrome.runtime.getManifest());
     expect(manifest.name).toBe('pspsps');
+    expect(manifest.action?.default_icon).toEqual(manifest.icons);
+    const sizes = await page.evaluate(async () =>
+      Promise.all(
+        Object.entries(chrome.runtime.getManifest().icons ?? {}).map(async ([size, path]) => {
+          const icon = new Image();
+          icon.src = chrome.runtime.getURL(path);
+          await icon.decode();
+          return [Number(size), icon.naturalWidth, icon.naturalHeight];
+        }),
+      ),
+    );
+    expect(sizes).toEqual([16, 20, 24, 32, 48, 128].map((size) => [size, size, size]));
     expect(manifest.host_permissions ?? []).toEqual([]);
     expect(manifest.optional_host_permissions ?? []).toEqual([]);
     expect(manifest.content_scripts ?? []).toEqual([]);
