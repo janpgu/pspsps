@@ -414,4 +414,12 @@
   .examples div:last-child button:hover {
     background: var(--selected);
   }
+  @media (max-height: 480px) {
+    .examples {
+      padding-block: 2px 6px;
+    }
+    .examples div:first-child {
+      margin-bottom: 2px;
+    }
+  }
 </style>

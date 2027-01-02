@@ -62,6 +62,19 @@ async function start(ticket: string) {
     );
   header.remove();
   show(target, data, field.value);
+  if (!embedded && !detached) {
+    // Let Chrome size the popup before capping the results on short screens.
+    // Using 100vh here would prevent the popup growing again after a short search.
+    const observer = new ResizeObserver(() => {
+      requestAnimationFrame(() => {
+        if (innerHeight > 0 && target.offsetHeight > innerHeight + 1) {
+          target.style.setProperty('--popup-height', innerHeight + 'px');
+          observer.disconnect();
+        }
+      });
+    });
+    observer.observe(target);
+  }
   // A fast arrow followed by Enter must open the highlighted row, even on a cold launch.
   const input = target.querySelector('[role=combobox]');
   for (const key of pending) input?.dispatchEvent(new KeyboardEvent('keydown', key));
