@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { chromium, expect, test, type Frame } from '@playwright/test';
+import { invokePalette } from './command';
 import { compileCatalog } from '../scripts/registry';
 
 const github = compileCatalog().services.find((site) => site.id === 'github')!;
@@ -38,19 +39,11 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
       );
     await waitForPopup();
     await helper.evaluate(() => chrome.extension.getViews({ type: 'popup' })[0]!.close());
-    const invoke = () =>
-      worker.evaluate(async () => {
-        const [tab] = await chrome.tabs.query({ currentWindow: true, active: true });
-        const event = chrome.commands.onCommand as typeof chrome.commands.onCommand & {
-          dispatch: (command: string, tab?: chrome.tabs.Tab) => void;
-        };
-        event.dispatch('open-jump', tab);
-      });
     const open = async () => {
       const own = (frame: Frame) =>
         frame.url().startsWith('chrome-extension://' + id) && !frame.url().endsWith('#forged');
       const loaded = page.frames().find(own) ?? page.waitForEvent('framenavigated', own);
-      await invoke();
+      await invokePalette(worker);
       const frame = await loaded;
       await expect(frame.getByRole('combobox')).toBeFocused();
       return frame;
@@ -194,7 +187,7 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
       expect(await page.title()).not.toBe('leaked');
       await page.keyboard.press('Tab');
       await expect(videoPalette.getByRole('button', { name: 'Save a shortcut' })).toBeFocused();
-      await invoke();
+      await invokePalette(worker);
       await expect(draft).toBeFocused();
     });
 
@@ -227,7 +220,7 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
     const firstKeys = page.waitForEvent('framenavigated', (f) =>
       f.url().startsWith('chrome-extension://' + id),
     );
-    await invoke();
+    await invokePalette(worker);
     const narrow = await firstKeys;
     await expect(narrow.locator('header input')).toBeFocused();
     await page.keyboard.type('rel');
@@ -276,7 +269,7 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
       await page.goto(url);
       const original = page.url();
       const opened = context.waitForEvent('page');
-      await invoke();
+      await invokePalette(worker);
       const popup = await opened;
       const search = popup.getByRole('combobox');
       await expect(search).toBeFocused();

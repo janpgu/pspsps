@@ -45,6 +45,8 @@ npm run verify
 
 This checks formatting, lint, types and unit tests, builds the ZIP and runs the Chromium tests against the build. They include axe-core checks, keyboard navigation and a large saved library. Use `npm test` for a faster pass while editing the registry.
 
+To check the palette on its own, run `npm run build` and `npx playwright test e2e/visual.spec.ts`. The tests open the real toolbar popup twice in a fresh profile and invoke the centered palette. They check for blank areas, clipping, horizontal overflow and search focus in light mode at 100% and 200% display scaling and in dark mode at 125%. Find the screenshots under `test-results/` or download **palette-screenshots** from **Check and build** within seven days.
+
 Run `npm run benchmark` after building to measure the packaged extension with 1,000 saved links. It reports the first launch with an active worker separately, then the 95th percentiles for ten same-tab reopens and sixty input events. The targets are under 100 ms to populate the palette and under 16 ms from input to layout. CI reports timing overruns as warnings because runner load varies.
 
 For an optional live check, run `npm run check:links -- github gmail` or omit the IDs to check all public services. The script contacts the listed sites without credentials. It skips private servers, role-restricted pages and optional repository features, uses a sample repository and mailbox, and checks each URL once without its fragment. It does not follow redirects.
@@ -71,7 +73,13 @@ Set the target version in the package manifest and lockfile together, for exampl
 
 Check **Prepare a draft GitHub release from main** to attach the versioned ZIP and `SHA256SUMS` to an unpublished release. Candidates are marked as prereleases. Stable releases also include the identical `pspsps-chrome.zip`. Existing tags and releases cannot be reused. Without the checkbox, download the build artifact from the Actions run.
 
-Review the notes and the listing comparison against the latest stable GitHub release in the Actions summary. Download all draft assets into one directory and run `sha256sum --check SHA256SUMS`. Test a clean install and an upgrade before publishing on GitHub. [Chrome Web Store submission](docs/chrome-web-store.md) is a separate manual workflow.
+Review the notes and the listing comparison against the latest stable GitHub release in the Actions summary. Download all draft assets into one directory and run `sha256sum --check SHA256SUMS`. Before publishing on GitHub, check the candidate in Chrome.
+
+- Review **palette-screenshots** for readable text, visible examples on first launch and the shorter banner on reopen.
+- In a fresh profile, press **Alt+J** (**Control+J** on macOS) on a regular web page before clicking the toolbar icon. Confirm the centered palette opens with search focused. CI checks the binding and invokes the command directly, so this step tests the keyboard shortcut itself.
+- Open the toolbar popup and check that its controls fit. Test an upgrade with saved shortcuts as well.
+
+[Chrome Web Store submission](docs/chrome-web-store.md) is a separate manual workflow.
 
 ## Website
 
