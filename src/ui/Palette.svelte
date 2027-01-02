@@ -246,7 +246,7 @@
       Use the arrow keys to select one of {matches.results.length} results.
     </span>
     {#if !readOnly}<button onclick={manage}>Set default</button>{/if}
-  {:else if matches.ambiguous}Choose a destination<span class="sr-only">
+  {:else if matches.ambiguous && !selected}Choose a destination<span class="sr-only">
       Use the arrow keys to select one of {matches.results.length} results.
     </span>
   {:else if query.trim()}{matches.results.length}
@@ -352,7 +352,11 @@
   </div>
 {/if}
 <footer>
-  <span><kbd>↑</kbd><kbd>↓</kbd> Select</span>
+  {#if matches.results.length}
+    <span><kbd>↑</kbd><kbd>↓</kbd> Select</span>
+  {:else if !readOnly && (matches.missingProfile || server)}
+    <span><kbd><Icon name="enter" size={13} /></kbd> Set up</span>
+  {/if}
   {#if selected && !readOnly}
     <button
       aria-label={pinShortcut +
@@ -370,8 +374,12 @@
       {action}
     </button>
   {/if}
-  <span><kbd><Icon name="enter" size={13} /></kbd> Open</span>
-  <span><kbd>{modifier}</kbd><kbd><Icon name="enter" size={13} /></kbd> New tab</span>
+  {#if selected}
+    <span><kbd><Icon name="enter" size={13} /></kbd> Open</span>
+    <span><kbd>{modifier}</kbd><kbd><Icon name="enter" size={13} /></kbd> New tab</span>
+  {:else}
+    <span><kbd>Esc</kbd> Close</span>
+  {/if}
 </footer>
 
 <style>

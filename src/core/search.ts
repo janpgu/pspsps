@@ -152,11 +152,12 @@ export function createSearch(
     const results: Result[] = [];
     const seen = new Set<string>();
     const top = matches[0];
-    // Only a task typed on its own can break a tie. A shared service alias
-    // such as "npm" may still identify more than one destination.
-    const local = top?.rank === 5 && top.item.contextual && top.item.destination;
+    // Break ties on a task or its prefix, never on a shared service alias or a fuzzy match.
+    const local = top && top.rank >= 3 && top.item.contextual && top.item.destination;
     const localTask =
-      local && [local.name, ...local.aliases].some((name) => normalize(name) === query);
+      local &&
+      matches[1]?.rank === top.rank &&
+      score(query, tokens, indexTerms([local.name, ...local.aliases].map(normalize))) === top.rank;
     // Partial input like "sheets" can preview a blank file, but must not create one on Enter.
     let ambiguous = !!top?.item.destination?.createsOnOpen && top.rank !== 5;
     let alreadyHere = false;

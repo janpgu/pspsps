@@ -37,7 +37,9 @@ On Chrome’s New Tab page and other protected pages, pspsps opens a separate wi
 
 ## Explore shortcuts
 
-On GitHub, press **Alt+J**, type `billing` and press **Enter** to open GitHub Billing. From another site, type `github billing`. You can leave out the service name when the task has one exact match on the current site. If a saved link has the same name, pspsps asks you to choose.
+Press **Alt+J**, type `bill` on GitHub or `dra` in Gmail, then press **Enter** to open GitHub Billing or Gmail Drafts. From another site, include the service name or alias, like `gh bil`.
+
+When several sites match equally well, pspsps selects the best match on the current site. Try `wat hi` on YouTube and Netflix to open each site's watch history. If multiple results on the current site tie or a saved link matches just as well, use **↑** or **↓** to choose.
 
 In a GitHub repository, `ci` opens that project’s Actions. Save the repo as `kronk` and `kronk releases` works from any tab.
 
