@@ -12,34 +12,59 @@ const search = createSearch(catalog, page, []);
 
 describe('ranking', () => {
   it.each([
+    [page.href, 'set', 'github:settings'],
+    ['https://mail.google.com/mail/u/2/', 'dra', 'gmail:drafts'],
+    ['https://www.youtube.com/', 'wat hi', 'youtube:history'],
+    ['https://www.netflix.com/', 'wat hi', 'netflix:activity'],
+    ['https://www.reddit.com/', 'mess', 'reddit:messages'],
+    ['https://dash.cloudflare.com/', 'api k', 'cloudflare:api-tokens'],
+  ])('breaks a tie on %s for the task prefix %s', (url, query, key) => {
+    expect(createSearch(catalog, undefined, [])(query).ambiguous).toBe(true);
+    const match = createSearch(catalog, new URL(url), [])(query);
+    expect(match.results[0]?.key).toBe(key);
+    expect(match.ambiguous).toBe(false);
+  });
+  it('keeps multiple local tasks, fuzzy ties and partial file creation explicit', () => {
+    expect(search('new').ambiguous).toBe(true);
+    expect(search('biling').ambiguous).toBe(true);
+    const figma = createSearch(catalog, new URL('https://www.figma.com/'), []);
+    expect(figma('new d').results[0]?.key).toBe('figma:new-design');
+    expect(figma('new d').ambiguous).toBe(true);
+  });
+  it.each([
     ['https://github.com/', 'github:billing'],
     [page.href, 'github:billing'],
     ['https://dash.cloudflare.com/', 'cloudflare:billing'],
     ['https://open.spotify.com/album/123', 'spotify:plan'],
-  ])('selects the exact billing shortcut on %s', (url, key) => {
+  ])('selects the local billing shortcut while typing on %s', (url, key) => {
     const lookup = createSearch(catalog, new URL(url), []);
-    const match = lookup('billing');
-    expect(match.ambiguous).toBe(false);
-    expect(match.results[0]?.key).toBe(key);
-    expect(match.results.some((item) => item.key === 'docker:billing')).toBe(true);
+    for (const query of ['bill', 'billing']) {
+      const match = lookup(query);
+      expect(match.ambiguous).toBe(false);
+      expect(match.results[0]?.key).toBe(key);
+      expect(match.results.some((item) => item.key === 'docker:billing')).toBe(true);
+    }
     expect(lookup('github billing').results[0]?.key).toBe('github:billing');
     expect(lookup('github billing').ambiguous).toBe(false);
   });
-  it('keeps ties explicit without a single exact local task', () => {
-    expect(createSearch(catalog, new URL('https://example.org/'), [])('billing').ambiguous).toBe(
-      true,
-    );
-    expect(search('bill').ambiguous).toBe(true);
+  it('keeps ties explicit without a single matching task on the current site', () => {
+    const elsewhere = createSearch(catalog, new URL('https://example.org/'), []);
+    expect(elsewhere('billing').ambiguous).toBe(true);
+    expect(elsewhere('bill').ambiguous).toBe(true);
+    expect(elsewhere('gh bil').ambiguous).toBe(false);
+    expect(elsewhere('gh bil').results[0]?.key).toBe('github:billing');
     const google = createSearch(catalog, new URL('https://www.google.com/'), []);
+    expect(google('canc').ambiguous).toBe(true);
     expect(google('cancel').ambiguous).toBe(true);
     const saved = createSearch(catalog, page, [
       { id: 'custom', kind: 'link', name: 'billing', url: 'https://example.org/' },
     ]);
+    expect(saved('bill').ambiguous).toBe(true);
     expect(saved('billing').ambiguous).toBe(true);
   });
-  it('never sends Enter to another site when the current tab is already on Billing', () => {
+  it.each(['bill', 'billing'])('keeps %s unselected when already on Billing', (query) => {
     const billing = new URL('https://github.com/settings/billing/summary');
-    const match = createSearch(catalog, billing, [])('billing');
+    const match = createSearch(catalog, billing, [])(query);
     expect(match).toMatchObject({ alreadyHere: true, ambiguous: true });
     expect(match.results.every((item) => item.url !== billing.href)).toBe(true);
   });
@@ -484,6 +509,8 @@ describe('private servers', () => {
     const local = createSearch(catalog, new URL(tv.url), [...saved, tv]);
     expect(local('queue').ambiguous).toBe(false);
     expect(local('queue').results[0]?.url).toBe(tv.url + 'activity/queue');
+    expect(local('que').ambiguous).toBe(false);
+    expect(local('sonarr que').ambiguous).toBe(true);
     expect(local('sonarr queue').ambiguous).toBe(true);
   });
 });

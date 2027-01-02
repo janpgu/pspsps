@@ -244,7 +244,13 @@ test('the shortcut centers pspsps without exposing searches to the page', async 
     await expect(page).toHaveURL('https://github.com/example/project/releases');
 
     const billing = await open();
-    await billing.getByRole('combobox').fill('billing');
+    const input = billing.getByRole('combobox');
+    await input.fill('noti');
+    await expect(billing.getByRole('option', { selected: true })).toContainText(
+      'github.com/notifications',
+    );
+    await input.fill('bill');
+    await expect(input).toHaveAttribute('aria-activedescendant', 'result-0');
     await expect(billing.getByRole('option', { selected: true })).toContainText(
       'github.com/settings/billing/summary',
     );

@@ -103,12 +103,17 @@ test('load, save, resolve and navigate with the packaged extension', async () =>
     await expect(helper.getByText('Which GitHub repository?')).toBeVisible();
     await search.fill('sheets');
     await expect(helper.getByRole('option', { selected: true })).toHaveCount(0);
+    const footer = helper.locator('footer');
+    await expect(footer).toContainText('Select');
+    await expect(footer).not.toContainText(/Open|New tab/);
     await search.press('Enter');
     await expect(search).toHaveValue('sheets');
     await search.fill('sheets new');
     await expect(helper.getByRole('option', { selected: true })).toContainText(
       'Creates a blank file',
     );
+    await expect(footer).toContainText('Open');
+    await expect(footer).toContainText('New tab');
 
     // Chromium exposes action popups as extension views rather than ordinary tabs.
     async function popup() {
@@ -210,9 +215,13 @@ test('load, save, resolve and navigate with the packaged extension', async () =>
     await search.fill('gmail rules');
     await expect(helper.getByRole('option')).toHaveCount(2);
     await expect(helper.getByRole('option', { selected: true })).toHaveCount(0);
+    await expect(helper.getByText('Choose a destination')).toBeVisible();
+    await expect(footer).not.toContainText(/Open|New tab/);
     await search.press('Enter');
     await expect(search).toBeFocused();
     await search.press('ArrowUp');
+    await expect(helper.getByText('Choose a destination')).toHaveCount(0);
+    await expect(footer).toContainText('Open');
     await expect(helper.getByRole('option', { selected: true })).toContainText('example.org');
     const newTab = context.waitForEvent('page');
     await search.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true });
@@ -252,6 +261,7 @@ test('configure a server and choose an Amazon default locally', async () => {
     await search.fill('amazon orders');
     await expect(page.getByRole('option', { selected: true })).toContainText('amazon.de/');
     await search.fill('sonarr queue');
+    await expect(page.locator('footer')).toContainText('Set up');
     await search.press('Enter');
     await expect(page.getByRole('combobox', { name: 'App', exact: true })).toHaveValue('sonarr');
     await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Sonarr');
