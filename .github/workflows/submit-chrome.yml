@@ -1,0 +1,76 @@
+name: Submit Chrome package
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      check_only:
+        type: boolean
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: chrome-web-store
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ inputs.tag }}
+      CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify published release from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          git merge-base --is-ancestor "refs/tags/$TAG" HEAD
+          gh release view "$TAG" --json isDraft,isPrerelease,tagName |
+            jq -e --arg tag "$TAG" '.tagName == $tag and (.isDraft or .isPrerelease | not)'
+          version="${TAG#v}"
+          zip="pspsps-$version-chrome.zip"
+          gh release download "$TAG" --pattern "$zip" --pattern SHA256SUMS
+          sha256sum "$zip" | grep -Fx -f - SHA256SUMS
+          unzip -tq "$zip"
+          unzip -p "$zip" manifest.json | jq -es --arg version "$version" \
+            'length == 1 and .[0].name == "pspsps" and .[0].version == $version'
+      - name: Check publishing configuration
+        env:
+          PROVIDER: ${{ vars.CWS_IDENTITY_PROVIDER }}
+          ACCOUNT: ${{ vars.CWS_SERVICE_ACCOUNT }}
+        run: |
+          if [[ -z "$PROVIDER" || -z "$ACCOUNT" || -z "$CWS_PUBLISHER_ID" ]]; then
+            echo "::error::Configure the Chrome Web Store variables listed in docs/chrome-web-store.md."
+            exit 1
+          fi
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        id: auth
+        with:
+          workload_identity_provider: ${{ vars.CWS_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.CWS_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Check store status and submit unless checking only
+        env:
+          CWS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          CHECK_ONLY: ${{ inputs.check_only }}
+        run: node scripts/submit-chrome.ts
