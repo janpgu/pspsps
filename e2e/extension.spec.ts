@@ -127,6 +127,8 @@ test('load, save, resolve and navigate with the packaged extension', async () =>
       return helper.evaluateHandle(() => chrome.extension.getViews({ type: 'popup' })[0]!.document);
     }
     const first = await popup();
+    // The toolbar popup should clear the wrapping breakpoint even with a scrollbar.
+    await expect.poll(() => first.evaluate((doc) => doc.body.clientWidth)).toBeGreaterThan(470);
     expect(
       await first.evaluate((doc) => doc.querySelector('[role=option]')?.textContent),
     ).toContain(repo + '/actions');
