@@ -16,6 +16,8 @@ export default defineConfig({
         this.emitFile({ type: 'asset', fileName: 'LICENSE', source: readFileSync('LICENSE') });
         const icons = {
           16: 'icons/16.png',
+          20: 'icons/20.png',
+          24: 'icons/24.png',
           32: 'icons/32.png',
           48: 'icons/48.png',
           128: 'icons/128.png',

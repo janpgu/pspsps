@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="sky" x2="0.35" y2="1">
+      <stop stop-color="#563069"/>
+      <stop offset="1" stop-color="#321b4b"/>
+    </linearGradient>
+    <linearGradient id="fur" x2="0" y2="1">
+      <stop stop-color="#17121c"/>
+      <stop offset="1" stop-color="#100d14"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffe898"/>
+      <stop offset="1" stop-color="#ffd56b"/>
+    </linearGradient>
+    <clipPath id="tile">
+      <rect width="128" height="128" rx="27"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path fill="url(#sky)" d="M0 0H128V128H0Z"/>
+    <path fill="url(#fur)" d="M5 84Q4 76 9 63Q7 46 12 27Q14 21 20 24Q35 31 44 40Q56 35 67 34Q74 19 86 8Q90 4 94 9Q105 23 109 40C132 60 126 95 105 109Q114 120 115 131H0Q4 119 20 109Q8 99 5 84Z"/>
+    <path fill="#854399" d="M5 84Q4 76 9 63Q7 46 12 27Q14 21 20 24Q35 31 44 40Q56 35 67 34Q74 19 86 8Q90 4 94 9L90 13Q78 25 71 39Q58 40 43 46Q31 34 17 29Q13 47 14 64Q8 77 9 92Z"/>
+    <path fill="#17121c" d="M14 63Q12 44 16 28Q17 22 21 24Q35 31 45 42L50 51Z M69 41Q79 19 90 8Q92 6 94 9L102 36Z"/>
+    <g fill="url(#gold)">
+      <circle cx="45" cy="73" r="20"/>
+      <circle cx="91" cy="60" r="19"/>
+    </g>
+    <g fill="#151019">
+      <circle cx="51" cy="62.6" r="10.6"/>
+      <circle cx="97" cy="50.1" r="10.1"/>
+    </g>
+    <g fill="none" stroke="#fff4dd" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="4" d="M65 85C67 91 74 89 73 83C75 89 83 86 81 80"/>
+      <path stroke-width="3.6" d="M4 88Q12 85 21 85M8 99Q14 94 24 93M16 109Q19 103 29 99M112 58L123 52M114 65L127 64M114 72L125 76"/>
+    </g>
+  </g>
+</svg>

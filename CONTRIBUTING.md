@@ -51,6 +51,10 @@ For an optional live check, run `npm run check:links -- github gmail` or omit th
 
 A 404 or 410, a connection error or a rate limit gives a nonzero exit status. The weekly workflow flags missing pages (404 or 410) separately from sign-in prompts and blocks. It logs temporary connection errors and rate limits for review without failing the scheduled run. The summary counts unique URLs per service and reports any skipped after a stop. Inspect redirects and blocked requests manually. A successful response alone can’t verify a signed-in view, a client-side route or a regional Amazon store.
 
+## Extension icons
+
+Edit `artwork/icon-small.svg` for 16–24 px and `artwork/icon.svg` for larger sizes. With Chromium installed, run `node scripts/icons.mjs` to refresh the PNGs in `public/icons/`. Check both versions at toolbar size on light and dark backgrounds.
+
 ## Code layout
 
 - `scripts/registry.ts` validates the YAML. Vite bundles the catalog and manifest with the extension.
